@@ -1,6 +1,7 @@
 // Copyright (c) Pixeval.
 // Licensed under the GPL-3.0 License.
 
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -26,28 +27,11 @@ public abstract class DownloadHistoryPersistentManagerBase<
         [EnumeratorCancellation] CancellationToken token = default)
     {
         await foreach (var entry in StreamEntriesAsync(skip, token).ConfigureAwait(false))
-            yield return ToModel(entry);
-    }
-
-    private static IDownloadTaskGroup ToModel(TEntry entry)
-    {
-        return entry.Entry switch
-        {
-            ISingleImage { ImageType: ImageType.SingleImage } or
-                ISingleImage { ImageType: ImageType.ImageSet, SetIndex: > -1 } => new SingleImageDownloadTaskGroup(entry),
-            ISingleAnimatedImage
+            yield return entry.Entry switch
             {
-                ImageType: ImageType.SingleAnimatedImage,
-                PreferredAnimatedImageType: SingleAnimatedImageType.SingleZipFile or SingleAnimatedImageType.SingleFile
-            } => new SingleAnimatedImageDownloadTaskGroup(entry),
-            ISingleAnimatedImage
-            {
-                ImageType: ImageType.SingleAnimatedImage,
-                PreferredAnimatedImageType: SingleAnimatedImageType.MultiFiles
-            } => new UgoiraDownloadTaskGroup(entry),
-            IImageSet { ImageType: ImageType.ImageSet } => new MangaDownloadTaskGroup(entry),
-            Novel => new NovelDownloadTaskGroup(entry),
-            _ => new SingleImageDownloadTaskGroup(entry)
-        };
+                IPagedArtwork => new ArtworkDownloadTaskGroup(entry),
+                Novel => new NovelDownloadTaskGroup(entry),
+                _ => throw new NotSupportedException($"Cannot restore a download for {entry.Entry.GetType().Name}.")
+            };
     }
 }

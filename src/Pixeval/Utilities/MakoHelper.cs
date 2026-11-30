@@ -98,21 +98,6 @@ public static class MakoHelper
         return Uri.IsWellFormedUriString(uri, UriKind.Absolute) ? uri : null;
     }
 
-    extension<T>(IPreloadableList<T> list)
-    {
-        public async ValueTask TryPreloadListAsync(IPlatformInfo platform, CancellationToken token = default)
-        {
-            if (!list.IsPreloaded)
-                await list.PreloadListAsync(App.AppViewModel.GetRequiredPlatformService<IGetArtworkService>(platform.Platform), token);
-        }
-
-        public async ValueTask TryPreloadListAsync(string platform, CancellationToken token = default)
-        {
-            if (!list.IsPreloaded)
-                await list.PreloadListAsync(App.AppViewModel.GetRequiredPlatformService<IGetArtworkService>(platform), token);
-        }
-    }
-
     extension<T>(Task<IReadOnlyList<T>> task)
     {
         public async IAsyncEnumerable<T> ToAsyncEnumerable()

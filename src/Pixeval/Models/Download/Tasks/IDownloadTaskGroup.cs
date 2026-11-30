@@ -9,7 +9,7 @@ namespace Pixeval.Models.Download.Tasks;
 
 public interface IDownloadTaskGroup : IDownloadTaskGroupBase, IIdentityInfo
 {
-    string IPlatformInfo.Platform => Pixiv;
+    string IPlatformInfo.Platform => DatabaseEntry.Entry.Platform;
 
     DownloadHistoryEntryBase DatabaseEntry { get; }
 

@@ -5,12 +5,14 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices.Marshalling;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
+using Misaki;
 using Pixeval.Download;
 using Pixeval.Extensions.Common;
 using Pixeval.Models.Extensions;
@@ -29,10 +31,18 @@ public partial class ImageDownloadTask : ViewModelBase, ISingleDownloadTaskBase,
     private const int MaxTimeoutRetries = 2;
 
     private readonly SemaphoreSlim _downloadLock = new(1, 1);
+    private readonly string? _platform;
 
-    public ImageDownloadTask(Uri uri, string destination, DownloadState initState = DownloadState.Queued)
+    public ImageDownloadTask(
+        Uri uri,
+        string destination,
+        DownloadState initState = DownloadState.Queued,
+        string? platform = null)
+        : this(destination, initState, platform) => _uri = uri;
+
+    protected ImageDownloadTask(string destination, DownloadState initState = DownloadState.Queued, string? platform = null)
     {
-        Uri = uri;
+        _platform = platform;
         Destination = destination;
         CurrentState = initState;
         if (initState is DownloadState.Completed or DownloadState.Cancelled or DownloadState.Error)
@@ -40,30 +50,20 @@ public partial class ImageDownloadTask : ViewModelBase, ISingleDownloadTaskBase,
         DownloadStartedAsync += DownloadStartedAsyncOverride;
         DownloadStoppedAsync += DownloadStoppedAsyncOverride;
         DownloadErrorAsync += DownloadErrorAsyncOverride;
-        AfterDownloadAsync += InvokeAfterDownloadAsyncOverride;
     }
 
     protected virtual Task DownloadStartedAsyncOverride(ImageDownloadTask sender) => Task.CompletedTask;
 
     protected virtual Task DownloadStoppedAsyncOverride(ImageDownloadTask sender) => Task.CompletedTask;
 
-    protected virtual Task DownloadErrorAsyncOverride(ImageDownloadTask sender)
-    {
-        if (File.Exists(DownloadTempDestination))
-            File.Delete(DownloadTempDestination);
-        if (_hasCommittedDestination && File.Exists(Destination))
-            File.Delete(Destination);
-        return Task.CompletedTask;
-    }
+    protected virtual Task DownloadErrorAsyncOverride(ImageDownloadTask sender) => Task.CompletedTask;
 
-    protected virtual Task AfterDownloadAsyncOverride(ImageDownloadTask sender, CancellationToken token = default) => Task.CompletedTask;
+    protected virtual Task AfterDownloadAsyncOverride(ImageDownloadTask sender, CancellationToken token = default) =>
+        Task.CompletedTask;
 
-    private Task InvokeAfterDownloadAsyncOverride(ImageDownloadTask sender, CancellationToken token) =>
-        WasDownloadSkipped ? Task.CompletedTask : AfterDownloadAsyncOverride(sender, token);
+    private readonly Uri? _uri;
 
-    public Uri Uri { get; }
-
-    public string Destination { get; }
+    public string Destination { get; protected set; }
 
     private string DownloadTempDestination => Destination + IoHelper.PixevalTempExtension;
 
@@ -90,8 +90,6 @@ public partial class ImageDownloadTask : ViewModelBase, ISingleDownloadTaskBase,
 
     private bool _isDisposed;
 
-    private bool _hasCommittedDestination;
-
     private async Task SetRunningAsync(bool value, bool suppressDownloadStartedAsync = false)
     {
         if (value == _isRunning)
@@ -101,25 +99,6 @@ public partial class ImageDownloadTask : ViewModelBase, ISingleDownloadTaskBase,
             await DownloadStoppedAsync.Invoke(this);
         else if (!suppressDownloadStartedAsync)
             await DownloadStartedAsync.Invoke(this);
-    }
-
-    private async Task PendingCompleteAsync(CancellationToken token)
-    {
-        ProgressPercentage = 100;
-        // CurrentState = DownloadState.Pending;
-        CurrentState = DownloadState.Completed;
-        await Task.Run(() => AfterDownloadAsync.Invoke(this, token), token);
-    }
-
-    private async Task CommitDownloadedFileAsync(bool overwrite, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        _hasCommittedDestination = DownloadTaskFileHelper.CommitDownloadedFile(
-            DownloadTempDestination,
-            Destination,
-            overwrite);
-        WasDownloadSkipped = !_hasCommittedDestination;
-        await PendingCompleteAsync(token);
     }
 
     private async Task SetErrorAsync(Exception ex)
@@ -165,46 +144,14 @@ public partial class ImageDownloadTask : ViewModelBase, ISingleDownloadTaskBase,
             token.ThrowIfCancellationRequested();
             ProgressPercentage = 0;
             WasDownloadSkipped = false;
-            _hasCommittedDestination = false;
-            var overwrite = OverwriteDownloadedFile;
-
-            // Partial downloads are never resumed; a new run always starts from a known empty file.
-            if (File.Exists(DownloadTempDestination))
-                File.Delete(DownloadTempDestination);
-            if (DownloadTaskFileHelper.ShouldSkipExistingFile(Destination, overwrite))
-            {
-                WasDownloadSkipped = true;
-                await PendingCompleteAsync(token);
-                return;
-            }
-
-            if (Uri.Scheme is "http" or "https")
-            {
-                if (CacheHelper.TryGetStream(Uri.OriginalString) is { } stream)
-                {
-                    await using (var fs = FileHelper.OpenAsyncWriteCreateParent(DownloadTempDestination))
-                        await stream.CopyToAsync(fs, token);
-                    await CommitDownloadedFileAsync(overwrite, token);
-                    return;
-                }
-
-                if (GetExtensionService().ActiveDownloaders.FirstOrDefault() is { } downloader)
-                {
-                    var notifier = new ProgressNotifier(this);
-                    FileHelper.CreateParentDirectory(DownloadTempDestination);
-                    downloader.Download(notifier, Uri.OriginalString, DownloadTempDestination);
-                    while (!notifier.Finished)
-                        await Task.Delay(1000, token);
-                    token.ThrowIfCancellationRequested();
-                    if (notifier.Exception is null)
-                        await CommitDownloadedFileAsync(overwrite, token);
-                    else
-                        await SetErrorAsync(notifier.Exception);
-                    return;
-                }
-            }
-
-            await DownloadDirectlyAsync(httpClient, overwrite, token);
+            if (_platform is not null)
+                httpClient = App.AppViewModel.GetRequiredPlatformService<IDownloadHttpClientService>(_platform)
+                    .GetImageDownloadClient();
+            WasDownloadSkipped = !await DownloadAsync(httpClient, OverwriteDownloadedFile, token);
+            ProgressPercentage = 100;
+            CurrentState = DownloadState.Completed;
+            if (AfterDownloadAsync is { } completed)
+                await Task.Run(() => completed(this, token));
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -221,24 +168,72 @@ public partial class ImageDownloadTask : ViewModelBase, ISingleDownloadTaskBase,
         }
     }
 
-    private async Task DownloadDirectlyAsync(HttpClient httpClient, bool overwrite, CancellationToken token)
+    protected virtual async Task<bool> DownloadAsync(HttpClient client, bool overwrite, CancellationToken token)
     {
+        var temporaryFile = DownloadTempDestination;
+        try
+        {
+            if (DownloadTaskFileHelper.ShouldSkipExistingFile(Destination, overwrite))
+                return false;
+
+            var uri = _uri ?? throw new InvalidOperationException("The download has no image source.");
+            await DownloadToFileAsync(client, uri, temporaryFile, token);
+            CurrentState = DownloadState.Pending;
+            await AfterDownloadAsyncOverride(this, token);
+            token.ThrowIfCancellationRequested();
+            return DownloadTaskFileHelper.CommitDownloadedFile(temporaryFile, Destination, overwrite);
+        }
+        finally
+        {
+            if (File.Exists(temporaryFile))
+                File.Delete(temporaryFile);
+        }
+    }
+
+    protected async Task<HttpContentHeaders?> DownloadToFileAsync(
+        HttpClient client,
+        Uri uri,
+        string path,
+        CancellationToken token)
+    {
+        if (uri.Scheme is "http" or "https")
+        {
+            await using var cached = CacheHelper.TryGetStream(uri.OriginalString);
+            if (cached is not null)
+            {
+                await using var output = FileHelper.OpenAsyncWriteCreateParent(path);
+                await cached.CopyToAsync(output, token);
+                return null;
+            }
+
+            if (GetExtensionService().ActiveDownloaders.FirstOrDefault() is { } downloader)
+            {
+                var notifier = new ProgressNotifier(this);
+                FileHelper.CreateParentDirectory(path);
+                downloader.Download(notifier, uri.OriginalString, path);
+                while (!notifier.Finished)
+                    await Task.Delay(1000, token);
+                token.ThrowIfCancellationRequested();
+                if (notifier.Exception is { } error)
+                    ExceptionDispatchInfo.Throw(error);
+                return null;
+            }
+        }
+
         for (var retries = 0; ; retries++)
         {
             token.ThrowIfCancellationRequested();
             Exception? error;
-            // Opening with FileMode.Create discards the partial response before retrying.
-            await using (var fileStream = FileHelper.OpenAsyncWriteCreateParent(DownloadTempDestination))
-                error = await httpClient.DownloadStreamAsync(fileStream, Uri, this, token: token);
+            HttpContentHeaders? headers = null;
+            // FileMode.Create discards the partial response before retrying.
+            await using (var output = FileHelper.OpenAsyncWriteCreateParent(path))
+                error = await client.DownloadStreamAsync(output, uri, this, onHeaders: value => headers = value, token: token);
 
             token.ThrowIfCancellationRequested();
             if (error is null)
-            {
-                await CommitDownloadedFileAsync(overwrite, token);
-                return;
-            }
-
-            if (retries >= MaxTimeoutRetries || error is not (TimeoutException or OperationCanceledException { InnerException: TimeoutException }))
+                return headers;
+            if (retries >= MaxTimeoutRetries
+                || error is not (TimeoutException or OperationCanceledException { InnerException: TimeoutException }))
                 ExceptionDispatchInfo.Throw(error);
 
             ProgressPercentage = 0;
@@ -254,8 +249,6 @@ public partial class ImageDownloadTask : ViewModelBase, ISingleDownloadTaskBase,
         ErrorMessage = null;
         ProgressPercentage = 0;
         WasDownloadSkipped = false;
-        _hasCommittedDestination = false;
-        Delete();
         if (CancellationTokenSource.IsCancellationRequested)
         {
             CancellationTokenSource.Dispose();
@@ -303,7 +296,7 @@ public partial class ImageDownloadTask : ViewModelBase, ISingleDownloadTaskBase,
         IsProcessing = false;
     }
 
-    public void Delete()
+    public virtual void Delete()
     {
         if (File.Exists(Destination))
             File.Delete(Destination);
@@ -337,7 +330,7 @@ public partial class ImageDownloadTask : ViewModelBase, ISingleDownloadTaskBase,
 
     public event Action<ImageDownloadTask>? DownloadCancelled;
 
-    public event Func<ImageDownloadTask, CancellationToken, Task> AfterDownloadAsync;
+    public event Func<ImageDownloadTask, CancellationToken, Task>? AfterDownloadAsync;
 
     private static ExtensionService GetExtensionService() =>
         App.AppViewModel.AppServiceProvider.GetRequiredService<ExtensionService>();

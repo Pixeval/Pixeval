@@ -2,6 +2,7 @@
 // Licensed under the GPL-3.0 License.
 
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -9,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Media.Imaging;
+using Mako.Model;
 using Microsoft.Extensions.DependencyInjection;
 using Misaki;
 using Pixeval.Models.Download;
@@ -212,7 +214,9 @@ public static partial class IoHelper
         }
     }
 
-    public static async Task<IReadOnlyDictionary<Stream, int>> SplitAnimatedImageStreamAsync(Stream animatedStream)
+    public static async Task<IReadOnlyDictionary<Stream, int>> SplitAnimatedImageStreamAsync(
+        Stream animatedStream,
+        CancellationToken token = default)
     {
         if (animatedStream.CanSeek)
             animatedStream.Position = 0;
@@ -231,6 +235,7 @@ public static partial class IoHelper
         {
             for (var frameIndex = 0; frameIndex < frameCount; frameIndex++)
             {
+                token.ThrowIfCancellationRequested();
                 using var bitmap = new SKBitmap(targetInfo);
                 var options = new SKCodecOptions(frameIndex);
                 var result = codec.GetPixels(targetInfo, bitmap.GetPixels(), options);
@@ -261,6 +266,39 @@ public static partial class IoHelper
         }
     }
 
+    /// <summary>
+    /// Reads the APNG animation control chunk. Some Skia builds expose only the default PNG image.
+    /// </summary>
+    internal static bool HasPngAnimation(Stream stream)
+    {
+        var position = stream.Position;
+        try
+        {
+            stream.Position = 8;
+            Span<byte> header = stackalloc byte[8];
+            while (stream.Length - stream.Position >= 12)
+            {
+                stream.ReadExactly(header);
+                var length = BinaryPrimitives.ReadUInt32BigEndian(header);
+                if (length + 4L > stream.Length - stream.Position)
+                    return false;
+                if (header[4..].SequenceEqual("acTL"u8) && length is 8)
+                {
+                    stream.ReadExactly(header);
+                    return BinaryPrimitives.ReadUInt32BigEndian(header) > 1;
+                }
+                if (header[4..].SequenceEqual("IDAT"u8) || header[4..].SequenceEqual("IEND"u8))
+                    return false;
+                stream.Position += length + 4L;
+            }
+            return false;
+        }
+        finally
+        {
+            stream.Position = position;
+        }
+    }
+
     public static string ChangeExtension(string path, string extension)
     {
         return ReplaceFileExtensionTokens(path, extension);
@@ -268,7 +306,7 @@ public static partial class IoHelper
 
     public static string ReplaceTokenExtensionFromUrl(string path, Uri uri, int setIndex)
     {
-        var url = uri.OriginalString;
+        var url = uri.IsAbsoluteUri ? uri.AbsolutePath : uri.OriginalString;
         return ReplaceTokenExtensionFromUrl(path, url, setIndex);
     }
 
@@ -378,7 +416,7 @@ public static partial class IoHelper
         return ReplaceTokenValues(withoutSeparatedTokens, FileExtensionTokenPrefix, static _ => "");
     }
 
-    private static string GetEncodedImageExtension(SKEncodedImageFormat encodedFormat) =>
+    internal static string GetEncodedImageExtension(SKEncodedImageFormat encodedFormat) =>
         encodedFormat switch
         {
             SKEncodedImageFormat.Jpeg => ".jpg",
@@ -401,7 +439,7 @@ public static partial class IoHelper
     {
         public int TryGetSetIndex()
         {
-            return artworkInfo is ISingleImage singleImage ? singleImage.SetIndex : -1;
+            return artworkInfo is Illustration illustration ? illustration.SetIndex : -1;
         }
     }
 }

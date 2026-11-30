@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Platform;
@@ -33,6 +34,7 @@ public static partial class IoHelper
         int bufferSize = 1 << 15,
         Func<Stream, CancellationToken, Task>? onDataAvailable = null,
         TimeSpan? readTimeout = null,
+        Action<HttpContentHeaders>? onHeaders = null,
         CancellationToken token = default)
     {
         try
@@ -67,6 +69,7 @@ public static partial class IoHelper
             }
 
             _ = response.EnsureSuccessStatusCode();
+            onHeaders?.Invoke(response.Content.Headers);
 
             await using var contentStream = await response.Content.ReadAsStreamAsync(token);
             using var readCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -256,6 +259,7 @@ public static partial class IoHelper
             long startPosition = 0,
             int bufferSize = 1 << 15,
             TimeSpan? readTimeout = null,
+            Action<HttpContentHeaders>? onHeaders = null,
             CancellationToken token = default)
         {
             try
@@ -263,7 +267,7 @@ public static partial class IoHelper
                 uri = ResolveAssetUri(uri);
                 if (!uri.IsFile && uri.Scheme is not "avares")
                     return await DownloadStreamCoreAsync(httpClient, destination, uri, progress, startPosition,
-                        bufferSize, readTimeout: readTimeout, token: token).ConfigureAwait(false);
+                        bufferSize, readTimeout: readTimeout, onHeaders: onHeaders, token: token).ConfigureAwait(false);
 
                 await using var source = (await DownloadMemoryStreamCoreAsync(
                     httpClient,

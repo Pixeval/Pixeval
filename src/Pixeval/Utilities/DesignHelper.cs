@@ -203,30 +203,12 @@ public static class DesignHelper
         IsAccessBlockingUser = false
     };
 
-    public static ISingleImage DownloadParserSampleWork(ImageType imageType) => new DownloadParserSampleWork(imageType);
+    public static IPagedArtwork DownloadParserSampleWork(ImageType imageType) => new DownloadParserSampleWork(imageType);
 }
 
-file record DownloadParserSampleWork(ImageType ImageType) : ISingleImage, IImageSet, ISingleAnimatedImage
+file record DownloadParserSampleWork(ImageType ImageType) : IPagedArtwork
 {
-    public ulong ByteSize => 0;
-
-    public Uri ImageUri => null!;
-
-    public int SetIndex => 0;
-
-    public IPreloadableList<ISingleImage> Pages => null!;
-
-    public int PageCount => 0;
-
-    public SingleAnimatedImageType PreferredAnimatedImageType => SingleAnimatedImageType.SingleZipFile;
-
-    public Uri? SingleImageUri => null;
-
-    public IPreloadableList<int>? ZipImageDelays => null;
-
-    public IPreloadableList<(Uri Uri, int MsDelay)>? MultiImageUris => null;
-
-    public IPreloadableList<IAnimatedImageFrame> AnimatedThumbnails => null!;
+    public int PageCount => ImageType is ImageType.ImageSet ? 2 : 1;
 
     public int Width => 0;
 
@@ -246,7 +228,7 @@ file record DownloadParserSampleWork(ImageType ImageType) : ISingleImage, IImage
 
     public DateTimeOffset CreateDate => new(2020, 10, 12, 0, 0, 0, TimeSpan.Zero);
 
-    public IPreloadableList<IUser> Authors { get; } =
+    public IReadOnlyList<IUser> Authors { get; } =
     [
         new UserInfo
         {
@@ -259,13 +241,13 @@ file record DownloadParserSampleWork(ImageType ImageType) : ISingleImage, IImage
         }
     ];
 
-    public IPreloadableList<IUser> Uploaders => null!;
+    public IReadOnlyList<IUser> Uploaders => [];
 
     public SafeRating SafeRating => default;
 
     public ILookup<ITagCategory, ITag> Tags => null!;
 
-    public IReadOnlyCollection<IImageFrame> Thumbnails => null!;
+    public IReadOnlyCollection<FileSource> Thumbnails => [];
 
     public IReadOnlyDictionary<string, object> AdditionalInfo => null!;
 

@@ -21,13 +21,13 @@ public partial class DownloadMacroSettingsExpander : SettingsExpander, IEntryCon
     private DownloadMacroSettingsEntry? _entry;
     private bool _isSynchronizingText;
 
-    private static readonly ISingleImage _SingleImage = DesignHelper.DownloadParserSampleWork(ImageType.SingleImage);
+    private static readonly IPagedArtwork _SingleImage = DesignHelper.DownloadParserSampleWork(ImageType.SingleImage);
 
-    private static readonly ISingleImage _SingleAnimatedImage =
+    private static readonly IPagedArtwork _SingleAnimatedImage =
         DesignHelper.DownloadParserSampleWork(ImageType.SingleAnimatedImage);
 
-    private static readonly ISingleImage _ImageSet = DesignHelper.DownloadParserSampleWork(ImageType.ImageSet);
-    private static readonly ISingleImage _Novel = DesignHelper.DownloadParserSampleWork(ImageType.Other);
+    private static readonly IPagedArtwork _ImageSet = DesignHelper.DownloadParserSampleWork(ImageType.ImageSet);
+    private static readonly IPagedArtwork _Novel = DesignHelper.DownloadParserSampleWork(ImageType.Other);
 
     public DownloadMacroSettingsEntry Entry
     {
@@ -116,7 +116,7 @@ public partial class DownloadMacroSettingsExpander : SettingsExpander, IEntryCon
     {
         SinglePathBlock.Text = GetPath(_SingleImage);
         AnimatedPathBlock.Text = GetPath(_SingleAnimatedImage);
-        SetPathBlock.Text = IoHelper.ReplaceTokenSetIndex(GetPath(_ImageSet), _ImageSet.SetIndex);
+        SetPathBlock.Text = IoHelper.ReplaceTokenSetIndex(GetPath(_ImageSet), 0);
         NovelPathBlock.Text = GetPath(_Novel);
         return;
 

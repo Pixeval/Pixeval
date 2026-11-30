@@ -677,27 +677,10 @@ public sealed class WorkSubscriptionDownloadService(
         var parserContext = new ParserContext(
             entry,
             subscription);
-        var task = entry is Novel
-            ? novelDownloadTaskFactory.Create(parserContext, App.AppViewModel.AppSettings.DownloadSettings.DownloadPathMacro, null)
-            : await CreateIllustrationDownloadTaskAsync(parserContext);
-
-        return task;
-
-        async Task<IDownloadTaskGroup> CreateIllustrationDownloadTaskAsync(ParserContext context)
-        {
-            if (entry is ISingleAnimatedImage
-                {
-                    ImageType: ImageType.SingleAnimatedImage,
-                    MultiImageUris: not null
-                } animatedImage)
-            {
-                await animatedImage.MultiImageUris.TryPreloadListAsync(animatedImage, token).ConfigureAwait(false);
-            }
-
-            return illustrationDownloadTaskFactory.Create(
-                context,
-                App.AppViewModel.AppSettings.DownloadSettings.DownloadPathMacro);
-        }
+        var path = App.AppViewModel.AppSettings.DownloadSettings.DownloadPathMacro;
+        return entry is Novel
+            ? novelDownloadTaskFactory.Create(parserContext, path, null)
+            : illustrationDownloadTaskFactory.Create(parserContext, path);
     }
 
     private void TryUpdateSubscriptionName(WorkSubscriptionEntry subscription, IWorkEntry entry)

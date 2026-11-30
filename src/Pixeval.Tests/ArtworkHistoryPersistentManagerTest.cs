@@ -5,10 +5,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using Imouto.BooruParser;
 using Mako.Global.Enum;
+using Mako.Model;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Misaki;
 using Pixeval.Models.Database;
 using Pixeval.Models.Database.Managers;
+using Pixeval.Models.Download.Tasks;
 using Pixeval.Utilities;
 using SQLite;
 
@@ -17,6 +19,79 @@ namespace Pixeval.Tests;
 [TestClass]
 public sealed class ArtworkHistoryPersistentManagerTest
 {
+    [TestMethod]
+    public async Task RestoresGalleryAndBothSinglePageHistoryFormatsOffline()
+    {
+        using var db = new SQLiteConnection(":memory:");
+        var manager = new DownloadHistoryPersistentManager(db, CreateLogger());
+        var gallery = Illustration.CreateDefault() with
+        {
+            Id = 1,
+            PageCount = 2,
+            MetaPages = [Page("first.jpg"), Page("second.png")]
+        };
+        manager.Insert(new DownloadHistoryEntry("legacy-p<pic_set_index>.<ext>", gallery.GetPage(1)));
+        manager.Insert(new DownloadHistoryEntry("selected-p1.png", gallery)
+        {
+            PageIndex = 1
+        });
+        manager.Insert(new DownloadHistoryEntry("all-p<pic_set_index>.<ext>", gallery));
+        // Older versions converted these files in place, keeping the source extension.
+        manager.Insert(new DownloadHistoryEntry("converted-p<pic_set_index>.<ext>", gallery)
+        {
+            FormatToken = "extension:.webp"
+        });
+        var ugoira = gallery with
+        {
+            Type = IllustrationType.Ugoira,
+            PageCount = 1,
+            MetaPages = []
+        };
+        manager.Insert(new DownloadHistoryEntry("converted-ugoira.<ext>", ugoira)
+        {
+            FormatToken = "extension:.gif"
+        });
+        manager.Insert(new DownloadHistoryEntry("animation-p1.<ext>", gallery)
+        {
+            PageIndex = 1,
+            IsAnimationPage = true,
+            PageExtensions = "frames:.png|.webp"
+        });
+
+        var destinations = new List<string>();
+        await foreach (var group in manager.StreamTaskGroupsAsync())
+        {
+            using (group)
+            {
+                Assert.IsInstanceOfType<ArtworkDownloadTaskGroup>(group);
+                destinations.AddRange(group.Select(task => task.Destination));
+            }
+        }
+        string[] expected =
+        [
+            "legacy-p1.png",
+            "selected-p1.png",
+            "all-p0.jpg",
+            "all-p1.png",
+            "animation-p1",
+            "converted-p0.jpg",
+            "converted-p1.png",
+            "converted-ugoira.gif"
+        ];
+        CollectionAssert.AreEquivalent(expected, destinations);
+
+        static MetaPage Page(string fileName) => new()
+        {
+            ImageUrls = new MangaImageUrls
+            {
+                Original = $"https://example.org/{fileName}",
+                Medium = "https://example.org/preview.jpg",
+                Large = "https://example.org/preview.jpg",
+                SquareMedium = "https://example.org/preview.jpg"
+            }
+        };
+    }
+
     [TestMethod]
     public async Task StreamEntriesAsync_RemovesEntriesWithoutPayload()
     {

@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Misaki;
 
 namespace Pixeval.ViewModels.Viewers;
 
@@ -16,13 +15,10 @@ public sealed partial class ImageViewerViewModel : ViewModelBase, IDisposable
     public ImageViewerViewModel(IllustrationItemViewModel thumbnailViewModel)
     {
         ThumbnailViewModel = thumbnailViewModel;
-        var platform = thumbnailViewModel.Entry.Platform;
-
         var entry = thumbnailViewModel.Entry;
 
-        Images = entry is not IImageSet set
-            ? [new(platform, entry, 0, thumbnailViewModel.SaveImageAsync)]
-            : set.Pages.Select((t, i) => new SingleViewerViewModel(platform, t, i, thumbnailViewModel.SaveImageAsync)).ToArray();
+        Images = [.. Enumerable.Range(0, thumbnailViewModel.PageCount)
+            .Select(i => new SingleViewerViewModel(entry.Platform, entry, i, thumbnailViewModel.SaveImageAsync))];
 
         PageCount = Images.Count;
 

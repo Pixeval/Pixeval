@@ -52,7 +52,7 @@ public abstract partial class WorkEntryViewModel<T> : ThumbnailEntryViewModel<T>
 
     public DateTimeOffset CreateDate => Entry.CreateDate;
 
-    public override string? ThumbnailUrl => Entry.Thumbnails.PickClosestHeight(300)?.ImageUri.OriginalString;
+    public override string? ThumbnailUrl => Entry.Thumbnails.PickClosestHeight(300)?.Uri.OriginalString;
 
     protected bool CanManageWatchLater => !IsBlocked
                                           && GetHistoryPersistHelper() is not null

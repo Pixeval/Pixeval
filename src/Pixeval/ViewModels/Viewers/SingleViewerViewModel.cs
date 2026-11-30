@@ -15,6 +15,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FluentIcons.Common;
+using Mako.Model;
 using Microsoft.Extensions.DependencyInjection;
 using Misaki;
 using Pixeval.Extensions.Common;
@@ -71,6 +72,7 @@ public sealed partial class SingleViewerViewModel : ViewModelBase, IDisposable
     private void NotifyDisplayImageChanged()
     {
         OnPropertyChanged(nameof(HasDisplayImage));
+        IsAnimated = DisplaySource.FrameCount > 1;
         MirrorCommand.NotifyCanExecuteChanged();
         RotateClockwiseCommand.NotifyCanExecuteChanged();
         RotateCounterclockwiseCommand.NotifyCanExecuteChanged();
@@ -151,13 +153,16 @@ public sealed partial class SingleViewerViewModel : ViewModelBase, IDisposable
         ReleaseLoadingPreview();
     }
 
-    public bool IsPicGif => _entry.ImageType is ImageType.SingleAnimatedImage;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PlayPauseCommand))]
+    [NotifyCanExecuteChangedFor(nameof(TransformExtensionCommand))]
+    public partial bool IsAnimated { get; private set; }
 
-    private bool IsGifLoadSuccessfully => LoadSuccessfully && IsPicGif;
+    private bool CanPlayPause => LoadSuccessfully && IsAnimated;
 
     public bool CanViewOriginal => !IsProcessingImage && LoadSuccessfully;
 
-    public bool CanTransformExtension => !IsPicGif && CanViewOriginal && OriginalSource is not null;
+    public bool CanTransformExtension => !IsAnimated && CanViewOriginal && OriginalSource is { FrameCount: 1 };
 
     public IReadOnlyList<ImageTransformerExtensionCommandItem> TransformerExtensionItems { get; }
 
@@ -170,6 +175,7 @@ public sealed partial class SingleViewerViewModel : ViewModelBase, IDisposable
     private readonly string _platform;
     private readonly IArtworkInfo _entry;
     private readonly Func<Control?, int, Task> _saveImageAsync;
+    private ArtworkPage? _page;
 
     public int Index { get; }
 
@@ -318,7 +324,15 @@ public sealed partial class SingleViewerViewModel : ViewModelBase, IDisposable
     {
         using var preview = new ProgressiveImagePreview(bitmap => PublishLoadingPreviewAsync(bitmap, token),
             () => Volatile.Read(ref _previewConsumers) > 0);
-        return await LoadImageAsync(original, preview, token);
+        try
+        {
+            return await LoadImageAsync(original, preview, token);
+        }
+        catch (Exception e) when (!token.IsCancellationRequested)
+        {
+            App.AppViewModel.AppServiceProvider.GetRequiredService<FileLogger>().LogError(nameof(LoadImageAsync), e);
+            return null;
+        }
     }
 
     private async Task PublishLoadingPreviewAsync(Bitmap bitmap, CancellationToken token)
@@ -365,12 +379,13 @@ public sealed partial class SingleViewerViewModel : ViewModelBase, IDisposable
 
     private async Task<Bitmap?> LoadThumbnailImageOverrideAsync(CancellationToken token, int maximumDimension = 100)
     {
-        var candidates = _entry.Thumbnails.ToList();
+        // Pixiv embeds each page's thumbnail URLs. A gallery cover belongs only to the first page.
+        var candidates = GetPageThumbnails(_entry, Index).ToList();
         while (candidates.PickMax() is { } frame)
         {
             token.ThrowIfCancellationRequested();
             _ = candidates.Remove(frame);
-            await using var stream = CacheHelper.TryGetStream(frame.ImageUri.OriginalString);
+            await using var stream = CacheHelper.TryGetStream(frame.Uri.OriginalString);
             if (stream is null)
                 continue;
 
@@ -391,57 +406,45 @@ public sealed partial class SingleViewerViewModel : ViewModelBase, IDisposable
         return null;
     }
 
+    internal static IReadOnlyCollection<FileSource> GetPageThumbnails(IArtworkInfo entry, int index) => entry switch
+    {
+        Illustration { ImageType: ImageType.ImageSet } gallery when index < gallery.MetaPages.Count || index == gallery.SetIndex
+            => ((IArtworkInfo) gallery.GetPage(index)).Thumbnails,
+        _ when index is 0 => entry.Thumbnails,
+        _ => []
+    };
+
     private async Task<IAnimatedBitmap?> LoadImageAsync(bool isOriginal, ProgressiveImagePreview? preview = null, CancellationToken token = default)
     {
-        switch (_entry)
+        if (_entry is not IPagedArtwork artwork)
+            return null;
+        var service = App.AppViewModel.GetRequiredPlatformService<IGetArtworkService>(_platform);
+        var page = _page ??= await service.GetPageAsync(artwork, Index, token);
+        token.ThrowIfCancellationRequested();
+        var progress = new Progress<double>(UpdateLoadingProgress);
+        var source = isOriginal ? page.Original ?? page.Display : page.Display;
+        return source switch
         {
-            // 当下载图集的其中一张图片时，ImageType会为ImageSet
-            case ISingleImage { ImageType: ImageType.SingleImage or ImageType.ImageSet } singleImage:
-            {
-                var f = isOriginal ? singleImage : singleImage.Thumbnails.PickMax();
-                if (f is null)
-                    return null;
-                return await CacheHelper.GetSingleImageAsync(
-                    _platform,
-                    f,
-                    new Progress<double>(UpdateLoadingProgress),
-                    preview is null ? null : preview.UpdateAsync, token);
-            }
-            case ISingleAnimatedImage { ImageType: ImageType.SingleAnimatedImage } singleAnimatedImage:
-            {
-                var f = isOriginal
-                    ? singleAnimatedImage
-                    : (await singleAnimatedImage.AnimatedThumbnails.ApplyAsync(t => t
-                        .TryPreloadListAsync(singleAnimatedImage, token: token))).PickMax();
-                token.ThrowIfCancellationRequested();
-                if (f is null)
-                    return null;
-                switch (f.PreferredAnimatedImageType)
-                {
-                    case SingleAnimatedImageType.MultiFiles:
-                    {
-                        return await CacheHelper.GetAnimatedImageSeparatedAsync(
-                            _platform,
-                            f,
-                            new Progress<double>(UpdateLoadingProgress),
-                            preview is null ? null : preview.UpdateAsync, token);
-                    }
-                    case SingleAnimatedImageType.SingleZipFile or SingleAnimatedImageType.SingleFile:
-                    {
-                        return await CacheHelper.GetSingleAnimatedImageAsync(
-                            _platform,
-                            f,
-                            new Progress<double>(UpdateLoadingProgress),
-                            preview is null ? null : f.PreferredAnimatedImageType is SingleAnimatedImageType.SingleZipFile
-                                ? preview.UpdateZipAsync : preview.UpdateAsync, token);
-                    }
-                }
-
-                break;
-            }
-        }
-
-        return null;
+            FileSource file => await CacheHelper.GetSingleImageAsync(
+                _platform,
+                file.Uri,
+                progress,
+                preview is null ? null : preview.UpdateAsync,
+                token),
+            ZipFrameSource archive => await CacheHelper.GetZipAnimationAsync(
+                _platform,
+                archive,
+                progress,
+                preview is null ? null : preview.UpdateZipAsync,
+                token),
+            FrameSequenceSource sequence => await CacheHelper.GetFrameSequenceAsync(
+                _platform,
+                sequence,
+                progress,
+                preview is null ? null : preview.UpdateAsync,
+                token),
+            _ => throw new NotSupportedException($"Unsupported media source {source.GetType().Name}.")
+        };
     }
 
     partial void OnTransformedSourceChanging(IAnimatedBitmap? value)
@@ -568,7 +571,7 @@ public sealed partial class SingleViewerViewModel : ViewModelBase, IDisposable
     [RelayCommand(CanExecute = nameof(HasDisplayImage))]
     private void RotateCounterclockwise() => RotationDegree = (RotationDegree - 90 + 360) % 360;
 
-    [RelayCommand(CanExecute = nameof(IsGifLoadSuccessfully))]
+    [RelayCommand(CanExecute = nameof(CanPlayPause))]
     private void PlayPause()
     {
         // 仅做IsEnabled绑定，实际逻辑修改IsPlaying属性

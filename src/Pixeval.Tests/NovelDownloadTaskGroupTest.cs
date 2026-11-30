@@ -3,6 +3,7 @@ using System.IO;
 using Mako;
 using Mako.Model;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Misaki;
 using Pixeval.Download;
 using Pixeval.Models.Database;
 using Pixeval.Models.Download;
@@ -74,7 +75,7 @@ public sealed class NovelDownloadTaskGroupTest
     }
 
     [TestMethod]
-    public void BeforeResetShouldRemoveExistingUgoiraIntervalsFile()
+    public void ResetPreservesExistingUgoiraIntervalsUntilReplacement()
     {
         var directory = Directory.CreateTempSubdirectory().FullName;
         try
@@ -82,15 +83,16 @@ public sealed class NovelDownloadTaskGroupTest
             var tokenizedDestination = Path.Combine(directory, "work.<ext>");
             var entry = DownloadHistoryEntryBase.Create(tokenizedDestination, CreateUgoira());
             entry.FormatToken = UgoiraDownloadFormatToken.DefaultToken;
+            entry.State = DownloadState.Completed;
             var folder = IoHelper.RemoveTokenExtension(tokenizedDestination);
             var intervalsFile = Path.Combine(folder, "intervals in milliseconds.csv");
             Directory.CreateDirectory(folder);
             File.WriteAllText(intervalsFile, "old");
 
-            using var task = new TestUgoiraDownloadTaskGroup(entry);
-            task.InvokeBeforeReset();
+            using var group = new ArtworkDownloadTaskGroup(entry);
+            group.Reset();
 
-            Assert.IsFalse(File.Exists(intervalsFile));
+            Assert.AreEqual("old", File.ReadAllText(intervalsFile));
         }
         finally
         {
@@ -314,8 +316,4 @@ public sealed class NovelDownloadTaskGroupTest
         public void InvokeBeforeReset() => BeforeReset();
     }
 
-    private sealed class TestUgoiraDownloadTaskGroup(DownloadHistoryEntryBase entry) : UgoiraDownloadTaskGroup(entry)
-    {
-        public void InvokeBeforeReset() => BeforeReset();
-    }
 }

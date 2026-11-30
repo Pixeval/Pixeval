@@ -282,7 +282,7 @@ public sealed class MetaPathParserTest
             new ParserContext(sample));
 
         Assert.AreEqual("p<pic_set_index:00>.<ext>", path);
-        Assert.AreEqual("p00.jpg", IoHelper.ReplaceTokenSetIndex(IoHelper.ChangeExtension(path, ".jpg"), sample.SetIndex));
+        Assert.AreEqual("p00.jpg", IoHelper.ReplaceTokenSetIndex(IoHelper.ChangeExtension(path, ".jpg"), 0));
     }
 
     [TestMethod]

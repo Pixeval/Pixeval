@@ -24,11 +24,9 @@ public partial class IllustrationItemViewModel(IArtworkInfo entry)
     : WorkEntryViewModel<IArtworkInfo>(BlockedContentHelper.Replace(entry)), IFactory<IArtworkInfo, IllustrationItemViewModel>
 {
     /// <summary>
-    /// 在<see cref="IImageSet.Pages"/>中，此属性会被赋值为当前<see cref="IllustrationItemViewModel"/>在Manga中的索引
+    /// 旧版 Pixiv 单页记录中的漫画页码。
     /// </summary>
-    public int SetIndex => Entry is ISingleImage single
-        ? single.SetIndex
-        : -1;
+    public int SetIndex => Entry is Illustration illustration ? illustration.SetIndex : -1;
 
     public bool IsPicSet => Entry.ImageType is ImageType.ImageSet;
 
@@ -41,9 +39,9 @@ public partial class IllustrationItemViewModel(IArtworkInfo entry)
         : 1;
 
     public string? SizeText =>
-        Entry is IImageFrame { Width: > 0, Height: > 0 } frame ? $"{frame.Width} x {frame.Height}" : null;
+        Entry is { Width: > 0, Height: > 0 } ? $"{Entry.Width} x {Entry.Height}" : null;
 
-    public int PageCount => Entry is IImageSet set ? set.PageCount : 1;
+    public int PageCount => Entry is IPagedArtwork image ? image.PageCount : 1;
 
     public string Tooltip
     {
@@ -53,9 +51,9 @@ public partial class IllustrationItemViewModel(IArtworkInfo entry)
             if (IsPicGif)
                 _ = sb.AppendLine()
                     .Append(I18NManager.GetResource(EntryItemResources.TheIllustrationIsAnUgoira));
-            else if (IsPicSet && Entry is IImageSet set)
+            else if (IsPicSet)
                 _ = sb.AppendLine()
-                    .Append(string.Format(I18NManager.GetResource(EntryItemResources.TheIllustrationIsAMangaFormatted), set.PageCount));
+                    .Append(string.Format(I18NManager.GetResource(EntryItemResources.TheIllustrationIsAMangaFormatted), PageCount));
 
             return sb.ToString();
         }

@@ -373,7 +373,7 @@ public sealed partial class PixevalMcpService
     {
         try
         {
-            return artwork.Thumbnails.FirstOrDefault()?.ImageUri.ToString();
+            return artwork.Thumbnails.FirstOrDefault()?.Uri.ToString();
         }
         catch
         {

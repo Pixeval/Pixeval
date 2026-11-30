@@ -79,7 +79,8 @@ public static partial class PixevalConverters
 
     public static readonly StringFormatConverter StringFormatConverter = StringFormatConverter.Instance;
 
-    public static readonly FuncValueConverter<IReadOnlyCollection<IImageFrame>, string?> ImagePickClosestConverter = new(value => value?.PickClosest(50, 50)?.ImageUri.OriginalString);
+    public static readonly FuncValueConverter<IReadOnlyCollection<FileSource>, string?> ImagePickClosestConverter =
+        new(value => value?.PickClosest(50, 50)?.Uri.OriginalString);
 
     public static readonly FuncValueConverter<string?, string?> HtmlToPlainText = new(value =>
         value is null

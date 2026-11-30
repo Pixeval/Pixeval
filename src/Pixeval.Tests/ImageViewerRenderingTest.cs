@@ -1,5 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -17,9 +21,13 @@ using Avalonia.Themes.Fluent2;
 using Avalonia.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Imouto.BooruParser;
+using Mako;
+using Mako.Model;
 using Misaki;
 using Pixeval.AppManagement;
+using Pixeval.AppManagement.Settings;
 using Pixeval.I18N;
 using Pixeval.Utilities;
 using Pixeval.Models.Extensions;
@@ -34,6 +42,158 @@ namespace Pixeval.Tests;
 [DoNotParallelize]
 public sealed class ImageViewerRenderingTest
 {
+    [TestMethod]
+    public async Task GalleryPlaybackUsesDecodedFramesForEachPage()
+    {
+        await using var session = HeadlessUnitTestSession.StartNew(typeof(ViewerTestApplication));
+        _ = await session.Dispatch<bool>(async () =>
+        {
+            using var extensions = new ExtensionService(null!, [], new HashSet<string>(), false);
+            await using var mako = new MakoClient(new(), NullLogger.Instance);
+            using var http = new HttpClient(new GalleryFixtureHandler());
+            using var services = new ServiceCollection().AddSingleton(extensions)
+                .AddKeyedSingleton<IGetArtworkService>(IPlatformInfo.Pixiv, new MixedGalleryService(mako))
+                .AddKeyedSingleton<IDownloadHttpClientService>(IPlatformInfo.Pixiv, new FixtureClient(http))
+                .BuildServiceProvider();
+            var appModel = (AppViewModel) RuntimeHelpers.GetUninitializedObject(typeof(AppViewModel));
+            typeof(AppViewModel).GetProperty(nameof(AppViewModel.AppServiceProvider))!.SetValue(appModel, services);
+            var settings = new AppSettings
+            {
+                ApplicationSettings = new()
+                {
+                    UseFileCache = false
+                }
+            };
+            typeof(AppViewModel).GetField("<AppSettings>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .SetValue(appModel, settings);
+            var appProperty = typeof(App).GetProperty(nameof(App.AppViewModel))!;
+            var previous = appProperty.GetValue(null);
+            appProperty.SetValue(null, appModel);
+            try
+            {
+                var gallery = DesignHelper.DesignIllustration with
+                {
+                    PageCount = 4,
+                    MetaPages = [Page("still.gif"), Page("animation.jpg"), Page("animation.bin"), Page("structured")]
+                };
+                for (var i = 0; i < gallery.PageCount; ++i)
+                {
+                    using var viewer = new SingleViewerViewModel(IPlatformInfo.Pixiv, gallery, i, (_, _) => Task.CompletedTask);
+                    await viewer.LoadOriginalImageAsync();
+                    Dispatcher.UIThread.RunJobs();
+                    Assert.IsTrue(viewer.LoadSuccessfully);
+                    Assert.AreEqual(i > 0, viewer.DisplaySource.FrameCount > 1);
+                    Assert.AreEqual(i > 0, viewer.IsAnimated);
+                    Assert.AreEqual(i > 0, viewer.PlayPauseCommand.CanExecute(null));
+                    Assert.AreEqual(i is 0, viewer.CanTransformExtension);
+                    if (i is 3)
+                    {
+                        Assert.AreEqual(2, viewer.DisplaySource.FrameCount);
+                        Assert.AreEqual(120, viewer.DisplaySource.Delays[0]);
+                        Assert.AreEqual(250, viewer.DisplaySource.Delays[1]);
+                    }
+                }
+            }
+            finally
+            {
+                appProperty.SetValue(null, previous);
+            }
+            return true;
+        }, CancellationToken.None);
+
+        static MetaPage Page(string name)
+        {
+            var uri = $"https://example.org/{name}";
+            return new MetaPage
+            {
+                ImageUrls = new MangaImageUrls
+                {
+                    SquareMedium = uri,
+                    Medium = uri,
+                    Large = uri,
+                    Original = uri
+                }
+            };
+        }
+    }
+
+    private sealed class MixedGalleryService(IGetArtworkService images) : IGetArtworkService
+    {
+        public string Platform => images.Platform;
+
+        public Task<IArtworkInfo> GetArtworkAsync(string id, CancellationToken token = default) =>
+            images.GetArtworkAsync(id, token);
+
+        public ValueTask<ArtworkPage> GetPageAsync(
+            IPagedArtwork artwork,
+            int pageIndex,
+            CancellationToken token = default)
+        {
+            if (pageIndex is not 3)
+                return images.GetPageAsync(artwork, pageIndex, token);
+
+            var sequence = new FrameSequenceSource(artwork,
+            [
+                (new Uri("https://example.org/frame-1"), 120),
+                (new Uri("https://example.org/frame-2"), 250)
+            ]);
+            return ValueTask.FromResult(new ArtworkPage(sequence));
+        }
+    }
+
+    private sealed class FixtureClient(HttpClient http) : IDownloadHttpClientService
+    {
+        public string Platform => IPlatformInfo.Pixiv;
+
+        public HttpClient GetApiClient() => http;
+
+        public HttpClient GetImageDownloadClient() => http;
+    }
+
+    private sealed class GalleryFixtureHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var file = request.RequestUri!.AbsolutePath switch
+            {
+                "/still.gif" or "/frame-1" or "/frame-2" => "progressive.jpg",
+                "/animation.jpg" => "frames.gif",
+                "/animation.bin" => "frames.webp",
+                _ => throw new InvalidOperationException(request.RequestUri.ToString())
+            };
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ProgressiveImages", file)))
+            });
+        }
+    }
+
+    [TestMethod]
+    public void OfflinePreviewUsesThumbnailsForTheRequestedPage()
+    {
+        var gallery = DesignHelper.DesignIllustration with
+        {
+            PageCount = 2,
+            MetaPages = [Page(0), Page(1)]
+        };
+        var candidates = SingleViewerViewModel.GetPageThumbnails(gallery, 1);
+        Assert.IsNotEmpty(candidates);
+        Assert.IsTrue(candidates.All(frame => frame.Uri.AbsolutePath.StartsWith("/p1/", StringComparison.Ordinal)));
+        var coverOnly = DesignHelper.DownloadParserSampleWork(ImageType.ImageSet);
+        Assert.IsEmpty(SingleViewerViewModel.GetPageThumbnails(coverOnly, 1));
+
+        static MetaPage Page(int index) => new()
+        {
+            ImageUrls = new MangaImageUrls
+            {
+                SquareMedium = $"https://i.example.org/p{index}/square.jpg",
+                Medium = $"https://i.example.org/p{index}/medium.jpg",
+                Large = $"https://i.example.org/p{index}/large.jpg",
+                Original = $"https://i.example.org/p{index}/original.jpg"
+            }
+        };
+    }
+
     [TestMethod]
     [DataRow(false, false, false)]
     [DataRow(true, false, false)]

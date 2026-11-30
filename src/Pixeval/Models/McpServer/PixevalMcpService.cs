@@ -223,9 +223,6 @@ public sealed partial class PixevalMcpService(AppViewModel appViewModel, FileLog
         CancellationToken token)
     {
         var illustration = await GetIllustrationAsync(id, token).ConfigureAwait(false);
-        if (illustration.IsPicGif && illustration is ISingleAnimatedImage { MultiImageUris: not null } animatedImage)
-            await animatedImage.MultiImageUris.TryPreloadListAsync(animatedImage, token: token).ConfigureAwait(false);
-
         var factory = appViewModel.AppServiceProvider.GetRequiredService<IllustrationDownloadTaskFactory>();
         return factory.Create(illustration, destination);
     }

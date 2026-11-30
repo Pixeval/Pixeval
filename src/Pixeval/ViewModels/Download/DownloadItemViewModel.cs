@@ -111,7 +111,7 @@ public sealed class DownloadItemViewModel : ThumbnailEntryViewModel<IArtworkInfo
         }
     }
 
-    public override string ThumbnailUrl => Entry.Thumbnails.PickMax()?.ImageUri.OriginalString ?? "";
+    public override string ThumbnailUrl => Entry.Thumbnails.PickMax()?.Uri.OriginalString ?? "";
 
     public string? ErrorMessage => DownloadTask.ErrorMessage;
 

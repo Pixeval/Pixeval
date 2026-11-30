@@ -253,7 +253,7 @@
                                         Label="{I18N {x:Static pixeval:MiscResources.Play}}">
                                         <CommandBarToggleButton.IsVisible>
                                             <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                <Binding FallbackValue="False" Path="CurrentIllustration.IsPicGif" />
+                                                <Binding FallbackValue="False" Path="CurrentImage.CurrentPage.IsAnimated" />
                                                 <Binding Mode="OneTime" Path="#I.IsSwipeMode" />
                                             </MultiBinding>
                                         </CommandBarToggleButton.IsVisible>

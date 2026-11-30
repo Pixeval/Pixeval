@@ -53,98 +53,60 @@ public static class CacheHelper
     }
 
     /// <summary>
-    /// 保证<see cref="Stream.Position"/>为0
+    /// 从缓存或平台下载客户端读取 ZIP，按归档内的顺序和逐帧间隔构造动画。
     /// </summary>
-    public static async ValueTask<IAnimatedBitmap> GetSingleAnimatedImageAsync(
+    public static async ValueTask<IAnimatedBitmap> GetZipAnimationAsync(
         string platform,
-        IAnimatedImageFrame frame,
+        ZipFrameSource archive,
         IProgress<double>? progress = null,
         Func<Stream, CancellationToken, Task>? onDataAvailable = null,
         CancellationToken token = default)
     {
-        var key = frame.SingleImageUri;
-        ArgumentNullException.ThrowIfNull(key);
-        if (frame.PreferredAnimatedImageType is not SingleAnimatedImageType.SingleZipFile
-            and not SingleAnimatedImageType.SingleFile)
-            throw new InvalidOperationException(
-                $"{nameof(IAnimatedImageFrame.PreferredAnimatedImageType)} should be {nameof(SingleAnimatedImageType.SingleZipFile)} or {nameof(SingleAnimatedImageType.SingleFile)}");
+        var sourceStream = await GetStreamAsync(
+            platform,
+            archive.Uri.OriginalString,
+            progress,
+            onDataAvailable,
+            token).ConfigureAwait(false);
+        if (sourceStream is null)
+            return AnimatedImageNotAvailable.Value;
 
-        if (frame.PreferredAnimatedImageType is SingleAnimatedImageType.SingleZipFile)
+        IReadOnlyList<MemoryStream>? frames = null;
+        try
         {
-            var sourceStream = await GetStreamAsync(platform, key.OriginalString, progress, onDataAvailable, token);
-            if (sourceStream is null)
-                return AnimatedImageNotAvailable.Value;
-
-            IReadOnlyList<MemoryStream>? zip = null;
-            try
-            {
-                ArgumentNullException.ThrowIfNull(frame.ZipImageDelays);
-                await frame.ZipImageDelays.TryPreloadListAsync(platform, token: token);
-                zip = await Streams.ReadZipAsync(sourceStream, true);
-                sourceStream = null;
-                token.ThrowIfCancellationRequested();
-                var loadedBitmap = IAnimatedBitmap.Load(zip, frame.ZipImageDelays, true);
-                zip = null;
-                return loadedBitmap;
-            }
-            finally
-            {
-                if (sourceStream is not null)
-                    await sourceStream.DisposeAsync();
-                if (zip is not null)
-                    foreach (var stream in zip)
-                        await stream.DisposeAsync();
-            }
-        }
-
-        // SingleAnimatedImageType.SingleFile
-        if (await GetSingleImageAsync(platform, key, progress, onDataAvailable, token) is { } bitmap)
+            frames = await Streams.ReadZipAsync(sourceStream, true).ConfigureAwait(false);
+            sourceStream = null;
+            token.ThrowIfCancellationRequested();
+            var bitmap = IAnimatedBitmap.Load(frames, archive.Delays, true);
+            frames = null;
             return bitmap;
-
-        return AnimatedImageNotAvailable.Value;
+        }
+        finally
+        {
+            if (sourceStream is not null)
+                await sourceStream.DisposeAsync().ConfigureAwait(false);
+            if (frames is not null)
+                foreach (var frame in frames)
+                    await frame.DisposeAsync().ConfigureAwait(false);
+        }
     }
 
-    /// <summary>
-    /// 保证<see cref="Stream.Position"/>为0
-    /// </summary>
-    public static ValueTask<IAnimatedBitmap> GetSingleImageAsync(
+    public static async ValueTask<IAnimatedBitmap> GetSingleImageAsync(
         string platform,
-        IImageFrame frame,
-        IProgress<double>? progress = null,
-        Func<Stream, CancellationToken, Task>? onDataAvailable = null,
-        CancellationToken token = default)
-        => GetSingleImageAsync(platform, frame.ImageUri, progress, onDataAvailable, token);
-
-    private static async ValueTask<IAnimatedBitmap> GetSingleImageAsync(
-        string platform,
-        Uri frameUri,
+        Uri uri,
         IProgress<double>? progress = null,
         Func<Stream, CancellationToken, Task>? onDataAvailable = null,
         CancellationToken token = default)
     {
         try
         {
-            var key = frameUri.OriginalString;
-            if (TryGetStream(key) is { } stream)
-                return IAnimatedBitmap.Load(stream, true);
-            var useFileCache = App.AppViewModel.AppSettings.ApplicationSettings.UseFileCache;
-
-            var client = App.AppViewModel.GetRequiredPlatformService<IDownloadHttpClientService>(platform)
-                .GetImageDownloadClient();
-            if (await client.DownloadMemoryStreamAsync(frameUri, progress, token: token, onDataAvailable: onDataAvailable) is
-                Result<Stream>.Success(var s))
-            {
-                if (useFileCache)
-                {
-                    _ = TryCacheStream(key, s);
-                    s.Position = 0;
-                }
-
-                return IAnimatedBitmap.Load(s, true);
-            }
-
-            token.ThrowIfCancellationRequested();
-            return AnimatedImageNotAvailable.Value;
+            var stream = await GetStreamAsync(
+                platform,
+                uri.OriginalString,
+                progress,
+                onDataAvailable,
+                token).ConfigureAwait(false);
+            return stream is null ? AnimatedImageNotAvailable.Value : IAnimatedBitmap.Load(stream, true);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -159,20 +121,16 @@ public static class CacheHelper
         return AnimatedImageNotAvailable.Value;
     }
 
-    public static async Task<IAnimatedBitmap> GetAnimatedImageSeparatedAsync(
+    public static async Task<IAnimatedBitmap> GetFrameSequenceAsync(
         string platform,
-        IAnimatedImageFrame frame,
+        FrameSequenceSource sequence,
         IProgress<double>? progress = null,
         Func<Stream, CancellationToken, Task>? onDataAvailable = null,
         CancellationToken token = default)
     {
-        if (frame.PreferredAnimatedImageType is not SingleAnimatedImageType.MultiFiles)
-            throw new InvalidOperationException(
-                $"{nameof(IAnimatedImageFrame.PreferredAnimatedImageType)} should be {nameof(SingleAnimatedImageType.MultiFiles)}");
-        await frame.MultiImageUris!.TryPreloadListAsync(platform, token: token);
-        var client = App.AppViewModel.AppServiceProvider.GetRequiredKeyedService<IDownloadHttpClientService>(platform)
+        var client = App.AppViewModel.GetRequiredPlatformService<IDownloadHttpClientService>(platform)
             .GetImageDownloadClient();
-        var count = frame.MultiImageUris!.Count;
+        var count = sequence.Frames.Count;
         var imageList = new List<BitmapOrStream>(count);
         var delayList = new List<int>(count);
         var ratio = 1d / count;
@@ -180,7 +138,7 @@ public static class CacheHelper
         IAnimatedBitmap? bitmap = null;
         try
         {
-            foreach (var (uri, msDelay) in frame.MultiImageUris)
+            foreach (var (uri, msDelay) in sequence.Frames)
             {
                 BitmapOrStream stream;
                 try
@@ -216,7 +174,7 @@ public static class CacheHelper
                 catch (Exception e)
                 {
                     App.AppViewModel.AppServiceProvider.GetRequiredService<FileLogger>()
-                        .LogError(nameof(GetAnimatedImageSeparatedAsync), e);
+                        .LogError(nameof(GetFrameSequenceAsync), e);
                     stream = WrappedImageNotAvailable.Value;
                 }
 
@@ -330,7 +288,7 @@ public static class CacheHelper
             return stream;
         var useFileCache = App.AppViewModel.AppSettings.ApplicationSettings.UseFileCache;
 
-        if (await App.AppViewModel.AppServiceProvider.GetRequiredKeyedService<IDownloadHttpClientService>(platform)
+        if (await App.AppViewModel.GetRequiredPlatformService<IDownloadHttpClientService>(platform)
                 .GetImageDownloadClient()
                 .DownloadMemoryStreamAsync(new Uri(key), progress, token: token, onDataAvailable: onDataAvailable) is Result<Stream>.Success(var s))
         {

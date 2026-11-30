@@ -32,6 +32,26 @@ public abstract class DownloadHistoryEntryBase : ArtworkHistoryEntry
     /// </summary>
     public string? FormatToken { get; set; }
 
+    /// <summary>
+    /// 单页下载在原作品中的页码，从零开始。
+    /// </summary>
+    public int? PageIndex { get; set; }
+
+    /// <summary>
+    /// 兼容曾将单页动图格式保存在 <see cref="FormatToken"/> 中的记录。
+    /// </summary>
+    public bool IsAnimationPage { get; set; }
+
+    /// <summary>
+    /// 下载动画页时使用的格式。
+    /// </summary>
+    public string? AnimationFormatToken { get; set; }
+
+    /// <summary>
+    /// 保存到磁盘的文件扩展名，按页序换行分隔。帧目录另外保存其中每帧的扩展名。
+    /// </summary>
+    public string? PageExtensions { get; set; }
+
     public string? ErrorMessage { get; set; }
 
     public static DownloadHistoryEntryBase Create(
