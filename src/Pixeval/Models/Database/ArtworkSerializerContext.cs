@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using Emaki;
 using Imouto.BooruParser;
 using Mako.Model;
 using Misaki;
@@ -24,6 +25,7 @@ public static class ArtworkSerializerTable
             // 本地记录中IsFavorite已过时，反序列化时直接设为默认值false
             [Illustration.SerializeToken] = s => Illustration.Deserialize(s).Apply(t => t.IsFavorite = false),
             [Novel.SerializeToken] = s => Novel.Deserialize(s).Apply(t => t.IsFavorite = false),
-            [Post.SerializeToken] = Post.Deserialize
+            [Post.SerializeToken] = Post.Deserialize,
+            [Gallery.SerializeToken] = Gallery.Deserialize
         }.ToFrozenDictionary();
 }

@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
+using Emaki;
 using Imouto.BooruParser;
 using Mako;
 using Mako.Engine;
@@ -82,6 +83,13 @@ public sealed class AppViewModel(App app, FileLogger logger) : IAsyncDisposable
             .AddKeyedSingleton<IGetArtworkService, MakoClient>(IPlatformInfo.Pixiv, (provider, key) => makoClient)
             .AddKeyedSingleton<IDownloadHttpClientService, MakoClient>(IPlatformInfo.Pixiv,
                 (provider, key) => makoClient)
+            .AddSingleton(_ => new EHentaiClient())
+            .AddKeyedSingleton<IGetArtworkService>(IPlatformInfo.EHentai,
+                (provider, _) => provider.GetRequiredService<EHentaiClient>())
+            .AddKeyedSingleton<IDownloadHttpClientService>(IPlatformInfo.EHentai,
+                (provider, _) => provider.GetRequiredService<EHentaiClient>())
+            .AddKeyedSingleton<IPostFavoriteService>(IPlatformInfo.EHentai,
+                (provider, _) => provider.GetRequiredService<EHentaiClient>())
             .AddKeyedSingleton<GitHubHttpClientProvider>(
                 GitHubHttpClientProvider.PlatformKey,
                 (_, _) => new GitHubHttpClientProvider(AppSettings.NetworkSettings))

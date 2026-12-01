@@ -14,3 +14,7 @@
 	path = src/lib/AnimatedControls.Avalonia
 	url = https://github.com/Pixeval/AnimatedControls.Avalonia.git
 	branch = master
+[submodule "src/lib/Emaki"]
+	path = src/lib/Emaki
+	url = https://github.com/Poker-sang/Emaki.git
+	branch = main
