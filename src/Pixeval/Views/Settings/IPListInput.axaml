@@ -10,8 +10,7 @@
     xmlns:models="using:AutoSettingsPage.Models"
     xmlns:pixeval="using:Pixeval"
     xmlns:sco="using:System.Collections.ObjectModel"
-    x:DataType="{x:Type models:ISingleValueSettingsEntry,
-                        x:TypeArguments=sco:ObservableCollection(x:String)}"
+    x:DataType="{x:Type models:ISingleValueSettingsEntry(sco:ObservableCollection(x:String))}"
     Spacing="5"
     mc:Ignorable="d"
     d:DesignHeight="450"

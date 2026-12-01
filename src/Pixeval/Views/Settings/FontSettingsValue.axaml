@@ -9,8 +9,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:AutoSettingsPage.Models"
     xmlns:sco="using:System.Collections.ObjectModel"
-    x:DataType="{x:Type models:ISingleValueSettingsEntry,
-                        x:TypeArguments=sco:ObservableCollection(x:String)}"
+    x:DataType="{x:Type models:ISingleValueSettingsEntry(sco:ObservableCollection(x:String))}"
     mc:Ignorable="d"
     d:DesignHeight="100"
     d:DesignWidth="500">
