@@ -64,6 +64,7 @@ public static class LocalSettingsEntryHelper
             .Add<DownloadMacroSettingsEntry, DownloadMacroSettingsExpander>()
             .Add<WorkSubscriptionsSettingsEntry, WorkSubscriptionsSettingsExpander>()
             .Add<BlockedUsersSettingsEntry, BlockedUsersSettingsExpander>()
+            .Add<EHentaiTagTranslationSettingsEntry, EHentaiTagTranslationSettingsCard>()
             .Add<ExtensionSettingsEntry<IStringsArraySettingsExtension, ObservableCollection<string>>, StringCollectionSettingsExpander>();
 
         _ = SettingsEntryHelper.ValueFactoryDictionary

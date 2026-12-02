@@ -1,18 +1,24 @@
 // Copyright (c) Pixeval.
 // Licensed under the GPL-3.0 License.
 
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data.Converters;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
+using Emaki;
 using Mako.Global.Enum;
 using Mako.Model;
+using Microsoft.Extensions.DependencyInjection;
 using Misaki;
 using Pixeval.AppManagement;
 using Pixeval.Models.Blocking;
+using Pixeval.Models.Galleries;
 using Pixeval.Utilities;
 using Pixeval.Views.Search;
 
@@ -20,6 +26,18 @@ namespace Pixeval.Views.Viewers;
 
 public class WorkInfoPane : TemplatedControl
 {
+    private EHentaiTagService? _tagService;
+    private int _tagVersion;
+
+    public static readonly DirectProperty<WorkInfoPane, ILookup<ITagCategory, ITag>?> TagGroupsProperty =
+        AvaloniaProperty.RegisterDirect<WorkInfoPane, ILookup<ITagCategory, ITag>?>(nameof(TagGroups), pane => pane.TagGroups);
+
+    public ILookup<ITagCategory, ITag>? TagGroups
+    {
+        get;
+        private set => SetAndRaise(TagGroupsProperty, ref field, value);
+    }
+
     public static readonly StyledProperty<IArtworkInfo?> ArtworkInfoProperty =
         AvaloniaProperty.Register<WorkInfoPane, IArtworkInfo?>(nameof(ArtworkInfo));
 
@@ -61,6 +79,56 @@ public class WorkInfoPane : TemplatedControl
         OpenTagCommand = new RelayCommand<ITag?>(OpenTag);
         BlockTagCommand = new RelayCommand<ITag?>(BlockTag);
         BlockUserCommand = new RelayCommand<IUser?>(BlockUser);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ArtworkInfoProperty)
+            SetTagSource(IsLoaded);
+    }
+
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        SetTagSource(true);
+    }
+
+    protected override void OnUnloaded(RoutedEventArgs e)
+    {
+        SetTagSource(false);
+        base.OnUnloaded(e);
+    }
+
+    private void SetTagSource(bool loaded)
+    {
+        ++_tagVersion;
+        if (_tagService is { } previous)
+        {
+            previous.TranslationChanged -= OnTranslationChanged;
+            _tagService = null;
+        }
+
+        TagGroups = ArtworkInfo?.Tags;
+        if (!loaded || ArtworkInfo is not Gallery)
+            return;
+
+        _tagService = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiTagService>();
+        _tagService.TranslationChanged += OnTranslationChanged;
+        _ = RefreshTagsAsync();
+    }
+
+    private void OnTranslationChanged() => Dispatcher.UIThread.Post(() => _ = RefreshTagsAsync());
+
+    private async Task RefreshTagsAsync()
+    {
+        if (ArtworkInfo is not Gallery gallery || _tagService is null)
+            return;
+
+        var version = ++_tagVersion;
+        var tags = await _tagService.GetTagsAsync(gallery);
+        if (version == _tagVersion)
+            TagGroups = tags;
     }
 
     private async Task OpenAuthorAsync(IUser? user)

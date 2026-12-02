@@ -15,8 +15,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Pixeval.AppManagement;
 using Pixeval.AppManagement.Settings;
 using Pixeval.Models.Extensions;
+using Pixeval.Models.Galleries;
 using Pixeval.Models.Options;
 using Pixeval.Models.Settings;
+using Pixeval.Models.Settings.Entries;
 using Pixeval.Utilities;
 using Pixeval.Utilities.IO.Caching;
 
@@ -117,6 +119,9 @@ public class SettingsPageViewModel : ViewModelBase
                 .Bool(t => t.OpenUserInfoByDefault))
             .NewGroup(t => t.SearchSettings, group => group
                 .String(t => t.SauceNaoApiKey)
+                .Add(new EHentaiTagTranslationSettingsEntry(group.Settings), entry =>
+                    entry.ValueChanged += _ => App.AppViewModel.AppServiceProvider
+                        .GetRequiredService<EHentaiTagService>().NotifyTranslationChanged())
                 .Enum(t => t.DefaultSimpleWorkType)
                 .MultiValues(t => t.RankOptions, entry =>
                     entry.Enum(

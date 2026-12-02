@@ -21,6 +21,13 @@ public record SearchSettingsGroup
         DescriptionLink = "https://saucenao.com/user.php?page=search-api")]
     public string SauceNaoApiKey { get; set; } = "";
 
+    [SettingsEntry(
+        Symbol.Translate,
+        AppSettingsResources.EHentaiTagTranslationEntry.Header,
+        AppSettingsResources.EHentaiTagTranslationEntry.Description,
+        DescriptionLink = "https://github.com/EhTagTranslation/Database")]
+    public bool EnableEHentaiTagTranslation { get; set; }
+
     [SettingsEntry(Symbol.Grid, AppSettingsResources.SimpleWorkTypeEntry.Header, AppSettingsResources.SimpleWorkTypeEntry.Description)]
     public SimpleWorkType DefaultSimpleWorkType { get; set; }
 

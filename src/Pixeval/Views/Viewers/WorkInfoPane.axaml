@@ -175,7 +175,7 @@
                             <controls:PixevalBadge Mode="{Binding SafeRating, Converter={x:Static converters:PixevalConverters.SafeBadgeModeConverter}}" />
                         </StackPanel>
 
-                        <ItemsControl ItemsPanel="{StaticResource StackLayout}" ItemsSource="{Binding Tags}">
+                        <ItemsControl ItemsPanel="{StaticResource StackLayout}" ItemsSource="{Binding $parent[viewers:WorkInfoPane].TagGroups}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel>

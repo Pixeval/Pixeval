@@ -3,10 +3,12 @@
 
 using System;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Emaki;
+using Emaki.TagTranslation;
 using Imouto.BooruParser;
 using Mako;
 using Mako.Engine;
@@ -19,6 +21,7 @@ using Pixeval.Models.Database;
 using Pixeval.Models.Database.Managers;
 using Pixeval.Models.Download;
 using Pixeval.Models.Extensions;
+using Pixeval.Models.Galleries;
 using Pixeval.Models.Home;
 #if PIXEVAL_MCP
 using Pixeval.Models.McpServer;
@@ -84,6 +87,13 @@ public sealed class AppViewModel(App app, FileLogger logger) : IAsyncDisposable
             .AddKeyedSingleton<IDownloadHttpClientService, MakoClient>(IPlatformInfo.Pixiv,
                 (provider, key) => makoClient)
             .AddSingleton(_ => new EHentaiClient())
+            .AddSingleton(provider => new EHentaiTagService(
+                new TagDatabaseStore(
+                    GetRequiredGitHubHttpClient(),
+                    Path.Combine(AppInfo.CacheFolder, "EhTagTranslation")),
+                provider.GetRequiredService<EHentaiClient>(),
+                AppSettings.SearchSettings,
+                logger))
             .AddKeyedSingleton<IGetArtworkService>(IPlatformInfo.EHentai,
                 (provider, _) => provider.GetRequiredService<EHentaiClient>())
             .AddKeyedSingleton<IDownloadHttpClientService>(IPlatformInfo.EHentai,

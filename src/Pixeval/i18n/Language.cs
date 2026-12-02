@@ -82,6 +82,14 @@ namespace Pixeval
             public const string Description = "AppSettings.DownloadUpdateAutomaticallyEntry.Description";
             public const string Header = "AppSettings.DownloadUpdateAutomaticallyEntry.Header";
         }
+        public static class EHentaiTagTranslationEntry
+        {
+            public const string Description = "AppSettings.EHentaiTagTranslationEntry.Description";
+            public const string Header = "AppSettings.EHentaiTagTranslationEntry.Header";
+            public const string Update = "AppSettings.EHentaiTagTranslationEntry.Update";
+            public const string UpdateFailed = "AppSettings.EHentaiTagTranslationEntry.UpdateFailed";
+            public const string Updated = "AppSettings.EHentaiTagTranslationEntry.Updated";
+        }
         public static class EnableGitHubDomainFrontingEntry
         {
             public const string Description = "AppSettings.EnableGitHubDomainFrontingEntry.Description";

@@ -1,0 +1,24 @@
+﻿<controls:SettingsCard
+    x:Class="Pixeval.Views.Settings.EHentaiTagTranslationSettingsCard"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:avalonia="using:AutoSettingsPage.Avalonia"
+    xmlns:controls="using:CommunityToolkit.Avalonia.Controls"
+    xmlns:entries="using:Pixeval.Models.Settings.Entries"
+    xmlns:fluent="using:FluentIcons.Avalonia"
+    xmlns:pixeval="using:Pixeval"
+    x:DataType="{x:Type entries:EHentaiTagTranslationSettingsEntry}"
+    Description="{Binding Converter={x:Static avalonia:SettingsEntryHelper.DescriptionConverter}}"
+    Header="{Binding Header}"
+    Tag="{Binding Token}">
+    <controls:SettingsCard.HeaderIcon>
+        <fluent:SymbolIcon Symbol="{Binding Icon}" />
+    </controls:SettingsCard.HeaderIcon>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button
+            Click="UpdateButton_OnClick"
+            Content="{I18N {x:Static pixeval:AppSettingsResources+EHentaiTagTranslationEntry.Update}}"
+            IsVisible="{Binding Value}" />
+        <ToggleSwitch IsChecked="{Binding Value, Mode=TwoWay}" />
+    </StackPanel>
+</controls:SettingsCard>
