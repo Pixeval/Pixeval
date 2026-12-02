@@ -1,0 +1,98 @@
+{
+  "FilterQueryError": "Erreur dans l’expression de filtrage",
+  "Diagnostics": {
+    "CompletionSuffixFormatted": " Suggestions : {0}",
+    "MessageWithPositionFormatted": "{0} (position {1}){2}",
+    "UnexpectedToken": "Élément non reconnu : {0}",
+    "MissingPredicateAfterNegation": "Il manque un critère après la négation {0}",
+    "MissingTextValue": "Il manque une valeur après le critère {0}",
+    "MissingLongValue": "Il manque un entier après le critère {0}",
+    "MissingDoubleValue": "Il manque un nombre décimal après le critère {0}",
+    "MissingRangeValue": "Il manque un intervalle après le critère {0}",
+    "MissingDateValue": "Il manque une date après le critère {0}",
+    "MissingGroupOperator": "Après « ( », l’opérateur attendu est « and » ou « or ». Élément trouvé : {0}",
+    "MissingRightParenthesis": "Il manque la parenthèse fermante « ) » correspondant à {0}",
+    "InvalidValue": "Valeur incorrecte pour le critère {0}",
+    "MissingStringQuote": "Il manque le guillemet fermant de la chaîne {0}",
+    "InvalidLongRangeFormat": "L’intervalle d’entiers {1} est incorrect pour le critère {0}. Utilisez a-b, -b ou a-.",
+    "InvalidDoubleRangeFormat": "L’intervalle de nombres décimaux {1} est incorrect pour le critère {0}. Utilisez a-b, -b ou a-.",
+    "DateRequiresMonthAndDay": "La date {1} du critère {0} doit préciser au moins le mois et le jour",
+    "ExpectedInteger": "Un entier est attendu. Valeur reçue : {0}",
+    "IntegerOutOfRange": "L’entier {0} dépasse les limites autorisées",
+    "DenominatorCannotBeZero": "Le dénominateur de la fraction {0} ne peut pas être nul",
+    "MissingFractionalPart": "Il manque la partie décimale de {0}",
+    "InvalidDoubleValue": "Nombre décimal incorrect : {0}",
+    "DateValueTooLarge": "La valeur {0} est trop grande pour une date",
+    "NegativeRangeUnsupported": "La borne inférieure de l’intervalle du critère {0} ne peut pas être négative. Valeur reçue : {1}",
+    "RangeMinimumGreaterThanMaximum": "Pour le critère {0}, la borne inférieure ({1}) doit être inférieure ou égale à la borne supérieure ({2})",
+    "DoubleRangeOpenIntervalUnsupported": "Le critère {0} ne prend pas encore en charge les intervalles ouverts pour les nombres décimaux",
+    "InvalidDate": "Date incorrecte pour le critère {0} : {1}",
+    "UnsupportedValueKind": "Le type de valeur {1} n’est pas pris en charge pour le critère {0}",
+    "InternalExpectedTextValue": "Erreur interne du filtre : le critère {0} attend une chaîne de caractères",
+    "InternalExpectedLongValue": "Erreur interne du filtre : le critère {0} attend un entier",
+    "InternalExpectedDoubleValue": "Erreur interne du filtre : le critère {0} attend un nombre décimal",
+    "InternalExpectedLongRangeValue": "Erreur interne du filtre : le critère {0} attend un intervalle d’entiers",
+    "InternalExpectedDoubleRangeValue": "Erreur interne du filtre : le critère {0} attend un intervalle de nombres décimaux",
+    "InternalExpectedDateValue": "Erreur interne du filtre : le critère {0} attend une date"
+  },
+  "Completions": {
+    "And": "Groupe ET logique : (and condition1 condition2)",
+    "Or": "Groupe OU logique : (or condition1 condition2)",
+    "Not": "Négation logique du critère suivant ou du groupe entier",
+    "Title": "Filtrer par titre",
+    "Tag": "Filtrer par tag",
+    "Author": "Filtrer par auteur",
+    "Bookmark": "Filtrer par nombre d’ajouts aux favoris",
+    "Ratio": "Filtrer par rapport largeur/hauteur de l’image",
+    "StartDate": "Filtrer les œuvres publiées à partir de la date indiquée",
+    "EndDate": "Filtrer les œuvres publiées avant la date indiquée",
+    "Include": {
+      "Constraint": "Critère d’inclusion",
+      "R18": "Afficher uniquement les œuvres R18 (R18G inclus)",
+      "R18G": "Afficher uniquement les œuvres R18G",
+      "Gif": "Afficher uniquement les images animées",
+      "Ai": "Afficher uniquement les œuvres générées par IA"
+    },
+    "Exclude": {
+      "Constraint": "Critère d’exclusion",
+      "R18": "Exclure les œuvres R18 (R18G inclus)",
+      "R18G": "Exclure les œuvres R18G",
+      "Gif": "Exclure les images animées",
+      "Ai": "Exclure les œuvres générées par IA"
+    },
+    "ValueHints": {
+      "Text": {
+        "Plain": "Chaîne de caractères simple",
+        "Quoted": "Chaîne contenant des espaces ou des caractères échappés",
+        "Exact": "Chaîne à rechercher à l’identique",
+        "QuotedExact": "Chaîne à rechercher à l’identique, avec des espaces ou des caractères échappés"
+      },
+      "Long": {
+        "Plain": "Nombre entier"
+      },
+      "Double": {
+        "Integer": "Nombre écrit sous forme d’entier",
+        "Decimal": "Nombre écrit sous forme décimale",
+        "Fraction": "Nombre écrit sous forme de fraction"
+      },
+      "LongRange": {
+        "Lower": "Supérieur ou égal à 2",
+        "Upper": "Inférieur ou égal à 3",
+        "Closed": "De 2 à 3 inclus"
+      },
+      "DoubleRange": {
+        "Lower": "Supérieur ou égal à 2",
+        "UpperDecimal": "Inférieur ou égal à 1,5",
+        "UpperFraction": "Inférieur ou égal à 1/2",
+        "ClosedFraction": "De 1/2 à 3 inclus",
+        "ClosedDecimalFraction": "De 0,3 à 1/2 inclus"
+      },
+      "Date": {
+        "MonthDayDash": "Mois et jour de l’année en cours, au format MM-dd",
+        "MonthDayDot": "Mois et jour de l’année en cours, au format MM.dd",
+        "FullDash": "Date complète au format yyyy-MM-dd",
+        "FullDot": "Date complète au format yyyy.MM.dd"
+      }
+    }
+  }
+}

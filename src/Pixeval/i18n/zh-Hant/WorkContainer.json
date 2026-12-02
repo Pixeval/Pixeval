@@ -1,0 +1,45 @@
+{
+  "CancelSelectionButtonFormatted": "取消選取（{0}）",
+  "AddedAllToBookmarkContentFormatted": "已收藏 {0} 件作品",
+  "RemovedFromBookmarkFormatted": "已取消收藏 {0} 件作品",
+  "SelectionMenu": {
+    "FollowAuthorsFormatted": "追蹤 {0} 位作者",
+    "UnfollowAuthorsFormatted": "取消追蹤 {0} 位作者",
+    "BookmarkWorksFormatted": "收藏 {0} 件作品",
+    "RemoveBookmarksFormatted": "取消收藏 {0} 件作品",
+    "AddSelectedToWatchLater": "將所選作品加入稍後再看",
+    "BlockSelectedAuthors": "封鎖所選作者",
+    "SaveSelectedWorks": "下載所選作品",
+    "OpenSelectedWorksInBrowser": "在瀏覽器中開啟所選作品"
+  },
+  "FollowedAuthorsFormatted": "已追蹤 {0} 位作者",
+  "UnfollowedAuthorsFormatted": "已取消追蹤 {0} 位作者",
+  "FollowAuthorsFailedFormatted": "有 {0} 位作者追蹤失敗",
+  "UnfollowAuthorsFailedFormatted": "有 {0} 位作者取消追蹤失敗",
+  "AddedToWatchLaterFormatted": "已將 {0} 件作品加入稍後再看",
+  "BlockedAuthorsFormatted": "已封鎖 {0} 位作者",
+  "SelectAllButton": {
+    "Label": "全選"
+  },
+  "SelectedTooManyItems": {
+    "Content": "這個動作完成後無法復原。確定要繼續嗎？",
+    "ForBookmarkTitle": "批次收藏",
+    "ForRemoveBookmarkTitle": "批次取消收藏",
+    "ForSaveTitle": "批次下載",
+    "ForOpenInBrowser": {
+      "Content": "你即將在瀏覽器中開啟超過 15 件作品。如果電腦的記憶體不足，可能會耗盡系統資源。確定要繼續嗎？",
+      "Title": "在瀏覽器中批次開啟"
+    }
+  },
+  "SelectionButton": {
+    "Label": "多選"
+  },
+  "RefreshButton": {
+    "Label": "重新整理"
+  },
+  "CancelSelectionButtonDefaultLabel": "取消選取",
+  "DownloadItemsQueuedFormatted": "已將 {0} 件作品加入下載清單",
+  "FilterAutoSuggestBox": {
+    "PlaceholderText": "篩選作品（用法請見說明頁面）"
+  }
+}

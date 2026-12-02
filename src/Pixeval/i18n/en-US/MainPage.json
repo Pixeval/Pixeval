@@ -6,18 +6,18 @@
     "WorkRecommended": "Recommended Works",
     "WorkBookmarks": "Bookmarks",
     "Series": "Series Tracker",
-    "WorkFollowing": "Updates",
+    "WorkFollowing": "New works from users you follow",
     "WorkMyPixiv": "Pixiv Friends' Works",
     "WorkNew": "All New Works",
     "WorkRanking": "Ranking",
     "WorkRelated": "Related Works",
     "SingleSeries": "Series",
     "WorkPosts": "User Posts",
-    "UserRecommended": "Recommend Users",
+    "UserRecommended": "Recommended creators",
     "UserFollowing": "Following",
-    "UserMyPixiv": "My Pixiv users",
+    "UserMyPixiv": "My pixiv friends",
     "UserFollower": "My Followers",
-    "BrowsingHistory": "History",
+    "BrowsingHistory": "Browsing history",
     "Spotlight": "Spotlight",
     "Feed": "Feed",
     "WatchLater": "Watch Later",
@@ -39,19 +39,19 @@
   },
   "SearchResultFormatted": "{0} - Search",
   "SearchKeywordCannotBeBlank": {
-    "Title": "The keyword is illegal",
+    "Title": "Invalid input",
     "Content": "The keyword must not be empty"
   },
   "LoggingIn": {
     "Header": "Logging In",
     "Description": "If there is no response for a long time, there may be a network issue. Please go to Settings to check whether Domain Fronting is enabled or whether the proxy is working correctly.",
-    "Failed": "Login failed. Please check your network connection, or try logging in again."
+    "Failed": "Login failed"
   },
   "OpenMyPageItem": {
-    "Text": "Open My Page"
+    "Text": "Open my profile"
   },
   "OpenMyPageInBrowserItem": {
-    "Text": "Open in web"
+    "Text": "Open in browser"
   },
   "RestrictedModeItem": {
     "Text": "Restricted Mode"

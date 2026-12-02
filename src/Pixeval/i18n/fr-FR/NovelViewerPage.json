@@ -1,0 +1,8 @@
+{
+  "TranslateFullText": "Traduire le texte intégral",
+  "ShowOriginal": "Afficher le texte original",
+  "ShowTranslation": "Afficher la traduction",
+  "ApplyingTransformerExtensions": "Application de l’extension de traduction de texte",
+  "TransformerExtensionFailed": "Impossible d’appliquer l’extension de traduction de texte",
+  "TransformerExtensionFinishedSuccessfully": "L’extension de traduction de texte a été appliquée"
+}

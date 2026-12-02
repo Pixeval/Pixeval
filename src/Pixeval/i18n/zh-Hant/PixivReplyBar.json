@@ -1,0 +1,10 @@
+{
+  "CommentIsTooShortOrTooLongToastContentFormatted": "留言長度須介於 1 到 140 個字之間，目前為 {0} 個字",
+  "CommentIsTooShortOrTooLongToastTitle": "留言長度不符規定",
+  "ReplyContentRichEditBox": {
+    "PlaceholderText": "輸入留言"
+  },
+  "SendButton": {
+    "ToolTip": "送出"
+  }
+}

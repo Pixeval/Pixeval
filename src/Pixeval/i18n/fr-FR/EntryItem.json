@@ -1,0 +1,17 @@
+{
+  "GenerateLink": "Copier le lien vers l’application",
+  "GenerateWebLink": "Copier le lien vers la page web",
+  "OpenInWebBrowser": "Ouvrir dans le navigateur",
+  "AddToBookmark": "Ajouter aux favoris",
+  "AddToWatchLater": "Ajouter à « À voir plus tard »",
+  "RemoveFromWatchLater": "Retirer de « À voir plus tard »",
+  "Save": "Enregistrer",
+  "OpenUserInfoPage": "Voir le profil de l’auteur",
+  "FollowAuthor": "Suivre l’auteur",
+  "OpenSeries": "Ouvrir la série",
+  "Copy": "Copier l'image",
+  "SaveAsCancelled": "Enregistrement sous un autre nom annulé",
+  "DownloadTaskCreated": "Téléchargement créé",
+  "TheIllustrationIsAMangaFormatted": "Nombre d’images dans cette œuvre : {0}",
+  "TheIllustrationIsAnUgoira": "Cette illustration est un ugoira"
+}

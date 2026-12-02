@@ -1,0 +1,17 @@
+{
+  "GenerateLink": "複製應用程式連結",
+  "GenerateWebLink": "複製網頁連結",
+  "OpenInWebBrowser": "開啟網頁",
+  "AddToBookmark": "加入收藏",
+  "AddToWatchLater": "加入稍後再看",
+  "RemoveFromWatchLater": "從稍後再看移除",
+  "Save": "下載作品",
+  "OpenUserInfoPage": "作者資訊",
+  "FollowAuthor": "追蹤作者",
+  "OpenSeries": "開啟系列",
+  "Copy": "將縮圖複製到剪貼簿",
+  "SaveAsCancelled": "已取消另存新檔",
+  "DownloadTaskCreated": "已建立下載工作",
+  "TheIllustrationIsAMangaFormatted": "這個圖集共有 {0} 張圖片",
+  "TheIllustrationIsAnUgoira": "這是一張動圖"
+}

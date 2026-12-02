@@ -1,0 +1,28 @@
+{
+  "RateLimitNotification": {
+    "Title": "已達請求頻率上限（429）",
+    "ContentFormatted": "建議等候幾分鐘再繼續。下次可重試的時間為 {0:yyyy-MM-dd HH:mm:ss}（本機時間）。"
+  },
+  "AddedToWatchLater": "已加入稍後再看",
+  "AddedToBookmark": "已加入收藏",
+  "RemovedFromWatchLater": "已從稍後再看移除",
+  "Pause": "暫停",
+  "InvertSelection": "反向選取",
+  "Play": "播放",
+  "OpenBottomList": "顯示底部作品清單",
+  "CloseBottomList": "隱藏底部作品清單",
+  "ExceptionEncountered": "發生錯誤",
+  "TagName": {
+    "All": "全部",
+    "Uncategorized": "未分類"
+  },
+  "DownloadItemOpenFailed": "無法開啟檔案或資料夾",
+  "DownloadItemMaybeDeleted": "你可能已刪除此作品",
+  "UnexpectedBehavior": "發生未預期的情況。若看到這則訊息，請聯絡開發者尋求協助。",
+  "GoToPageFormatted": "前往第 {0} 頁",
+  "Copied": "已複製",
+  "Saved": "已儲存",
+  "PixevalBadge": {
+    "Following": "追蹤中"
+  }
+}

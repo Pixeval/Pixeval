@@ -1,15 +1,24 @@
 {
+  "RateLimitNotification": {
+    "Title": "Слишком много запросов (429)",
+    "ContentFormatted": "Подождите несколько минут, прежде чем продолжить. Следующая попытка возможна в {0:yyyy-MM-dd HH:mm:ss} по местному времени."
+  },
   "AddedToWatchLater": "Добавлено в «Просмотреть позже»",
   "AddedToBookmark": "Добавлено в закладки",
   "RemovedFromWatchLater": "Удалено из «Просмотреть позже»",
   "Pause": "Пауза",
+  "InvertSelection": "Инвертировать выделение",
   "Play": "Воспроизвести",
   "OpenBottomList": "Открыть нижний список изображений",
   "CloseBottomList": "Закрыть нижний список изображений",
   "ExceptionEncountered": "Произошла ошибка",
+  "TagName": {
+    "All": "Все",
+    "Uncategorized": "Без тегов"
+  },
   "DownloadItemOpenFailed": "Не удалось открыть файл (папку)",
   "DownloadItemMaybeDeleted": "Возможно, вы удалили эту работу",
-  "UnexpectedBehavior": "Произошло неопределённое поведение. Если вы видите это сообщение, обратитесь к разработчику",
+  "UnexpectedBehavior": "Произошла непредвиденная ошибка. Обратитесь за помощью к разработчику.",
   "GoToPageFormatted": "Перейти на стр. {0}",
   "Copied": "Скопировано",
   "Saved": "Сохранено",

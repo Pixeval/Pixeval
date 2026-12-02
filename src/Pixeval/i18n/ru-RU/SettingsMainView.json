@@ -1,14 +1,17 @@
 {
   "CheckingForUpdate": "Проверка обновлений...",
+  "UpdateDownloadProgressFormatted": "Скачивание обновления: {0}%",
+  "UpdateDownloadReadyFormatted": "Обновление {0} готово. Перезапустите приложение, чтобы применить его.",
+  "UpdateDownloadFailed": "Не удалось скачать обновление",
   "IsUpToDate": "Установлена последняя версия",
   "IsInsider": "Используется предварительная сборка (Insider)",
   "UpdateAvailable": {
     "Major": "Доступно крупное обновление",
-    "Minor": "Доступно обновление функций",
-    "Build": "Доступно исправление/сборка",
+    "Minor": "Доступно небольшое обновление",
+    "Build": "Доступна новая сборка",
     "Unknown": "Неизвестный статус обновления"
   },
-  "LanguageSystemDefault": "Системный по умолчанию",
+  "LanguageSystemDefault": "Язык системы",
   "DownloadPathMacroTextBox": {
     "PlaceholderText": "Макрос пути скачивания"
   },
@@ -32,7 +35,7 @@
     "Header": "Очистить историю поиска"
   },
   "DownloadMacroInvalidInfoBarInputCannotBeBlank": "Ввод не может быть пустым",
-  "DownloadMacroInvalidInfoBarMacroInvalidFormatted": "{0}, исправьте и заполните снова",
+  "DownloadMacroInvalidInfoBarMacroInvalidFormatted": "{0}. Исправьте ошибку и введите макрос снова.",
   "LastCheckedPrefix": "Последняя проверка: ",
   "CheckForUpdatesButton": {
     "Content": "Проверить обновления"
@@ -44,7 +47,7 @@
     "Header": "Получить обновления из Microsoft Store"
   },
   "RateEntry": {
-    "Description": "Нравится Pixeval? Пожалуйста, поставьте 5 звёзд в Microsoft Store~",
+    "Description": "Нравится Pixeval? Поставьте ему пять звёзд в Microsoft Store!",
     "Header": "Оценить Pixeval"
   },
   "BugReportEntry": {
@@ -83,14 +86,14 @@
   "ResetSettingConfirmationDialogContent": "Это действие нельзя будет отменить",
   "ResetSettingConfirmationDialogTitle": "Вы уверены, что хотите сбросить все настройки?",
   "SwitchAccountEntry": {
-    "Description": "После входа в новый аккаунт текущий автоматически выйдет, но уже открытые страницы потребуется обновить вручную",
+    "Description": "При входе в другой аккаунт Pixeval автоматически выйдет из текущего. Обновите или заново откройте страницы, чтобы увидеть данные нового аккаунта.",
     "Header": "Сменить аккаунт"
   },
   "ProxyTextBoxErrorUri": "Некорректный адрес прокси-сервера, введите снова",
   "PredicateMacroHeader": "Следующие условные макросы имеют формат @{is_xxx?<истина>:<ложь>}. Если условие выполнено, применяется <истина>, иначе <ложь>",
   "OpenExtensionsEntry": {
     "Header": "Открыть папку расширений",
-    "Description": "Здесь хранятся загражаемые программой DLL-файлы расширений"
+    "Description": "Здесь хранятся DLL-файлы расширений, которые загружает программа"
   },
   "BackupSettingsEntry": {
     "Header": "Резервное копирование настроек",
@@ -114,7 +117,7 @@
     "Text": "Анимации:"
   },
   "SinglePathBlock": {
-    "Text": "Одиночные изобр.:"
+    "Text": "Одиночные изображения:"
   },
   "SetPathBlock": {
     "Text": "Галереи изображений:"

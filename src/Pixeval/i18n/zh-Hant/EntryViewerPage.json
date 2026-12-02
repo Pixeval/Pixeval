@@ -1,0 +1,57 @@
+{
+  "FollowingUserItem": {
+    "Title": "追蹤中"
+  },
+  "MyPixivUserItem": {
+    "Title": "好 P 友"
+  },
+  "IllustrationCountItem": {
+    "Title": "插畫數"
+  },
+  "MangaCountItem": {
+    "Title": "漫畫數"
+  },
+  "NovelCountItem": {
+    "Title": "小說數"
+  },
+  "Pin": "釘選面板",
+  "InfoAndComments": "作品資訊與留言",
+  "Series": "系列",
+  "PreviousSeriesWork": "上一話",
+  "NextSeriesWork": "下一話",
+  "RotateClockwise": "順時針旋轉",
+  "RotateCounterclockwise": "逆時針旋轉",
+  "Mirror": "鏡像翻轉",
+  "Next": {
+    "Page": "下一頁",
+    "PageOrWork": "左鍵：下一頁\n右鍵：下一件作品",
+    "Work": "左鍵或右鍵：下一件作品"
+  },
+  "Prev": {
+    "Page": "上一頁",
+    "PageOrWork": "左鍵：上一頁\n右鍵：上一件作品",
+    "Work": "左鍵或右鍵：上一件作品"
+  },
+  "AutoPlay": "自動播放",
+  "AutoPlayInterval": {
+    "Seconds1": "1 秒",
+    "Seconds3": "3 秒",
+    "Seconds5": "5 秒",
+    "Seconds10": "10 秒",
+    "Seconds15": "15 秒",
+    "Seconds30": "30 秒"
+  },
+  "ZoomIn": "放大",
+  "ZoomOut": "縮小",
+  "ZoomToOriginal": "還原為原始大小",
+  "ZoomToFit": "縮放至適合視窗",
+  "LoadFailed": "載入失敗",
+  "LoadingTextBlock": {
+    "Text": "正在載入"
+  },
+  "Copy": "複製目前顯示的圖片",
+  "SaveAs": "將目前顯示的圖片另存為 PNG",
+  "SaveImage": "下載這一頁的圖片",
+  "ViewOriginal": "檢視原圖",
+  "OtherImageTransformerExtensions": "其他圖片轉換擴充功能"
+}

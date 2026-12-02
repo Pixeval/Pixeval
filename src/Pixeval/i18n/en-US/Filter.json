@@ -62,10 +62,10 @@
     },
     "ValueHints": {
       "Text": {
-        "Plain": "普通的字符串",
-        "Quoted": "A string with spaces/special characters",
+        "Plain": "A plain string",
+        "Quoted": "A string containing spaces or escaped characters",
         "Exact": "A string that exactly matches",
-        "QuotedExact": "A string that exactly matches with spaces/special characters"
+        "QuotedExact": "An exact-match string containing spaces or escaped characters"
       },
       "Long": {
         "Plain": "Ordinary integer"

@@ -1,0 +1,42 @@
+{
+  "QueryFilterHelpExpander": {
+    "Header": "Aide sur les expressions de filtrage"
+  },
+  "QueryFilterSimpleHelpHeader": {
+    "Text": "Introduction simple"
+  },
+  "QueryFilterHelpHeader": {
+    "Text": "Guide complet"
+  },
+  "DownloadMacroHelpExpander": {
+    "Header": "Aide sur les macros de téléchargement"
+  },
+  "McpHelpExpander": {
+    "Header": "Aide sur l’utilisation de MCP"
+  },
+  "McpToolsExpander": {
+    "Header": "Liste des outils MCP",
+    "Description": "Consulter les méthodes que l’IA peut appeler sur le serveur MCP de Pixeval en cours d’exécution"
+  },
+  "McpToolsRefreshButton": {
+    "ToolTip": "Actualiser la liste des outils MCP"
+  },
+  "McpToolsParameters": {
+    "Empty": "Aucun paramètre"
+  },
+  "McpToolsStatus": {
+    "Disabled": "Le serveur MCP est désactivé. Activez-le dans la section MCP des paramètres.",
+    "Unavailable": "Aucun service MCP n’est enregistré dans cette instance de Pixeval. MCP est disponible uniquement dans la version de bureau.",
+    "NotRunning": "MCP est activé dans les paramètres, mais le serveur n’a pas démarré. Vérifiez que le port est libre ou consultez le journal de Pixeval.",
+    "Loading": "Récupération de la liste des outils MCP depuis {0}…",
+    "Loaded": "Nombre d’outils MCP récupérés depuis {0} : {1}.",
+    "Empty": "Le serveur MCP a répondu, mais n’a renvoyé aucun outil disponible.",
+    "Failed": "Impossible de récupérer la liste des outils MCP : {0}"
+  },
+  "ExtensionsHelpExpander": {
+    "Header": "Aide sur les extensions"
+  },
+  "WorkSubscriptionsHelpExpander": {
+    "Header": "Aide sur les téléchargements par abonnement"
+  }
+}

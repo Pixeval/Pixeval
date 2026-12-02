@@ -1,0 +1,10 @@
+{
+  "CommentIsTooShortOrTooLongToastContentFormatted": "Votre commentaire doit compter entre 1 et 140 caractères. Nombre actuel : {0}",
+  "CommentIsTooShortOrTooLongToastTitle": "Longueur du commentaire incorrecte",
+  "ReplyContentRichEditBox": {
+    "PlaceholderText": "Entrer votre commentaire"
+  },
+  "SendButton": {
+    "ToolTip": "Envoyer"
+  }
+}

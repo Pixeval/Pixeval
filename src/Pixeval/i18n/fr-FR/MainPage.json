@@ -1,0 +1,73 @@
+{
+  "Tab": {
+    "Home": "Accueil",
+    "Search": "Recherche",
+    "Login": "Connexion à Pixiv",
+    "WorkRecommended": "Œuvres recommandées",
+    "WorkBookmarks": "Favoris",
+    "Series": "Séries suivies",
+    "WorkFollowing": "Nouvelles œuvres des comptes suivis",
+    "WorkMyPixiv": "Œuvres de mes amis sur Pixiv",
+    "WorkNew": "Toutes les nouvelles œuvres",
+    "WorkRanking": "Classements",
+    "WorkRelated": "Œuvres similaires",
+    "SingleSeries": "Série",
+    "WorkPosts": "Publications de l’utilisateur",
+    "UserRecommended": "Auteurs recommandés",
+    "UserFollowing": "Comptes suivis",
+    "UserMyPixiv": "Amis sur Pixiv",
+    "UserFollower": "Mes abonnés",
+    "BrowsingHistory": "Historique de navigation",
+    "Spotlight": "Sélections de Pixivision",
+    "Feed": "Activité des comptes suivis",
+    "WatchLater": "À voir plus tard",
+    "Download": "Liste des téléchargements",
+    "Help": "Aide",
+    "About": "À propos",
+    "Settings": "Paramètres",
+    "Extensions": "Extensions",
+    "RelatedUser": "Utilisateurs similaires",
+    "UserSearchResult": "Recherche d’utilisateurs",
+    "WorkSearchResult": "Recherche d’œuvres",
+    "SingleImage": "Image",
+    "SingleNovel": "Roman",
+    "SingleUser": "Utilisateur",
+    "SauceNaoResult": "Résultats de recherche SauceNAO",
+    "NavigationSettings": "Barre de navigation",
+    "WorkInfo": "Informations sur l’œuvre",
+    "Comments": "Commentaires"
+  },
+  "SearchResultFormatted": "{0} - Recherche",
+  "SearchKeywordCannotBeBlank": {
+    "Title": "Saisie incorrecte",
+    "Content": "Le mot clé à chercher ne peut pas être vide"
+  },
+  "LoggingIn": {
+    "Header": "Connexion en cours",
+    "Description": "Si la connexion tarde à aboutir, vérifiez dans les paramètres que le domain fronting est activé ou que votre proxy fonctionne correctement.",
+    "Failed": "Échec de la connexion"
+  },
+  "OpenMyPageItem": {
+    "Text": "Ouvrir mon profil"
+  },
+  "OpenMyPageInBrowserItem": {
+    "Text": "Ouvrir dans le navigateur"
+  },
+  "RestrictedModeItem": {
+    "Text": "Mode restreint"
+  },
+  "AiShowItem": {
+    "Text": "Afficher les œuvres générées par IA"
+  },
+  "MoreViewingSettingsItem": {
+    "Text": "Autres paramètres de navigation"
+  },
+  "SwitchAccountItem": {
+    "Text": "Changer de compte"
+  },
+  "TabContextMenu": {
+    "CloseOtherTabs": "Fermer les autres onglets",
+    "CloseTabsToLeft": "Fermer les onglets à gauche",
+    "CloseTabsToRight": "Fermer les onglets à droite"
+  }
+}

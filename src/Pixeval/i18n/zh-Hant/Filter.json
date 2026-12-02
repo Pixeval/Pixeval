@@ -1,0 +1,98 @@
+{
+  "FilterQueryError": "篩選查詢語法錯誤",
+  "Diagnostics": {
+    "CompletionSuffixFormatted": " 可補齊為：{0}",
+    "MessageWithPositionFormatted": "{0}（位置 {1}）{2}",
+    "UnexpectedToken": "無法辨識的內容：{0}",
+    "MissingPredicateAfterNegation": "邏輯否定運算子 {0} 後方缺少篩選條件",
+    "MissingTextValue": "篩選條件 {0} 後方缺少值",
+    "MissingLongValue": "篩選條件 {0} 後方缺少整數值",
+    "MissingDoubleValue": "篩選條件 {0} 後方缺少小數值",
+    "MissingRangeValue": "篩選條件 {0} 後方缺少範圍",
+    "MissingDateValue": "篩選條件 {0} 後方缺少日期",
+    "MissingGroupOperator": "左括號 ( 後方應為 and 或 or，實際為 {0}",
+    "MissingRightParenthesis": "缺少與 {0} 對應的右括號 )",
+    "InvalidValue": "篩選條件 {0} 的值無效",
+    "MissingStringQuote": "字串 {0} 缺少結尾引號",
+    "InvalidLongRangeFormat": "篩選條件 {0} 的整數範圍 {1} 無效，請使用 a-b、-b 或 a- 格式",
+    "InvalidDoubleRangeFormat": "篩選條件 {0} 的小數範圍 {1} 無效，請使用 a-b、-b 或 a- 格式",
+    "DateRequiresMonthAndDay": "篩選條件 {0} 的日期 {1} 至少須包含月和日",
+    "ExpectedInteger": "應為整數，實際為 {0}",
+    "IntegerOutOfRange": "整數值 {0} 超出支援範圍",
+    "DenominatorCannotBeZero": "分數 {0} 的分母不能為 0",
+    "MissingFractionalPart": "小數 {0} 缺少小數部分",
+    "InvalidDoubleValue": "無效的小數值：{0}",
+    "DateValueTooLarge": "日期值 {0} 過大",
+    "NegativeRangeUnsupported": "篩選條件 {0} 的範圍起點不得小於 0，實際為 {1}",
+    "RangeMinimumGreaterThanMaximum": "篩選條件 {0} 的最小值（{1}）必須小於或等於最大值（{2}）",
+    "DoubleRangeOpenIntervalUnsupported": "篩選條件 {0} 的小數範圍目前不支援開區間寫法",
+    "InvalidDate": "篩選條件 {0} 的日期無效：{1}",
+    "UnsupportedValueKind": "篩選條件 {0} 使用了不支援的值類型：{1}",
+    "InternalExpectedTextValue": "篩選器內部錯誤：篩選條件 {0} 的值應為字串",
+    "InternalExpectedLongValue": "篩選器內部錯誤：篩選條件 {0} 的值應為整數",
+    "InternalExpectedDoubleValue": "篩選器內部錯誤：篩選條件 {0} 的值應為小數",
+    "InternalExpectedLongRangeValue": "篩選器內部錯誤：篩選條件 {0} 的值應為整數範圍",
+    "InternalExpectedDoubleRangeValue": "篩選器內部錯誤：篩選條件 {0} 的值應為小數範圍",
+    "InternalExpectedDateValue": "篩選器內部錯誤：篩選條件 {0} 的值應為日期"
+  },
+  "Completions": {
+    "And": "群組內的條件須全部成立，寫法：(and 條件1 條件2)",
+    "Or": "群組內至少有一個條件須成立，寫法：(or 條件1 條件2)",
+    "Not": "邏輯否定，套用至下一個條件或整個群組",
+    "Title": "依標題篩選",
+    "Tag": "依標籤篩選",
+    "Author": "依作者篩選",
+    "Bookmark": "依收藏數篩選",
+    "Ratio": "依圖片長寬比篩選",
+    "StartDate": "依投稿起始日期篩選",
+    "EndDate": "依投稿截止日期篩選",
+    "Include": {
+      "Constraint": "納入條件",
+      "R18": "只顯示 R18（含 R18G）",
+      "R18G": "只顯示 R18G",
+      "Gif": "只顯示動圖",
+      "Ai": "只顯示 AI 作品"
+    },
+    "Exclude": {
+      "Constraint": "排除條件",
+      "R18": "排除 R18（含 R18G）",
+      "R18G": "排除 R18G",
+      "Gif": "排除動圖",
+      "Ai": "排除 AI 作品"
+    },
+    "ValueHints": {
+      "Text": {
+        "Plain": "一般字串",
+        "Quoted": "含有空格或跳脫字元的字串",
+        "Exact": "須完全相符的字串",
+        "QuotedExact": "含有空格或跳脫字元且須完全相符的字串"
+      },
+      "Long": {
+        "Plain": "一般整數"
+      },
+      "Double": {
+        "Integer": "以整數表示的小數值",
+        "Decimal": "以小數表示的數值",
+        "Fraction": "以分數表示的小數值"
+      },
+      "LongRange": {
+        "Lower": "大於或等於 2",
+        "Upper": "小於或等於 3",
+        "Closed": "介於 2 與 3 之間，含兩端"
+      },
+      "DoubleRange": {
+        "Lower": "大於或等於 2",
+        "UpperDecimal": "小於或等於 1.5",
+        "UpperFraction": "小於或等於 1/2",
+        "ClosedFraction": "介於 1/2 與 3 之間，含兩端",
+        "ClosedDecimalFraction": "介於 0.3 與 1/2 之間，含兩端"
+      },
+      "Date": {
+        "MonthDayDash": "今年的月、日，以 - 分隔",
+        "MonthDayDot": "今年的月、日，以 . 分隔",
+        "FullDash": "年、月、日，以 - 分隔",
+        "FullDot": "年、月、日，以 . 分隔"
+      }
+    }
+  }
+}

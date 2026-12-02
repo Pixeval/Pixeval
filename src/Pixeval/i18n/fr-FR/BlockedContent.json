@@ -1,0 +1,9 @@
+{
+  "Work": "Œuvre bloquée",
+  "User": "Utilisateur bloqué",
+  "Comment": "Commentaire bloqué",
+  "BlockUser": "Bloquer l’utilisateur",
+  "BlockAuthor": "Bloquer l’auteur",
+  "AuthorBlockedFormatted": "Auteur bloqué : {0}",
+  "BlockTag": "Bloquer le tag"
+}

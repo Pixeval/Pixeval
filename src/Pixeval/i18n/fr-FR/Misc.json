@@ -1,0 +1,28 @@
+{
+  "RateLimitNotification": {
+    "Title": "Trop de requêtes (429)",
+    "ContentFormatted": "Patientez quelques minutes avant de continuer. Prochain essai possible le {0:yyyy-MM-dd HH:mm:ss} (heure locale)."
+  },
+  "AddedToWatchLater": "Ajouté à « À voir plus tard »",
+  "AddedToBookmark": "Ajouté aux favoris",
+  "RemovedFromWatchLater": "Retiré de « À voir plus tard »",
+  "Pause": "Mettre en pause",
+  "InvertSelection": "Inverser la sélection",
+  "Play": "Lire",
+  "OpenBottomList": "Afficher la liste des images en bas de l’écran",
+  "CloseBottomList": "Masquer la liste des images en bas de l’écran",
+  "ExceptionEncountered": "Une erreur est survenue",
+  "TagName": {
+    "All": "Tous",
+    "Uncategorized": "Sans tag"
+  },
+  "DownloadItemOpenFailed": "Impossible d’ouvrir le fichier ou le dossier",
+  "DownloadItemMaybeDeleted": "Vous avez peut-être supprimé cette œuvre",
+  "UnexpectedBehavior": "Une erreur inattendue est survenue. Si ce message s’affiche, contactez l’équipe de développement.",
+  "GoToPageFormatted": "Aller à la page {0}",
+  "Copied": "Copié",
+  "Saved": "Enregistré",
+  "PixevalBadge": {
+    "Following": "Compte suivi"
+  }
+}

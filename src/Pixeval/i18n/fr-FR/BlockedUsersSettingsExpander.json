@@ -1,0 +1,18 @@
+{
+  "AddUserButton": {
+    "Label": "Ajouter un utilisateur à la liste de blocage"
+  },
+  "RefreshAllButton": {
+    "Label": "Actualiser les informations de tous les utilisateurs"
+  },
+  "RefreshUserButton": {
+    "Label": "Actualiser les informations de l’utilisateur"
+  },
+  "DeleteUserButton": {
+    "Label": "Débloquer l’utilisateur"
+  },
+  "TargetIdTextBox": {
+    "PlaceholderText": "Identifiant de l’utilisateur"
+  },
+  "InvalidUserId": "Saisissez un identifiant d’utilisateur valide."
+}

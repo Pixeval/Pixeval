@@ -1,8 +1,13 @@
 {
+  "RateLimitNotification": {
+    "Title": "Rate limit reached (429)",
+    "ContentFormatted": "Wait a few minutes before continuing. You can try again at {0:yyyy-MM-dd HH:mm:ss} (local time)."
+  },
   "AddedToWatchLater": "Added to Watch Later",
-  "AddedToBookmark": "Added to bookmark",
+  "AddedToBookmark": "Bookmarked",
   "RemovedFromWatchLater": "Removed from Watch Later",
   "Pause": "Pause",
+  "InvertSelection": "Invert selection",
   "Play": "Play",
   "OpenBottomList": "Open bottom image list",
   "CloseBottomList": "Close bottom image list",
@@ -13,7 +18,7 @@
   },
   "DownloadItemOpenFailed": "Failed to open file (or folder)",
   "DownloadItemMaybeDeleted": "It seems that you have deleted the work",
-  "UnexpectedBehavior": "Undefined behavior occured, if you see this message, please contact the developer for further help",
+  "UnexpectedBehavior": "Unexpected behavior occurred. Contact the developers for help.",
   "GoToPageFormatted": "Go to page {0}",
   "Copied": "Copied",
   "Saved": "Saved",

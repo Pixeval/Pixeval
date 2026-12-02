@@ -1,0 +1,130 @@
+{
+  "EditButton": {
+    "Label": "Modifier"
+  },
+  "HideCardTitleButton": {
+    "Label": "Masquer les titres des cartes"
+  },
+  "HideToolbarButton": {
+    "Label": "Masquer la barre d’outils"
+  },
+  "EditPaneTitleTextBlock": {
+    "Text": "Modifier la disposition de la page d’accueil"
+  },
+  "EditPaneDescriptionTextBlock": {
+    "Text": "Ajoutez une carte à la page d’accueil, puis réglez sa position et sa taille dans la grille."
+  },
+  "SelectedCardTitleTextBlock": {
+    "Text": "Carte sélectionnée"
+  },
+  "GridSizeTitleTextBlock": {
+    "Text": "Grille de la page d’accueil"
+  },
+  "GridRowsTextBlock": {
+    "Text": "Lignes"
+  },
+  "GridColumnsTextBlock": {
+    "Text": "Colonnes"
+  },
+  "NoSelectedCardTextBlock": {
+    "Text": "Cliquez sur une carte de la page d’accueil pour modifier sa position et sa taille."
+  },
+  "PositionXTextBlock": {
+    "Text": "Colonne"
+  },
+  "PositionYTextBlock": {
+    "Text": "Ligne"
+  },
+  "WidthTextBlock": {
+    "Text": "Largeur"
+  },
+  "HeightTextBlock": {
+    "Text": "Hauteur"
+  },
+  "CardBackgroundTextBlock": {
+    "Text": "Couleur de fond"
+  },
+  "DeleteSelectedCardButton": {
+    "Content": "Supprimer la carte"
+  },
+  "OpenCardPageButton": {
+    "ToolTip": "Ouvrir la page"
+  },
+  "CardTitle": {
+    "ParameterSeparator": " · "
+  },
+  "CardLibraryTitleTextBlock": {
+    "Text": "Cartes disponibles"
+  },
+  "SourceParametersTitleTextBlock": {
+    "Text": "Paramètres de la carte"
+  },
+  "SelectCardSourcePromptTextBlock": {
+    "Text": "Choisissez une source, puis renseignez ses paramètres pour ajouter la carte à la page d’accueil."
+  },
+  "Source": {
+    "WorkTypeTextBlock": {
+      "Text": "Type d’œuvre"
+    },
+    "SimpleWorkTypeTextBlock": {
+      "Text": "Catégorie d’œuvres"
+    },
+    "PrivacyPolicyTextBlock": {
+      "Text": "Visibilité"
+    },
+    "RankOptionTextBlock": {
+      "Text": "Type de classement"
+    },
+    "RankingDateTextBlock": {
+      "Text": "Date du classement"
+    },
+    "UseSpecifiedRankingDateCheckBox": {
+      "Content": "Utiliser une date précise"
+    },
+    "UserIdTextBlock": {
+      "Text": "Identifiant de l’utilisateur"
+    },
+    "EntryIdTextBlock": {
+      "Text": "Identifiant de l’œuvre"
+    },
+    "SeriesIdTextBlock": {
+      "Text": "Identifiant de la série"
+    },
+    "SearchTextTextBlock": {
+      "Text": "Mots-clés de recherche"
+    },
+    "TagTextBlock": {
+      "Text": "Tag des favoris"
+    }
+  },
+  "AddConfiguredCardButton": {
+    "Content": "Ajouter la carte"
+  },
+  "CardPreview": {
+    "LoadingTextBlock": {
+      "Text": "Chargement en cours"
+    },
+    "EmptyTextBlock": {
+      "Text": "Aucun contenu pour le moment"
+    },
+    "FailedTextBlock": {
+      "Text": "Échec du chargement"
+    }
+  },
+  "NoSpaceWarning": {
+    "Title": "Aucun espace disponible",
+    "Content": "La grille de la page d’accueil ne contient aucun emplacement assez grand pour cette carte."
+  },
+  "LayoutConflictWarning": {
+    "Title": "Conflit de disposition",
+    "Content": "Avec cette position ou cette taille, la carte dépasse de la grille ou chevauche une autre carte."
+  },
+  "GridShrinkBlockedWarning": {
+    "Title": "Impossible de réduire la grille",
+    "Content": "Des cartes occupent les lignes ou les colonnes à supprimer. Déplacez-les ou supprimez-les d’abord."
+  },
+  "InvalidSourceParameterWarning": {
+    "Title": "Paramètres incomplets",
+    "Content": "Indiquez l’identifiant de l’utilisateur, de l’œuvre ou de la série, ou les mots-clés de recherche requis pour cette source."
+  }
+}

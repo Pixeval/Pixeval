@@ -1,0 +1,9 @@
+{
+  "Work": "已封鎖此作品",
+  "User": "已封鎖此使用者",
+  "Comment": "已封鎖此留言",
+  "BlockUser": "封鎖使用者",
+  "BlockAuthor": "封鎖作者",
+  "AuthorBlockedFormatted": "已封鎖作者 {0}",
+  "BlockTag": "封鎖標籤"
+}

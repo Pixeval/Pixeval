@@ -1,0 +1,42 @@
+{
+  "QueryFilterHelpExpander": {
+    "Header": "篩選查詢語法說明"
+  },
+  "QueryFilterSimpleHelpHeader": {
+    "Text": "快速入門"
+  },
+  "QueryFilterHelpHeader": {
+    "Text": "完整教學"
+  },
+  "DownloadMacroHelpExpander": {
+    "Header": "下載巨集說明"
+  },
+  "McpHelpExpander": {
+    "Header": "MCP 使用說明"
+  },
+  "McpToolsExpander": {
+    "Header": "MCP 工具清單",
+    "Description": "從執行中的 Pixeval MCP 伺服器讀取 AI 可呼叫的方法"
+  },
+  "McpToolsRefreshButton": {
+    "ToolTip": "重新整理 MCP 工具清單"
+  },
+  "McpToolsParameters": {
+    "Empty": "無參數"
+  },
+  "McpToolsStatus": {
+    "Disabled": "尚未啟用 MCP 伺服器。請先前往設定頁面的「MCP」區段啟用。",
+    "Unavailable": "目前執行的 Pixeval 未註冊 MCP 服務。只有 Pixeval Desktop 支援 MCP。",
+    "NotRunning": "已啟用 MCP，但伺服器啟動失敗。請檢查連接埠是否已被占用，或查看 Pixeval 記錄檔。",
+    "Loading": "正在從 {0} 讀取 MCP 工具清單…",
+    "Loaded": "已從 {0} 讀取 {1} 個 MCP 工具。",
+    "Empty": "MCP 伺服器已回應，但未傳回可用的工具。",
+    "Failed": "讀取 MCP 工具清單失敗：{0}"
+  },
+  "ExtensionsHelpExpander": {
+    "Header": "擴充功能說明"
+  },
+  "WorkSubscriptionsHelpExpander": {
+    "Header": "訂閱下載說明"
+  }
+}

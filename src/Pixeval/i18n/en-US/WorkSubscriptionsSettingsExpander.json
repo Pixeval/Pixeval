@@ -2,12 +2,15 @@
   "AddSubscriptionButton": {
     "Label": "Add Subscription"
   },
+  "RemoveSubscriptionButton": {
+    "Label": "Unsubscribe"
+  },
   "SyncAllSubscriptionsButton": {
     "Label": "Sync All Subscriptions Now"
   },
   "ExitConfirmation": {
     "Title": "Subscription content is still being fetched",
-    "Content": "Exiting now will discard results of this unsubmitted subscription. Are you sure you want to stop fetching and quit?"
+    "Content": "If you quit now, Pixeval will discard the subscription results it hasn't saved yet. Stop fetching and quit?"
   },
   "TargetIdTextBox": {
     "PlaceholderText": "User or Series ID"

@@ -1,0 +1,19 @@
+{
+  "AddSubscriptionButton": {
+    "Label": "Ajouter un abonnement"
+  },
+  "RemoveSubscriptionButton": {
+    "Label": "Se désabonner"
+  },
+  "SyncAllSubscriptionsButton": {
+    "Label": "Synchroniser tous les abonnements maintenant"
+  },
+  "ExitConfirmation": {
+    "Title": "Récupération des œuvres des abonnements en cours",
+    "Content": "Si vous quittez maintenant, les résultats qui n’ont pas encore été enregistrés seront perdus. Voulez-vous arrêter la récupération et quitter Pixeval ?"
+  },
+  "TargetIdTextBox": {
+    "PlaceholderText": "Identifiant de l’utilisateur ou de la série"
+  },
+  "InvalidTargetId": "Saisissez un identifiant d’utilisateur ou de série valide."
+}

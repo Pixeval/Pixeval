@@ -1,0 +1,29 @@
+{
+  "ApplyButton": {
+    "Content": "Appliquer",
+    "ToolTip": "Valider la configuration, puis l’enregistrer et actualiser la barre latérale"
+  },
+  "FormatButton": {
+    "Content": "Mettre en forme",
+    "ToolTip": "Remettre le YAML en forme d’après le résultat de son analyse"
+  },
+  "ResetButton": {
+    "Content": "Rétablir les valeurs par défaut",
+    "ToolTip": "Rétablir la configuration par défaut de la barre latérale de Pixeval"
+  },
+  "InsertFolderButton": {
+    "Content": "Insérer un dossier",
+    "ToolTip": "Insérer un modèle d’entrée de menu de type dossier à l’emplacement du curseur"
+  },
+  "ReferencePages": {
+    "Header": "Pages disponibles"
+  },
+  "ReferenceIcons": {
+    "Header": "Icônes disponibles"
+  },
+  "Applied": "Paramètres de navigation appliqués",
+  "StatusInvalidFormatted": "Configuration non valide. Nombre de problèmes : {0}",
+  "DefaultFolderTitle": "Dossier",
+  "WorkFolderTitle": "Œuvres",
+  "UserFolderTitle": "Utilisateurs"
+}

@@ -1,0 +1,57 @@
+{
+  "FollowingUserItem": {
+    "Title": "Comptes suivis"
+  },
+  "MyPixivUserItem": {
+    "Title": "Amis sur Pixiv"
+  },
+  "IllustrationCountItem": {
+    "Title": "Nombre d’illustrations"
+  },
+  "MangaCountItem": {
+    "Title": "Nombre de mangas"
+  },
+  "NovelCountItem": {
+    "Title": "Nombre de romans"
+  },
+  "Pin": "Épingler le volet",
+  "InfoAndComments": "Détails",
+  "Series": "Série",
+  "PreviousSeriesWork": "Chapitre précédent",
+  "NextSeriesWork": "Chapitre suivant",
+  "RotateClockwise": "Tourner dans le sens horaire",
+  "RotateCounterclockwise": "Tourner dans le sens antihoraire",
+  "Mirror": "Retourner l’image en miroir",
+  "Next": {
+    "Page": "Page suivante",
+    "PageOrWork": "Clic gauche : page suivante\nClic droit : œuvre suivante",
+    "Work": "Clic gauche ou droit : œuvre suivante"
+  },
+  "Prev": {
+    "Page": "Page précédente",
+    "PageOrWork": "Clic gauche : page précédente\nClic droit : œuvre précédente",
+    "Work": "Clic gauche ou droit : œuvre précédente"
+  },
+  "AutoPlay": "Lecture automatique",
+  "AutoPlayInterval": {
+    "Seconds1": "1 seconde",
+    "Seconds3": "3 secondes",
+    "Seconds5": "5 secondes",
+    "Seconds10": "10 secondes",
+    "Seconds15": "15 secondes",
+    "Seconds30": "30 secondes"
+  },
+  "ZoomIn": "Zoomer",
+  "ZoomOut": "Dézoomer",
+  "ZoomToOriginal": "Afficher à la taille d’origine",
+  "ZoomToFit": "Ajuster à l’écran",
+  "LoadFailed": "Échec du chargement",
+  "LoadingTextBlock": {
+    "Text": "Chargement en cours"
+  },
+  "Copy": "Copier l’image affichée",
+  "SaveAs": "Enregistrer l’image affichée",
+  "SaveImage": "Enregistrer l’image",
+  "ViewOriginal": "Afficher l’image d’origine",
+  "OtherImageTransformerExtensions": "Autres extensions de transformation d’images"
+}

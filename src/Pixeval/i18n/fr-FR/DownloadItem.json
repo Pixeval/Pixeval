@@ -1,0 +1,30 @@
+{
+  "ActionButtonContentOpen": "Ouvrir",
+  "ActionButtonContentPause": "Mettre en pause",
+  "ActionButtonContentResume": "Reprendre",
+  "ActionButtonContentRetry": "Réessayer",
+  "CancelDownloadItem": {
+    "Label": "Annuler le téléchargement"
+  },
+  "CheckErrorMessageInDetailItem": {
+    "Label": "Afficher les détails de l’erreur"
+  },
+  "DownloadCancelled": "Le téléchargement a été annulé",
+  "ActionDownloadCancelled": "Annuler",
+  "DownloadCompleted": "Téléchargement finalisé",
+  "DownloadErrorMessageFormatted": "Échec du téléchargement : {0}",
+  "DownloadPaused": "Téléchargement en pause",
+  "DownloadPending": "En attente de la fin du traitement des fichiers téléchargés",
+  "DownloadQueued": "Téléchargement en attente",
+  "DownloadRunningFormatted": "Progression du téléchargement : {0} %",
+  "ErrorMessageDialogTitle": "Message d'erreur",
+  "GoToPageItem": {
+    "Label": "Afficher la page"
+  },
+  "OpenDownloadLocationItem": {
+    "Label": "Ouvrir l’emplacement du téléchargement"
+  },
+  "ResetItem": {
+    "Label": "Télécharger à nouveau"
+  }
+}

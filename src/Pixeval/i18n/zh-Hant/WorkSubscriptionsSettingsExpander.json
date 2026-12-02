@@ -1,0 +1,19 @@
+{
+  "AddSubscriptionButton": {
+    "Label": "新增訂閱"
+  },
+  "RemoveSubscriptionButton": {
+    "Label": "取消訂閱"
+  },
+  "SyncAllSubscriptionsButton": {
+    "Label": "立即同步所有訂閱"
+  },
+  "ExitConfirmation": {
+    "Title": "正在取得訂閱內容",
+    "Content": "現在離開會捨棄這次已取得但尚未送出的訂閱內容。確定要停止取得內容並離開嗎？"
+  },
+  "TargetIdTextBox": {
+    "PlaceholderText": "使用者或系列 ID"
+  },
+  "InvalidTargetId": "請輸入有效的使用者或系列 ID"
+}

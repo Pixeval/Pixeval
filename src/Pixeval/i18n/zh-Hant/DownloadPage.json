@@ -1,0 +1,41 @@
+{
+  "CancelSelectionButtonDefaultLabel": "取消選取",
+  "CancelSelectionButtonFormatted": "取消選取（{0}）",
+  "DeleteDownloadHistoryRecordsFormatted": "刪除 {0} 筆紀錄",
+  "FetchingFolderSubtitleFormatted": "正在取得作品，已取得 {0} 件",
+  "RateLimitedFolderSubtitleFormatted": "已達請求頻率上限，目前已取得 {0} 件作品。下次重試時間為 {1:yyyy-MM-dd HH:mm:ss}（本機時間）",
+  "FolderSubtitleFormatted": "{0} 項下載工作",
+  "OrdinaryDownloadsButton": {
+    "Label": "一般下載"
+  },
+  "SubscriptionDownloadsButton": {
+    "Label": "訂閱下載"
+  },
+  "SyncSubscriptionButton": {
+    "Label": "立即同步訂閱"
+  },
+  "FilterAutoSuggestBox": {
+    "PlaceholderText": "作品名稱或作品 ID"
+  },
+  "PauseButton": {
+    "Label": "暫停"
+  },
+  "ResumeButton": {
+    "Label": "繼續"
+  },
+  "SelectAllButton": {
+    "Label": "全選"
+  },
+  "ResetButton": {
+    "Label": "重新下載"
+  },
+  "StopButton": {
+    "Label": "取消"
+  },
+  "DeleteButton": {
+    "Label": "刪除"
+  },
+  "DeleteLocalFiles": {
+    "Content": "同時刪除本機檔案"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "EditButton": {
+    "Label": "編輯"
+  },
+  "HideCardTitleButton": {
+    "Label": "隱藏卡片標題"
+  },
+  "HideToolbarButton": {
+    "Label": "隱藏工具列"
+  },
+  "EditPaneTitleTextBlock": {
+    "Text": "編輯首頁版面"
+  },
+  "EditPaneDescriptionTextBlock": {
+    "Text": "選擇要加入首頁的卡片，再調整卡片在格線中的位置和大小。"
+  },
+  "SelectedCardTitleTextBlock": {
+    "Text": "選取的卡片"
+  },
+  "GridSizeTitleTextBlock": {
+    "Text": "首頁格線"
+  },
+  "GridRowsTextBlock": {
+    "Text": "列"
+  },
+  "GridColumnsTextBlock": {
+    "Text": "欄"
+  },
+  "NoSelectedCardTextBlock": {
+    "Text": "點選首頁上的卡片即可編輯位置和大小。"
+  },
+  "PositionXTextBlock": {
+    "Text": "欄"
+  },
+  "PositionYTextBlock": {
+    "Text": "列"
+  },
+  "WidthTextBlock": {
+    "Text": "寬"
+  },
+  "HeightTextBlock": {
+    "Text": "高"
+  },
+  "CardBackgroundTextBlock": {
+    "Text": "背景色"
+  },
+  "DeleteSelectedCardButton": {
+    "Content": "刪除卡片"
+  },
+  "OpenCardPageButton": {
+    "ToolTip": "檢視頁面"
+  },
+  "CardTitle": {
+    "ParameterSeparator": " · "
+  },
+  "CardLibraryTitleTextBlock": {
+    "Text": "可新增的卡片"
+  },
+  "SourceParametersTitleTextBlock": {
+    "Text": "卡片參數"
+  },
+  "SelectCardSourcePromptTextBlock": {
+    "Text": "先選擇卡片來源，再填寫參數並加入首頁。"
+  },
+  "Source": {
+    "WorkTypeTextBlock": {
+      "Text": "作品類型"
+    },
+    "SimpleWorkTypeTextBlock": {
+      "Text": "作品範圍"
+    },
+    "PrivacyPolicyTextBlock": {
+      "Text": "公開範圍"
+    },
+    "RankOptionTextBlock": {
+      "Text": "排行榜類型"
+    },
+    "RankingDateTextBlock": {
+      "Text": "排行榜日期"
+    },
+    "UseSpecifiedRankingDateCheckBox": {
+      "Content": "使用指定日期"
+    },
+    "UserIdTextBlock": {
+      "Text": "使用者 ID"
+    },
+    "EntryIdTextBlock": {
+      "Text": "作品 ID"
+    },
+    "SeriesIdTextBlock": {
+      "Text": "系列 ID"
+    },
+    "SearchTextTextBlock": {
+      "Text": "搜尋關鍵字"
+    },
+    "TagTextBlock": {
+      "Text": "收藏標籤"
+    }
+  },
+  "AddConfiguredCardButton": {
+    "Content": "新增卡片"
+  },
+  "CardPreview": {
+    "LoadingTextBlock": {
+      "Text": "正在載入"
+    },
+    "EmptyTextBlock": {
+      "Text": "目前沒有內容"
+    },
+    "FailedTextBlock": {
+      "Text": "載入失敗"
+    }
+  },
+  "NoSpaceWarning": {
+    "Title": "空間不足",
+    "Content": "目前的首頁格線沒有足夠的空間放置這張卡片。"
+  },
+  "LayoutConflictWarning": {
+    "Title": "版面配置衝突",
+    "Content": "這個位置或大小會超出首頁格線，或與其他卡片重疊。"
+  },
+  "GridShrinkBlockedWarning": {
+    "Title": "無法縮小格線",
+    "Content": "要刪除的列或欄中已有卡片，請先移動或刪除這些卡片。"
+  },
+  "InvalidSourceParameterWarning": {
+    "Title": "參數不完整",
+    "Content": "請填入此卡片來源所需的使用者 ID、作品 ID、系列 ID 或搜尋關鍵字。"
+  }
+}

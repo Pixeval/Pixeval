@@ -17,10 +17,10 @@
     "SortOption": "Порядок сортировки",
     "StartDate": "Начальная дата",
     "EndDate": "Конечная дата",
-    "ShowAiWorks": "Показывать работы AI",
-    "MergePlainKeywordResults": "Объединять результаты по обычным ключам",
-    "IncludeTranslatedTagResults": "Включать переведённые теги",
-    "IncludePotentialViolationWorks": "Включать потенциально спорный контент"
+    "ShowAiWorks": "Показывать работы, созданные ИИ",
+    "MergePlainKeywordResults": "Объединять результаты поиска по обычным ключевым словам",
+    "IncludeTranslatedTagResults": "Включать результаты по переводам тегов",
+    "IncludePotentialViolationWorks": "Включать работы с возможными нарушениями правил"
   },
   "Illustration": {
     "MatchOption": "Область совпадения",
@@ -35,7 +35,7 @@
   "Novel": {
     "MatchOption": "Область совпадения",
     "Language": "Язык",
-    "ContentLengthOption": "Измерение длины",
+    "ContentLengthOption": "Единица измерения объёма",
     "ContentLengthMin": "Мин. длина",
     "ContentLengthMax": "Макс. длина",
     "IsOriginalOnly": "Только оригинальные новеллы",
@@ -45,7 +45,7 @@
   "Validation": {
     "InvalidDateRange": {
       "Title": "Недопустимый диапазон дат",
-      "Content": "Дата начала не может быть позже даты окончания, а также не может быть в будущем."
+      "Content": "Дата начала должна быть не позднее даты окончания. Обе даты должны быть не позднее сегодняшней."
     },
     "InvalidNumericRange": {
       "Title": "Недопустимый числовой диапазон",
@@ -53,7 +53,7 @@
     },
     "PremiumSort": {
       "Title": "Сортировка недоступна",
-      "Content": "Сортировка по популярности (закладкам) требует премиум-подписки Pixiv."
+      "Content": "Для сортировки по убыванию числа закладок нужна подписка Pixiv Premium."
     },
     "SearchFailed": {
       "Title": "Ошибка поиска"
@@ -69,14 +69,16 @@
   },
   "SearchUser": "Поиск пользователей",
   "SearchHistory": {
+    "AddPinnedTag": "Закрепить тег",
     "Copy": "Скопировать",
-    "Delete": "Удалить"
+    "Delete": "Удалить",
+    "Unpin": "Открепить"
   },
   "SauceNAO": {
     "Search": "Поиск SauceNAO",
     "ProvideImage": "Нажмите для выбора изображения",
     "Or": "или",
     "PasteFromClipboard": "Вставить изображение из буфера обмена",
-    "ProvideApiKey": "Пожалуйста, сначала укажите SauceNAO API Key в настройках"
+    "ProvideApiKey": "Чтобы искать по изображению, укажите ключ API SauceNAO в настройках."
   }
 }

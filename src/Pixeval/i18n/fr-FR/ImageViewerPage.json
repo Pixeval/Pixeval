@@ -1,0 +1,8 @@
+{
+  "ApplyingTransformerExtensions": "Application de l’extension de transformation d’images",
+  "TransformerExtensionFinishedSuccessfully": "L’extension de transformation d’images a été appliquée",
+  "LoadingOriginalImage": "Chargement de l’image originale",
+  "OriginalImageLoadedSuccessfully": "Image originale chargée",
+  "OriginalImageLoadFailed": "Impossible de charger l’image originale",
+  "TransformerExtensionFailed": "Impossible d’appliquer l’extension de transformation d’images"
+}

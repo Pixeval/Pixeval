@@ -1,11 +1,30 @@
 {
   "CancelSelectionButtonFormatted": "Снять выделение ({0})",
+  "AddedAllToBookmarkContentFormatted": "Добавлено в закладки работ: {0}",
+  "RemovedFromBookmarkFormatted": "Удалено из закладок работ: {0}",
+  "SelectionMenu": {
+    "FollowAuthorsFormatted": "Подписаться на авторов ({0})",
+    "UnfollowAuthorsFormatted": "Отписаться от авторов ({0})",
+    "BookmarkWorksFormatted": "Добавить работы в закладки ({0})",
+    "RemoveBookmarksFormatted": "Удалить работы из закладок ({0})",
+    "AddSelectedToWatchLater": "Добавить выбранные работы в «Просмотреть позже»",
+    "BlockSelectedAuthors": "Заблокировать выбранных авторов",
+    "SaveSelectedWorks": "Сохранить выбранные работы",
+    "OpenSelectedWorksInBrowser": "Открыть выбранные работы в браузере"
+  },
+  "FollowedAuthorsFormatted": "Оформлено подписок на авторов: {0}",
+  "UnfollowedAuthorsFormatted": "Отменено подписок на авторов: {0}",
+  "FollowAuthorsFailedFormatted": "Не удалось подписаться на авторов: {0}",
+  "UnfollowAuthorsFailedFormatted": "Не удалось отписаться от авторов: {0}",
+  "AddedToWatchLaterFormatted": "Добавлено работ в «Просмотреть позже»: {0}",
+  "BlockedAuthorsFormatted": "Заблокировано авторов: {0}",
   "SelectAllButton": {
     "Label": "Выбрать все"
   },
   "SelectedTooManyItems": {
     "Content": "После завершения операцию нельзя будет отменить. Подтвердите действие.",
     "ForBookmarkTitle": "Массовое добавление в закладки",
+    "ForRemoveBookmarkTitle": "Массовое удаление из закладок",
     "ForSaveTitle": "Массовое скачивание",
     "ForOpenInBrowser": {
       "Content": "Вы выбрали более 15 работ для открытия в браузере. На компьютерах с небольшим объёмом памяти это может исчерпать системные ресурсы. Вы уверены?",
@@ -13,7 +32,7 @@
     }
   },
   "SelectionButton": {
-    "Label": "Выбор элементов"
+    "Label": "Выбор нескольких работ"
   },
   "RefreshButton": {
     "Label": "Обновить"

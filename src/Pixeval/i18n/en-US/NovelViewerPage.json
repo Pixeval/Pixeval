@@ -1,4 +1,7 @@
 {
+  "TranslateFullText": "Translate full text",
+  "ShowOriginal": "Show original",
+  "ShowTranslation": "Show translation",
   "ApplyingTransformerExtensions": "Applying text translation extensions…",
   "TransformerExtensionFailed": "Text translation extension failed",
   "TransformerExtensionFinishedSuccessfully": "Text translation extension applied successfully"

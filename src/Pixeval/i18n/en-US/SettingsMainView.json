@@ -1,6 +1,9 @@
 {
-  "CheckingForUpdate": "Checking update...",
-  "IsUpToDate": "Your app is already at newest version",
+  "CheckingForUpdate": "Checking for updates…",
+  "UpdateDownloadProgressFormatted": "Downloading update ({0}%)",
+  "UpdateDownloadReadyFormatted": "Updated to {0}. Restart Pixeval to finish.",
+  "UpdateDownloadFailed": "Update download failed",
+  "IsUpToDate": "Pixeval is up to date",
   "IsInsider": "You're using the insider version",
   "UpdateAvailable": {
     "Major": "Major update available",
@@ -10,75 +13,75 @@
   },
   "LanguageSystemDefault": "System default",
   "DownloadPathMacroTextBox": {
-    "PlaceholderText": "Download path"
+    "PlaceholderText": "Download path macros"
   },
   "DeleteHistoriesEntry": {
-    "Header": "Delete histories"
+    "Header": "Clear history"
   },
   "DeleteDownloadHistoriesEntry": {
-    "Description": "By clicking on this button you will delete all the download histories",
-    "Header": "Clear download histories"
+    "Description": "Clear all download history.",
+    "Header": "Clear download history"
   },
   "DeleteBrowseHistoriesEntry": {
-    "Description": "By clicking on this button you will delete all browsing histories",
-    "Header": "Clear browsing histories"
+    "Description": "Clear all browsing history.",
+    "Header": "Clear browsing history"
   },
   "DeleteFileCacheEntry": {
-    "Description": "Delete all file caches",
-    "Header": "Delete caches"
+    "Description": "Delete all cached files.",
+    "Header": "Clear file cache"
   },
   "DeleteSearchHistoriesEntry": {
-    "Description": "By clicking on this button you will delete all search histories",
-    "Header": "Clear search histories"
+    "Description": "Clear all search history.",
+    "Header": "Clear search history"
   },
   "DownloadMacroInvalidInfoBarInputCannotBeBlank": "Input cannot be blank",
   "DownloadMacroInvalidInfoBarMacroInvalidFormatted": "{0}, please re-enter the macro after correction",
   "LastCheckedPrefix": "Last checked: ",
   "CheckForUpdatesButton": {
-    "Content": "Check update"
+    "Content": "Check for updates"
   },
   "GitHubCheckForUpdatesEntry": {
-    "Header": "Get update from GitHub"
+    "Header": "Get updates from GitHub"
   },
   "MsStoreCheckForUpdatesEntry": {
-    "Header": "Search for updates from Microsoft Store"
+    "Header": "Get updates from the Microsoft Store"
   },
   "RateEntry": {
-    "Description": "Like Pixeval? Give a 5-⭐️ in Microsoft Store~",
+    "Description": "Enjoying Pixeval? Give it five stars in the Microsoft Store.",
     "Header": "Rate Pixeval"
   },
   "BugReportEntry": {
     "Header": "Feedback",
-    "Description": "Report bugs/feature requests (Please include logs in bug reports)"
+    "Description": "Report a bug or suggest a feature. Include the relevant log files when reporting a bug."
   },
   "BugReportChannelsEntry": {
-    "Header": "Bug report channel",
-    "Description": "You can report bugs through following channels"
+    "Header": "Where to report a problem",
+    "Description": "You can report problems through the following channels."
   },
   "GitHubBugReportEntry": {
     "ToolTip": "Report bugs on GitHub"
   },
   "EMailBugReportEntry": {
-    "ToolTip": "Report bugs by sending Email"
+    "ToolTip": "Report a problem by email"
   },
   "QQBugReportEntry": {
-    "ToolTip": "Report bugs in QQ group"
+    "ToolTip": "Report a problem in the QQ group"
   },
   "OpenLogEntry": {
     "Header": "Open log folder",
-    "Description": "Please include newest file in this folder while reporting bugs"
+    "Description": "Include the relevant log files from this folder when reporting a bug."
   },
   "OpenTempEntry": {
     "Header": "Open temporary folder",
-    "Description": "Temporary files are stored here and will be delected each time the app starts"
+    "Description": "Pixeval deletes the temporary files in this folder each time it starts."
   },
   "OpenLocalEntry": {
     "Header": "Open local folder",
-    "Description": "Files under this folder are important and not meant to be modified"
+    "Description": "This folder contains important configuration files. Leave these files as they are."
   },
   "ResetDefaultSettingsEntry": {
-    "Description": "By clicking on this button you will reset all settings, this operation is irreversible",
-    "Header": "Reset default setting"
+    "Description": "Reset all settings to their defaults. This action cannot be undone.",
+    "Header": "Restore default settings"
   },
   "ResetSettingConfirmationDialogContent": "This operation is irreversible",
   "ResetSettingConfirmationDialogTitle": "Are you sure you want to reset all settings?",
@@ -86,7 +89,7 @@
     "Description": "After logging in to a new account, the current account will be automatically logged out. Already opened pages will need to be manually refreshed or reopened to display the new account's content.",
     "Header": "Switch Account"
   },
-  "ProxyTextBoxErrorUri": "The URI of the proxy server is incorrect, please correct it",
+  "ProxyTextBoxErrorUri": "Enter a valid proxy server address.",
   "PredicateMacroHeader": "For the conditional macros below, the format is @{is_xxx?<true branch>:<false branch>}. If the condition is true, <true branch> is substituted; otherwise, <false branch> is substituted.",
   "OpenExtensionsEntry": {
     "Header": "Open Extensions Folder",

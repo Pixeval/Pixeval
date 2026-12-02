@@ -1,0 +1,183 @@
+{
+  "ApplicationTheme": {
+    "Default": "預設",
+    "Light": "淺色",
+    "Dark": "深色"
+  },
+  "WorkType": {
+    "Illustration": "插畫",
+    "Manga": "漫畫",
+    "Novel": "小說"
+  },
+  "LocalSortOption": {
+    "DoNotSort": "不排序",
+    "PopularityDescending": "收藏數由多到少",
+    "PublishDateAscending": "投稿日期由舊到新",
+    "PublishDateDescending": "投稿日期由新到舊"
+  },
+  "DomainFrontingType": {
+    "Fragmentation": "TLS 分段",
+    "Desync": "去同步化"
+  },
+  "PrivacyPolicy": {
+    "Public": "公開",
+    "Private": "私人"
+  },
+  "SearchNovelTagMatchOption": {
+    "PartialMatchForTags": "標籤（部分相符）",
+    "ExactMatchForTags": "標籤（完全相符）",
+    "Text": "內文",
+    "Keyword": "標籤、標題、說明文字"
+  },
+  "SearchNovelContentLengthOption": {
+    "None": "不指定",
+    "TextLength": "字元數",
+    "WordCount": "單字數",
+    "ReadingTime": "預估閱讀時間"
+  },
+  "SearchIllustrationTagMatchOption": {
+    "PartialMatchForTags": "標籤（部分相符）",
+    "ExactMatchForTags": "標籤（完全相符）",
+    "TitleAndCaption": "比對標題與說明文字"
+  },
+  "SearchIllustrationContentType": {
+    "IllustrationAndMangaAndUgoira": "插畫、漫畫、動圖",
+    "IllustrationAndUgoira": "插畫、動圖",
+    "Illustration": "插畫",
+    "Manga": "漫畫",
+    "Ugoira": "動圖"
+  },
+  "SearchIllustrationRatioPattern": {
+    "All": "全部",
+    "Landscape": "橫向",
+    "Portrait": "直向",
+    "Square": "正方形"
+  },
+  "WorkSortOption": {
+    "PublishDateDescending": "投稿日期由新到舊",
+    "PublishDateAscending": "投稿日期由舊到新",
+    "PopularityDescending": "收藏數由多到少"
+  },
+  "FontWeight": {
+    "Thin": "極細",
+    "ExtraLight": "特細",
+    "Light": "細",
+    "SemiLight": "半細",
+    "Normal": "標準",
+    "Medium": "中等",
+    "SemiBold": "半粗",
+    "Bold": "粗",
+    "ExtraBold": "特粗",
+    "Black": "黑",
+    "ExtraBlack": "特黑"
+  },
+  "IllustrationDownloadFormat": {
+    "Original": "圖片原始格式"
+  },
+  "UgoiraDownloadFormat": {
+    "Original": "動圖原始格式"
+  },
+  "NovelDownloadFormat": {
+    "OriginalTxt": "TXT 搭配外部插圖（Pixiv 小說原生標籤）",
+    "Html": "HTML 搭配外部插圖",
+    "Md": "Markdown 搭配外部插圖"
+  },
+  "RankOption": {
+    "Day": "每日排行榜",
+    "Week": "每週排行榜",
+    "Month": "每月排行榜",
+    "DayMale": "男性向每日榜",
+    "DayFemale": "女性向每日榜",
+    "WeekOriginal": "原創作品週榜",
+    "WeekRookie": "新人週榜",
+    "DayManga": "漫畫日榜",
+    "WeekManga": "漫畫週榜",
+    "MonthManga": "漫畫月榜",
+    "DayR18": "R-18 日榜",
+    "DayMaleR18": "男性向 R-18 日榜",
+    "DayFemaleR18": "女性向 R-18 日榜",
+    "WeekR18": "R-18 週榜",
+    "WeekR18G": "R-18G 週榜",
+    "DayAi": "AI 日榜",
+    "DayR18Ai": "AI R-18 日榜",
+    "WeekAi": "AI 週榜",
+    "WeekAiR18": "AI R-18 週榜"
+  },
+  "ProxyOption": {
+    "Custom": "自訂 Proxy",
+    "None": "不使用 Proxy",
+    "System": "系統 Proxy"
+  },
+  "WorkTypeEnum": {
+    "Illustration": "插畫",
+    "Manga": "漫畫",
+    "Ugoira": "動圖",
+    "Novel": "小說"
+  },
+  "ClearDataKind": {
+    "FileCache": "已清除所有檔案快取",
+    "DownloadHistory": "已清除所有下載紀錄",
+    "SearchHistory": "已清除所有搜尋紀錄",
+    "BrowseHistory": "已清除所有瀏覽紀錄"
+  },
+  "ThumbnailLayoutType": {
+    "LinedFlow": "流式版面",
+    "Grid": "格狀版面",
+    "Masonry": "瀑布流版面"
+  },
+  "BrowseMode": {
+    "Swipe": "翻頁",
+    "Continuous": "連續"
+  },
+  "Orientation": {
+    "Horizontal": "水平捲動",
+    "Vertical": "垂直捲動"
+  },
+  "IllustrationViewerAutoPlayMode": {
+    "Sequential": "依序播放",
+    "Loop": "循環播放"
+  },
+  "IllustrationViewerAutoPlayScope": {
+    "CurrentWork": "目前作品",
+    "AllWorks": "所有作品"
+  },
+  "WorkSubscriptionType": {
+    "Bookmarks": "收藏",
+    "Posts": "投稿作品",
+    "Series": "系列作品"
+  },
+  "WorkSubscriptionWorkKind": {
+    "Illustration": "插畫",
+    "Manga": "漫畫",
+    "Novel": "小說"
+  },
+  "HomePageCardSourceKindDescription": {
+    "WorkRecommended": "顯示 Pixiv 推薦的作品，可選擇插畫、漫畫或小說。",
+    "WorkBookmarks": "依使用者、公開範圍和標籤顯示收藏作品。",
+    "WorkRanking": "依作品類型、排行榜類型和日期顯示排名。",
+    "WorkNew": "依作品類型顯示 Pixiv 最新投稿。",
+    "WorkFollowing": "顯示你追蹤的使用者發表的新作品。",
+    "WorkMyPixiv": "顯示你的好 P 友發表的新作品。",
+    "WorkRelated": "依作品 ID 和類型顯示相關作品。",
+    "WorkPosts": "顯示指定使用者投稿的插畫、漫畫或小說。",
+    "WorkSearch": "依關鍵字搜尋插畫、漫畫或小說。",
+    "UserRecommended": "顯示 Pixiv 推薦的使用者。",
+    "UserSearch": "依關鍵字搜尋使用者。",
+    "UserFollowing": "顯示指定使用者正在追蹤的對象。",
+    "UserFollower": "顯示追蹤你的人。",
+    "UserMyPixiv": "顯示你的好 P 友。",
+    "Spotlight": "顯示 Pixivision 特輯。",
+    "SingleImage": "依插畫 ID 顯示單件作品。",
+    "SingleNovel": "依小說 ID 顯示單篇小說。",
+    "SingleSeries": "依系列 ID 和作品類型顯示系列中的作品。",
+    "SingleUser": "依使用者 ID 顯示單一使用者。"
+  },
+  "DownloadListOption": {
+    "AllQueued": "所有下載工作",
+    "Cancelled": "已取消",
+    "Completed": "已下載",
+    "CustomSearch": "自訂搜尋",
+    "Error": "下載失敗",
+    "Running": "正在下載"
+  }
+}

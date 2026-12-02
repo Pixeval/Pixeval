@@ -11,7 +11,7 @@
   },
   "LocalSortOption": {
     "DoNotSort": "Не сортировать",
-    "PopularityDescending": "По популярности (по убыванию)",
+    "PopularityDescending": "По числу закладок (по убыванию)",
     "PublishDateAscending": "По дате публикации (по возрастанию)",
     "PublishDateDescending": "По дате публикации (по убыванию)"
   },
@@ -20,12 +20,12 @@
     "Desync": "Рассинхронизация (Desync)"
   },
   "PrivacyPolicy": {
-    "Public": "Публичный",
-    "Private": "Приватный"
+    "Public": "Публично",
+    "Private": "Приватно"
   },
   "SearchNovelTagMatchOption": {
     "PartialMatchForTags": "Теги (частичное совпадение)",
-    "ExactMatchForTags": "Теги (точная копия)",
+    "ExactMatchForTags": "Теги (точное совпадение)",
     "Text": "Текст новеллы",
     "Keyword": "Теги, заголовок, описание"
   },
@@ -37,7 +37,7 @@
   },
   "SearchIllustrationTagMatchOption": {
     "PartialMatchForTags": "Теги (частичное совпадение)",
-    "ExactMatchForTags": "Теги (точная копия)",
+    "ExactMatchForTags": "Теги (точное совпадение)",
     "TitleAndCaption": "Заголовок и описание"
   },
   "SearchIllustrationContentType": {
@@ -49,14 +49,14 @@
   },
   "SearchIllustrationRatioPattern": {
     "All": "Все",
-    "Landscape": "Горизонтальная",
-    "Portrait": "Вертикальная",
-    "Square": "Квадратная"
+    "Landscape": "Альбомная ориентация",
+    "Portrait": "Книжная ориентация",
+    "Square": "Квадрат"
   },
   "WorkSortOption": {
     "PublishDateDescending": "По дате публикации (по убыванию)",
     "PublishDateAscending": "По дате публикации (по возрастанию)",
-    "PopularityDescending": "По популярности (по убыванию)"
+    "PopularityDescending": "По числу закладок (по убыванию)"
   },
   "FontWeight": {
     "Thin": "Тонкое (Thin)",
@@ -78,7 +78,7 @@
     "Original": "Оригинальный формат анимации"
   },
   "NovelDownloadFormat": {
-    "OriginalTxt": "TXT с внешними иллюстрациями (теги Pixiv)",
+    "OriginalTxt": "TXT с внешними иллюстрациями (исходная разметка новелл Pixiv)",
     "Html": "HTML с внешними иллюстрациями",
     "Md": "Markdown с внешними иллюстрациями"
   },
@@ -86,22 +86,22 @@
     "Day": "Дневной рейтинг",
     "Week": "Недельный рейтинг",
     "Month": "Месячный рейтинг",
-    "DayMale": "Мужской дневной",
-    "DayFemale": "Женский дневной",
+    "DayMale": "Популярное среди мужчин за день",
+    "DayFemale": "Популярное среди женщин за день",
     "WeekOriginal": "Оригиналы за неделю",
     "WeekRookie": "Новички за неделю",
     "DayManga": "Манга за день",
     "WeekManga": "Манга за неделю",
     "MonthManga": "Манга за месяц",
     "DayR18": "R-18 за день",
-    "DayMaleR18": "R-18 для мужчин за день",
-    "DayFemaleR18": "R-18 для женщин за день",
+    "DayMaleR18": "R-18: популярное среди мужчин за день",
+    "DayFemaleR18": "R-18: популярное среди женщин за день",
     "WeekR18": "R-18 за неделю",
     "WeekR18G": "R-18G за неделю",
-    "DayAi": "AI за день",
-    "DayR18Ai": "AI R-18 за день",
-    "WeekAi": "AI за неделю",
-    "WeekAiR18": "AI R-18 за неделю"
+    "DayAi": "Работы ИИ за день",
+    "DayR18Ai": "Работы ИИ R-18 за день",
+    "WeekAi": "Работы ИИ за неделю",
+    "WeekAiR18": "Работы ИИ R-18 за неделю"
   },
   "ProxyOption": {
     "Custom": "Пользовательский прокси",
@@ -138,8 +138,8 @@
     "Loop": "По кругу (цикл)"
   },
   "IllustrationViewerAutoPlayScope": {
-    "CurrentWork": "Текущий альбом",
-    "AllWorks": "Все альбомы"
+    "CurrentWork": "Текущая работа",
+    "AllWorks": "Все работы"
   },
   "WorkSubscriptionType": {
     "Bookmarks": "Закладки",
@@ -153,23 +153,23 @@
   },
   "HomePageCardSourceKindDescription": {
     "WorkRecommended": "Рекомендации Pixiv: иллюстрации, манга или новеллы.",
-    "WorkBookmarks": "Список закладок пользователя с фильтром по доступности и тегам.",
+    "WorkBookmarks": "Закладки выбранного пользователя с фильтром по видимости и тегу.",
     "WorkRanking": "Рейтинг по типу работы, типу рейтинга и дате.",
     "WorkNew": "Новейшие публикации Pixiv по типу работы.",
     "WorkFollowing": "Новые работы от пользователей, на которых вы подписаны.",
     "WorkMyPixiv": "Новые работы от друзей Pixiv.",
-    "WorkRelated": "Похожие работы по ID указанной работы.",
-    "WorkPosts": "Публикации конкретного пользователя.",
+    "WorkRelated": "Похожие работы по ID и типу указанной работы.",
+    "WorkPosts": "Иллюстрации, манга или новеллы указанного пользователя.",
     "WorkSearch": "Поиск иллюстраций, манги или новелл по ключевым словам.",
     "UserRecommended": "Рекомендованные пользователи Pixiv.",
     "UserSearch": "Поиск пользователей по ключевым словам.",
-    "UserFollowing": "Список отслеживаемых пользователей.",
+    "UserFollowing": "Список пользователей, на которых подписан указанный пользователь.",
     "UserFollower": "Список ваших подписчиков.",
-    "UserMyPixiv": "Список друзей Pixiv.",
+    "UserMyPixiv": "Список ваших друзей в Pixiv.",
     "Spotlight": "Статьи и подборки Pixivision.",
-    "SingleImage": "Показать одну работу по ID.",
+    "SingleImage": "Показать одну иллюстрацию по её ID.",
     "SingleNovel": "Показать одну новеллу по ID.",
-    "SingleSeries": "Показать серию работ по ID.",
+    "SingleSeries": "Список работ серии по её ID и типу работ.",
     "SingleUser": "Показать профиль пользователя по ID."
   },
   "DownloadListOption": {
@@ -177,7 +177,7 @@
     "Cancelled": "Отменённые",
     "Completed": "Завершённые",
     "CustomSearch": "Пользовательский поиск",
-    "Error": "Ошибка загрузки",
+    "Error": "С ошибкой",
     "Running": "Скачиваются"
   }
 }

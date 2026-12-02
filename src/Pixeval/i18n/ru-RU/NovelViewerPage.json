@@ -1,5 +1,8 @@
 {
-  "ApplyingTransformerExtensions": "Применение расширения текстового перевода...",
-  "TransformerExtensionFailed": "Ошибка применения расширения текстового перевода",
-  "TransformerExtensionFinishedSuccessfully": "Расширение текстового перевода успешно применено"
+  "TranslateFullText": "Перевести весь текст",
+  "ShowOriginal": "Показать оригинал",
+  "ShowTranslation": "Показать перевод",
+  "ApplyingTransformerExtensions": "Применение расширения для перевода текста…",
+  "TransformerExtensionFailed": "Не удалось применить расширение для перевода текста",
+  "TransformerExtensionFinishedSuccessfully": "Расширение для перевода текста применено"
 }

@@ -1,0 +1,18 @@
+{
+  "AddUserButton": {
+    "Label": "Добавить в список заблокированных"
+  },
+  "RefreshAllButton": {
+    "Label": "Обновить сведения обо всех пользователях"
+  },
+  "RefreshUserButton": {
+    "Label": "Обновить сведения о пользователе"
+  },
+  "DeleteUserButton": {
+    "Label": "Разблокировать пользователя"
+  },
+  "TargetIdTextBox": {
+    "PlaceholderText": "ID пользователя"
+  },
+  "InvalidUserId": "Введите действительный ID пользователя"
+}

@@ -1,0 +1,16 @@
+{
+  "Diagnostics": {
+    "BothHeaderAndFooterEmpty": "header 和 footer 不得同時為空。",
+    "EmptyFolderFormatted": "資料夾 {0} 不得為空。",
+    "FieldNotAllowedFormatted": "{0} 不得包含 {1} 欄位。",
+    "I18NResourceKeyEmptyFormatted": "{0} 的 i18n 資源索引鍵不得為空。",
+    "ItemMustHaveEitherPageOrFolderFormatted": "{0} 必須指定 page 或 folder，且只能擇一。",
+    "MenuMustContainSettingsPage": "導覽選單必須包含 Settings 頁面，才能返回設定頁面修改導覽列。",
+    "MaxDepthExceededFormatted": "{0} 超過允許的最大層級 {1}。",
+    "MaxDepthExceededFolderFormatted": "{0} 超過允許的最大層級 {1}，第 {1} 層只能放置頁面。",
+    "UnknownFieldFormatted": "未知的欄位：{0}",
+    "UnknownI18NResourceKeyFormatted": "未知的 i18n 資源索引鍵：{0}",
+    "UnknownIconFormatted": "未知的圖示名稱：{0}",
+    "UnknownPageFormatted": "未知的頁面：{0}"
+  }
+}

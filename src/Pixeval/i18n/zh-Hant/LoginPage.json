@@ -1,0 +1,13 @@
+{
+  "RefreshTokenBox": {
+    "PlaceholderText": "更新權杖"
+  },
+  "RefreshTokenButton": {
+    "Content": "使用更新權杖登入"
+  },
+  "WebViewButton": {
+    "Content": "使用 WebView 登入（需要 Proxy）"
+  },
+  "StorageFailureFormatted": "無法存取或儲存本機登入資料。請檢查資料目錄的存取權限與可用磁碟空間。\n資料目錄：{0}\n錯誤：{1}",
+  "LoginHeader": "登入"
+}

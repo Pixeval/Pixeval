@@ -1,0 +1,18 @@
+{
+  "AddUserButton": {
+    "Label": "新增要封鎖的使用者"
+  },
+  "RefreshAllButton": {
+    "Label": "重新整理所有使用者的資料"
+  },
+  "RefreshUserButton": {
+    "Label": "重新整理使用者資料"
+  },
+  "DeleteUserButton": {
+    "Label": "解除封鎖使用者"
+  },
+  "TargetIdTextBox": {
+    "PlaceholderText": "使用者 ID"
+  },
+  "InvalidUserId": "請輸入有效的使用者 ID"
+}

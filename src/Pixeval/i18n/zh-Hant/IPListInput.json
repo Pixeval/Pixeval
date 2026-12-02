@@ -1,0 +1,4 @@
+{
+  "InvalidIPFormat": "IP 位址格式無效",
+  "DuplicatesWithExistingIP": "與現有的 IP 位址重複"
+}

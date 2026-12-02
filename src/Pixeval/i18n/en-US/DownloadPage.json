@@ -2,19 +2,20 @@
   "CancelSelectionButtonDefaultLabel": "Cancel selection",
   "CancelSelectionButtonFormatted": "Cancel selection ({0})",
   "DeleteDownloadHistoryRecordsFormatted": "Delete {0} history records",
-  "FetchingFolderSubtitleFormatted": "Fetching illustrations, {0} done",
+  "FetchingFolderSubtitleFormatted": "Fetching works. {0} retrieved.",
+  "RateLimitedFolderSubtitleFormatted": "Rate limited. Works retrieved: {0}. Next retry at {1:yyyy-MM-dd HH:mm:ss} (local time).",
   "FolderSubtitleFormatted": "{0} Download tasks",
   "OrdinaryDownloadsButton": {
-    "Label": "Ordinary Downloads"
+    "Label": "Regular Downloads"
   },
   "SubscriptionDownloadsButton": {
-    "Label": "Subscription Download"
+    "Label": "Subscription Downloads"
   },
   "SyncSubscriptionButton": {
     "Label": "Sync Subscriptions Now"
   },
   "FilterAutoSuggestBox": {
-    "PlaceholderText": "Illustration Title/ID"
+    "PlaceholderText": "Work title or ID"
   },
   "PauseButton": {
     "Label": "Pause"

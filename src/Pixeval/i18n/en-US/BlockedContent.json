@@ -1,0 +1,9 @@
+{
+  "Work": "Work blocked",
+  "User": "User blocked",
+  "Comment": "Comment blocked",
+  "BlockUser": "Block user",
+  "BlockAuthor": "Block author",
+  "AuthorBlockedFormatted": "Blocked author {0}",
+  "BlockTag": "Block tag"
+}

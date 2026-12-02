@@ -1,0 +1,84 @@
+{
+  "SearchBox": {
+    "PlaceholderText": "輸入關鍵字後按 Enter 搜尋"
+  },
+  "AdvancedOptions": {
+    "IllustrationTab": "Pixiv 插畫",
+    "NovelTab": "Pixiv 小說",
+    "SauceNaoTab": "SauceNAO 以圖搜圖"
+  },
+  "Sections": {
+    "Common": "通用條件",
+    "Illustration": "插畫條件",
+    "Novel": "小說條件"
+  },
+  "Common": {
+    "Unspecified": "不指定",
+    "SortOption": "排序方式",
+    "StartDate": "開始日期",
+    "EndDate": "結束日期",
+    "ShowAiWorks": "顯示 AI 作品",
+    "MergePlainKeywordResults": "合併一般關鍵字的搜尋結果",
+    "IncludeTranslatedTagResults": "包含翻譯標籤的搜尋結果",
+    "IncludePotentialViolationWorks": "包含可能違規的作品"
+  },
+  "Illustration": {
+    "MatchOption": "比對範圍",
+    "ContentType": "內容類型",
+    "RatioPattern": "長寬比",
+    "WidthMin": "最小寬度",
+    "WidthMax": "最大寬度",
+    "HeightMin": "最小高度",
+    "HeightMax": "最大高度",
+    "Tool": "創作工具"
+  },
+  "Novel": {
+    "MatchOption": "比對範圍",
+    "Language": "語言",
+    "ContentLengthOption": "長度計算方式",
+    "ContentLengthMin": "最小長度",
+    "ContentLengthMax": "最大長度",
+    "IsOriginalOnly": "僅顯示原創小說",
+    "Genre": "題材",
+    "IsReplaceableOnly": "僅顯示可替換名詞的小說"
+  },
+  "Validation": {
+    "InvalidDateRange": {
+      "Title": "日期範圍無效",
+      "Content": "開始日期不得晚於結束日期，且不可選擇未來的日期。"
+    },
+    "InvalidNumericRange": {
+      "Title": "數值範圍無效",
+      "Content": "最小值不得大於最大值。"
+    },
+    "PremiumSort": {
+      "Title": "無法使用此排序方式",
+      "Content": "依收藏數由多到少排序需要 Pixiv Premium 會員資格。"
+    },
+    "SearchFailed": {
+      "Title": "搜尋失敗"
+    }
+  },
+  "TrendingHeaderTextBlock": {
+    "Text": "熱門標籤"
+  },
+  "OpenId": {
+    "User": "開啟使用者首頁",
+    "Illustration": "開啟圖片頁面",
+    "Novel": "開啟小說頁面"
+  },
+  "SearchUser": "搜尋使用者",
+  "SearchHistory": {
+    "AddPinnedTag": "新增釘選標籤",
+    "Copy": "複製",
+    "Delete": "刪除",
+    "Unpin": "取消釘選"
+  },
+  "SauceNAO": {
+    "Search": "SauceNAO 搜尋",
+    "ProvideImage": "點選以選擇圖片",
+    "Or": "或",
+    "PasteFromClipboard": "從剪貼簿貼上圖片",
+    "ProvideApiKey": "請先在設定頁面輸入 SauceNAO API 金鑰，再使用此功能"
+  }
+}

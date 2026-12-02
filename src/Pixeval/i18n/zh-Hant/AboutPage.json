@@ -1,0 +1,14 @@
+{
+  "DependenciesSubtitleTextBlock": {
+    "Text": "相依項目"
+  },
+  "OpenSourceLicenseSubtitleTextBlock": {
+    "Text": "開放原始碼授權"
+  },
+  "SpecialThanksSubtitleTextBlock": {
+    "Text": "特別感謝（排名不分先後）"
+  },
+  "AppDescriptionTextBlock": {
+    "Text": "Pixeval 是以 Avalonia 開發的第三方 Pixiv 用戶端，支援 Pixiv 的大部分功能。你也可以在本機收藏作品，或在中國大陸直接瀏覽 Pixiv，無須使用 Proxy。"
+  }
+}

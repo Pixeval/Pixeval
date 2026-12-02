@@ -1,5 +1,8 @@
 {
   "ApplyingTransformerExtensions": "Применение расширений преобразования изображений...",
   "TransformerExtensionFinishedSuccessfully": "Расширение преобразования успешно применено",
+  "LoadingOriginalImage": "Загрузка оригинала…",
+  "OriginalImageLoadedSuccessfully": "Оригинал загружен",
+  "OriginalImageLoadFailed": "Не удалось загрузить оригинал",
   "TransformerExtensionFailed": "Ошибка применения расширения преобразования изображений"
 }

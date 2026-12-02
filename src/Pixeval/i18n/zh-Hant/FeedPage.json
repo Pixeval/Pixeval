@@ -1,0 +1,11 @@
+{
+  "SparseBookmarkFormatted": "收藏了 {0}",
+  "SparseFollowUserFormatted": "追蹤了 {0}",
+  "CondensedBookmarkFormatted": "收藏了 {0} 等共 {1} 件作品",
+  "CondensedFollowUserFormatted": "追蹤了 {0} 等共 {1} 位使用者",
+  "CondensedPostIllustFormatted": "投稿了 {0} 等共 {1} 件作品",
+  "FeedListTextBlock": {
+    "Text": "使用者動態"
+  },
+  "SparsePostIllustFormatted": "投稿了 {0}"
+}

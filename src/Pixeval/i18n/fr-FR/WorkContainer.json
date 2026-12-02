@@ -1,0 +1,45 @@
+{
+  "CancelSelectionButtonFormatted": "Annuler la sélection ({0})",
+  "AddedAllToBookmarkContentFormatted": "Œuvres ajoutées aux favoris : {0}",
+  "RemovedFromBookmarkFormatted": "Œuvres retirées des favoris : {0}",
+  "SelectionMenu": {
+    "FollowAuthorsFormatted": "Suivre les auteurs ({0})",
+    "UnfollowAuthorsFormatted": "Ne plus suivre les auteurs ({0})",
+    "BookmarkWorksFormatted": "Ajouter les œuvres aux favoris ({0})",
+    "RemoveBookmarksFormatted": "Retirer les œuvres des favoris ({0})",
+    "AddSelectedToWatchLater": "Ajouter les œuvres sélectionnées à « À voir plus tard »",
+    "BlockSelectedAuthors": "Bloquer les auteurs sélectionnés",
+    "SaveSelectedWorks": "Enregistrer les œuvres sélectionnées",
+    "OpenSelectedWorksInBrowser": "Ouvrir les œuvres sélectionnées dans le navigateur"
+  },
+  "FollowedAuthorsFormatted": "Auteurs suivis : {0}",
+  "UnfollowedAuthorsFormatted": "Auteurs que vous avez cessé de suivre : {0}",
+  "FollowAuthorsFailedFormatted": "Nombre d’auteurs que vous n’avez pas pu suivre : {0}",
+  "UnfollowAuthorsFailedFormatted": "Nombre d’auteurs que vous n’avez pas pu cesser de suivre : {0}",
+  "AddedToWatchLaterFormatted": "Œuvres ajoutées à « À voir plus tard » : {0}",
+  "BlockedAuthorsFormatted": "Auteurs bloqués : {0}",
+  "SelectAllButton": {
+    "Label": "Tout sélectionner"
+  },
+  "SelectedTooManyItems": {
+    "Content": "Cette opération est irréversible. Voulez-vous continuer ?",
+    "ForBookmarkTitle": "Ajouter plusieurs œuvres aux favoris",
+    "ForRemoveBookmarkTitle": "Retirer plusieurs œuvres des favoris",
+    "ForSaveTitle": "Télécharger plusieurs œuvres",
+    "ForOpenInBrowser": {
+      "Content": "Vous allez ouvrir plus de 15 œuvres dans le navigateur. Si votre ordinateur dispose de peu de mémoire, il risque de manquer de ressources. Voulez-vous continuer ?",
+      "Title": "Ouvrir plusieurs œuvres dans le navigateur"
+    }
+  },
+  "SelectionButton": {
+    "Label": "Sélection multiple"
+  },
+  "RefreshButton": {
+    "Label": "Actualiser"
+  },
+  "CancelSelectionButtonDefaultLabel": "Annuler la sélection",
+  "DownloadItemsQueuedFormatted": "Œuvres ajoutées à la file de téléchargement : {0}",
+  "FilterAutoSuggestBox": {
+    "PlaceholderText": "Filtrer les œuvres (voir l’aide pour la syntaxe)"
+  }
+}
