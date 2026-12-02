@@ -3,13 +3,13 @@
     "Title": "Following"
   },
   "MyPixivUserItem": {
-    "Title": "My Pixiv users"
+    "Title": "My pixiv friends"
   },
   "IllustrationCountItem": {
     "Title": "Illustrations"
   },
   "MangaCountItem": {
-    "Title": "Mangas"
+    "Title": "Manga"
   },
   "NovelCountItem": {
     "Title": "Novels"
@@ -21,16 +21,16 @@
   "NextSeriesWork": "Next Episode",
   "RotateClockwise": "Rotate clockwise",
   "RotateCounterclockwise": "Rotate counterclockwise",
-  "Mirror": "Mirrored",
+  "Mirror": "Mirror image",
   "Next": {
-    "Page": "L/R: Next Page",
-    "PageOrWork": "L: Next Page\nR: Next Work",
-    "Work": "L/R: Next Work"
+    "Page": "Next page",
+    "PageOrWork": "Left-click: next page\nRight-click: next work",
+    "Work": "Left- or right-click: next work"
   },
   "Prev": {
-    "Page": "L/R: Previous Page",
-    "PageOrWork": "L: Previous Page\nR: Previous Work",
-    "Work": "L/R: Previous Work"
+    "Page": "Previous page",
+    "PageOrWork": "Left-click: previous page\nRight-click: previous work",
+    "Work": "Left- or right-click: previous work"
   },
   "AutoPlay": "Auto Play",
   "AutoPlayInterval": {
@@ -46,8 +46,12 @@
   "ZoomToOriginal": "Zoom to Original Size",
   "ZoomToFit": "Zoom to Fit Screen",
   "LoadFailed": "Load Failed",
+  "LoadingTextBlock": {
+    "Text": "Loading"
+  },
   "Copy": "Copy Displayed Image",
   "SaveAs": "Save Displayed Image",
+  "SaveImage": "Save image",
   "ViewOriginal": "View Original",
   "OtherImageTransformerExtensions": "Other Image Transformer Extensions"
 }

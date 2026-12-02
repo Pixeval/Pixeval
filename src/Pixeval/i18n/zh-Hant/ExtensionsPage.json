@@ -1,0 +1,54 @@
+{
+  "AddExtensionsButton": {
+    "Label": "新增擴充功能"
+  },
+  "ExtensionFileExistedError": "檔案已在擴充功能資料夾中，將略過此檔案",
+  "ExtensionLoadedSuccessfully": "已載入擴充功能",
+  "ExtensionLoadFailed": "擴充功能載入失敗",
+  "PlatformNotSupportExtensions": "目前的平台不支援擴充功能",
+  "OpenExtensionsButton": {
+    "Label": "開啟擴充功能資料夾"
+  },
+  "TitleTextBlock": {
+    "Text": "Pixeval 擴充功能管理員"
+  },
+  "SubtitleTextBlock": {
+    "Text": "擴充功能版本"
+  },
+  "UninstallExtensionsButton": {
+    "Label": "解除安裝擴充功能"
+  },
+  "CancelPendingUninstallExtensionsButton": {
+    "Label": "取消解除安裝"
+  },
+  "UninstallAllExtensionsButton": {
+    "Label": "解除安裝所有擴充功能"
+  },
+  "UninstallOutdatedExtensionsButton": {
+    "Label": "解除安裝過時的擴充功能"
+  },
+  "ExtensionWillUninstallOnNextStartup": "下次啟動時將解除安裝此擴充功能",
+  "ExtensionPendingUninstallCancelled": "已取消下次啟動時解除安裝此擴充功能的排程",
+  "MarkedExtensionsPendingUninstallFormatted": "已排定下次啟動時解除安裝 {0} 個擴充功能",
+  "MarkedOutdatedExtensionsPendingUninstallFormatted": "已排定下次啟動時解除安裝 {0} 個過時的擴充功能",
+  "NoExtensionsToUninstall": "沒有可解除安裝的擴充功能",
+  "NoOutdatedExtensionsToUninstall": "沒有需要解除安裝的過時擴充功能",
+  "ExtensionsPriorityUpButton": {
+    "Label": "提高優先順序"
+  },
+  "ExtensionsPriorityDownButton": {
+    "Label": "降低優先順序"
+  },
+  "ExtensionsPriorityTopButton": {
+    "Label": "移到最優先"
+  },
+  "ExtensionsPriorityBottomButton": {
+    "Label": "移到最後"
+  },
+  "ZipContainsNoExtension": "壓縮檔內沒有可用的擴充功能程式庫",
+  "ExtensionsHelpButton": {
+    "Label": "使用說明"
+  },
+  "ExtensionOutdatedFormatted": "已載入擴充功能，但版本（{0}）已過時。請至原下載處取得最新版本。",
+  "SomeExtensionsOutdatedFormatted": "有 {0} 個擴充功能的版本已過時。請至原下載處取得最新版本。  "
+}

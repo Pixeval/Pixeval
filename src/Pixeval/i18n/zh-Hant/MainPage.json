@@ -1,0 +1,73 @@
+{
+  "Tab": {
+    "Home": "首頁",
+    "Search": "搜尋",
+    "Login": "Pixiv 登入",
+    "WorkRecommended": "推薦作品",
+    "WorkBookmarks": "收藏清單",
+    "Series": "追蹤中的系列",
+    "WorkFollowing": "追蹤對象的新作",
+    "WorkMyPixiv": "好 P 友的作品",
+    "WorkNew": "所有新作",
+    "WorkRanking": "作品排行榜",
+    "WorkRelated": "相關作品",
+    "SingleSeries": "單一系列",
+    "WorkPosts": "使用者投稿",
+    "UserRecommended": "推薦作者",
+    "UserFollowing": "追蹤清單",
+    "UserMyPixiv": "好 P 友",
+    "UserFollower": "我的追蹤者",
+    "BrowsingHistory": "瀏覽紀錄",
+    "Spotlight": "推薦特輯",
+    "Feed": "追蹤動態",
+    "WatchLater": "稍後再看",
+    "Download": "下載清單",
+    "Help": "說明",
+    "About": "關於",
+    "Settings": "設定",
+    "Extensions": "擴充功能",
+    "RelatedUser": "相關使用者",
+    "UserSearchResult": "使用者搜尋結果",
+    "WorkSearchResult": "作品搜尋結果",
+    "SingleImage": "單件插畫作品",
+    "SingleNovel": "單篇小說",
+    "SingleUser": "單一使用者",
+    "SauceNaoResult": "SauceNAO 搜尋結果",
+    "NavigationSettings": "導覽列",
+    "WorkInfo": "作品資訊",
+    "Comments": "留言"
+  },
+  "SearchResultFormatted": "{0} - 搜尋",
+  "SearchKeywordCannotBeBlank": {
+    "Title": "輸入內容無效",
+    "Content": "請輸入關鍵字"
+  },
+  "LoggingIn": {
+    "Header": "正在登入",
+    "Description": "若長時間沒有回應，可能是網路問題。請到設定檢查是否已啟用網域前置，或確認 Proxy 是否正常運作。",
+    "Failed": "登入失敗"
+  },
+  "OpenMyPageItem": {
+    "Text": "開啟個人頁面"
+  },
+  "OpenMyPageInBrowserItem": {
+    "Text": "在瀏覽器中開啟個人頁面"
+  },
+  "RestrictedModeItem": {
+    "Text": "限制模式"
+  },
+  "AiShowItem": {
+    "Text": "顯示 AI 作品"
+  },
+  "MoreViewingSettingsItem": {
+    "Text": "更多瀏覽設定"
+  },
+  "SwitchAccountItem": {
+    "Text": "切換帳號"
+  },
+  "TabContextMenu": {
+    "CloseOtherTabs": "關閉其他分頁",
+    "CloseTabsToLeft": "關閉左側分頁",
+    "CloseTabsToRight": "關閉右側分頁"
+  }
+}

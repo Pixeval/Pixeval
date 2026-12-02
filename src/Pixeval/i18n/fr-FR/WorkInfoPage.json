@@ -1,0 +1,8 @@
+{
+  "CopyOriginalTagMenuItem": {
+    "Text": "Copier le tag d’origine"
+  },
+  "CopyTranslatedTagMenuItem": {
+    "Text": "Copier la traduction du tag"
+  }
+}

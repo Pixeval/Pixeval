@@ -1,0 +1,11 @@
+{
+  "SparseBookmarkFormatted": "a ajouté {0} à ses favoris",
+  "SparseFollowUserFormatted": "suit désormais {0}",
+  "CondensedBookmarkFormatted": "a ajouté des œuvres à ses favoris, dont {0} ({1} au total)",
+  "CondensedFollowUserFormatted": "suit de nouveaux comptes, dont {0} ({1} au total)",
+  "CondensedPostIllustFormatted": "a publié des œuvres, dont {0} ({1} au total)",
+  "FeedListTextBlock": {
+    "Text": "Activité des utilisateurs"
+  },
+  "SparsePostIllustFormatted": "a publié {0}"
+}

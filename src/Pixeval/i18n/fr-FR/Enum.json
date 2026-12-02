@@ -1,0 +1,183 @@
+{
+  "ApplicationTheme": {
+    "Default": "Par défaut",
+    "Light": "Clair",
+    "Dark": "Sombre"
+  },
+  "WorkType": {
+    "Illustration": "Illustration",
+    "Manga": "Manga",
+    "Novel": "Roman"
+  },
+  "LocalSortOption": {
+    "DoNotSort": "Aucun tri",
+    "PopularityDescending": "Par nombre de favoris décroissant",
+    "PublishDateAscending": "Par date de publication croissante",
+    "PublishDateDescending": "Par date de publication décroissante"
+  },
+  "DomainFrontingType": {
+    "Fragmentation": "Fragmentation TLS",
+    "Desync": "Désynchronisation"
+  },
+  "PrivacyPolicy": {
+    "Public": "Public",
+    "Private": "Privé"
+  },
+  "SearchNovelTagMatchOption": {
+    "PartialMatchForTags": "Tags (correspondance partielle)",
+    "ExactMatchForTags": "Tags (correspondance exacte)",
+    "Text": "Texte du roman",
+    "Keyword": "Tags, titre et description"
+  },
+  "SearchNovelContentLengthOption": {
+    "None": "Non précisé",
+    "TextLength": "Nombre de caractères",
+    "WordCount": "Nombre de mots",
+    "ReadingTime": "Durée de lecture estimée (minutes)"
+  },
+  "SearchIllustrationTagMatchOption": {
+    "PartialMatchForTags": "Tags (correspondance partielle)",
+    "ExactMatchForTags": "Tags (correspondance exacte)",
+    "TitleAndCaption": "Titre et description"
+  },
+  "SearchIllustrationContentType": {
+    "IllustrationAndMangaAndUgoira": "Illustrations, mangas et ugoira",
+    "IllustrationAndUgoira": "Illustrations et ugoira",
+    "Illustration": "Illustration",
+    "Manga": "Manga",
+    "Ugoira": "Ugoira"
+  },
+  "SearchIllustrationRatioPattern": {
+    "All": "Tous les formats",
+    "Landscape": "Paysage",
+    "Portrait": "Portrait",
+    "Square": "Carré"
+  },
+  "WorkSortOption": {
+    "PublishDateDescending": "Par date de publication décroissante",
+    "PublishDateAscending": "Par date de publication croissante",
+    "PopularityDescending": "Par nombre de favoris décroissant"
+  },
+  "FontWeight": {
+    "Thin": "Ultrafin",
+    "ExtraLight": "Très fin",
+    "Light": "Fin",
+    "SemiLight": "Demi-fin",
+    "Normal": "Normal",
+    "Medium": "Moyen",
+    "SemiBold": "Demi-gras",
+    "Bold": "Gras",
+    "ExtraBold": "Très gras",
+    "Black": "Noir",
+    "ExtraBlack": "Extra-noir"
+  },
+  "IllustrationDownloadFormat": {
+    "Original": "Format d’origine de l’image"
+  },
+  "UgoiraDownloadFormat": {
+    "Original": "Format d’origine de l’ugoira"
+  },
+  "NovelDownloadFormat": {
+    "OriginalTxt": "TXT avec illustrations séparées (balises natives des romans Pixiv)",
+    "Html": "HTML avec illustrations séparées",
+    "Md": "Markdown avec illustrations séparées"
+  },
+  "RankOption": {
+    "Day": "Classement du jour",
+    "Week": "Classement de la semaine",
+    "Month": "Classement du mois",
+    "DayMale": "Classement du jour auprès des hommes",
+    "DayFemale": "Classement du jour auprès des femmes",
+    "WeekOriginal": "Classement hebdomadaire des œuvres originales",
+    "WeekRookie": "Classement hebdomadaire des nouveaux créateurs",
+    "DayManga": "Classement du jour des mangas",
+    "WeekManga": "Classement de la semaine des mangas",
+    "MonthManga": "Classement du mois des mangas",
+    "DayR18": "Classement du jour des œuvres R-18",
+    "DayMaleR18": "Classement R-18 du jour auprès des hommes",
+    "DayFemaleR18": "Classement R-18 du jour auprès des femmes",
+    "WeekR18": "Classement hebdomadaire des œuvres R-18",
+    "WeekR18G": "Classement hebdomadaire des œuvres R-18G",
+    "DayAi": "Classement du jour des œuvres générées par IA",
+    "DayR18Ai": "Classement du jour des œuvres R-18 générées par IA",
+    "WeekAi": "Classement hebdomadaire des œuvres générées par IA",
+    "WeekAiR18": "Classement hebdomadaire des œuvres R-18 générées par IA"
+  },
+  "ProxyOption": {
+    "Custom": "Proxy personnalisé",
+    "None": "Aucun",
+    "System": "Proxy du système"
+  },
+  "WorkTypeEnum": {
+    "Illustration": "Illustration",
+    "Manga": "Manga",
+    "Ugoira": "Ugoira",
+    "Novel": "Roman"
+  },
+  "ClearDataKind": {
+    "FileCache": "Cache de fichiers vidé",
+    "DownloadHistory": "Historique des téléchargements effacé",
+    "SearchHistory": "Historique des recherches effacé",
+    "BrowseHistory": "Historique de navigation effacé"
+  },
+  "ThumbnailLayoutType": {
+    "LinedFlow": "Mise en page en flux",
+    "Grid": "Disposition en grille",
+    "Masonry": "Disposition en mosaïque"
+  },
+  "BrowseMode": {
+    "Swipe": "Page par page",
+    "Continuous": "Défilement continu"
+  },
+  "Orientation": {
+    "Horizontal": "Défilement horizontal",
+    "Vertical": "Défilement vertical"
+  },
+  "IllustrationViewerAutoPlayMode": {
+    "Sequential": "Lire une seule fois",
+    "Loop": "Lire en boucle"
+  },
+  "IllustrationViewerAutoPlayScope": {
+    "CurrentWork": "Œuvre en cours",
+    "AllWorks": "Toutes les œuvres"
+  },
+  "WorkSubscriptionType": {
+    "Bookmarks": "Favoris",
+    "Posts": "Publications",
+    "Series": "Série"
+  },
+  "WorkSubscriptionWorkKind": {
+    "Illustration": "Illustration",
+    "Manga": "Manga",
+    "Novel": "Roman"
+  },
+  "HomePageCardSourceKindDescription": {
+    "WorkRecommended": "Illustrations, mangas ou romans recommandés par Pixiv.",
+    "WorkBookmarks": "Favoris d’un utilisateur, filtrés par visibilité et par tag.",
+    "WorkRanking": "Classement pour le type d’œuvre, la catégorie de classement et la date choisis.",
+    "WorkNew": "Dernières œuvres publiées sur Pixiv, par type d’œuvre.",
+    "WorkFollowing": "Nouvelles œuvres des utilisateurs que vous suivez.",
+    "WorkMyPixiv": "Nouvelles œuvres de vos amis sur Pixiv.",
+    "WorkRelated": "Œuvres similaires à une œuvre dont vous indiquez l’identifiant et le type.",
+    "WorkPosts": "Illustrations, mangas ou romans publiés par un utilisateur.",
+    "WorkSearch": "Rechercher des illustrations, des mangas ou des romans par mot-clé.",
+    "UserRecommended": "Utilisateurs recommandés par Pixiv.",
+    "UserSearch": "Rechercher des utilisateurs par mot-clé.",
+    "UserFollowing": "Comptes suivis par un utilisateur.",
+    "UserFollower": "Utilisateurs qui vous suivent.",
+    "UserMyPixiv": "Vos amis sur Pixiv.",
+    "Spotlight": "Sélections de Pixivision.",
+    "SingleImage": "Afficher une illustration à partir de son identifiant.",
+    "SingleNovel": "Afficher un roman à partir de son identifiant.",
+    "SingleSeries": "Œuvres d’une série dont vous indiquez l’identifiant et le type d’œuvre.",
+    "SingleUser": "Afficher un utilisateur à partir de son identifiant."
+  },
+  "DownloadListOption": {
+    "AllQueued": "Toutes les tâches de téléchargement",
+    "Cancelled": "Annulés",
+    "Completed": "Terminés",
+    "CustomSearch": "Recherche personnalisée",
+    "Error": "En échec",
+    "Running": "Téléchargement en cours"
+  }
+}

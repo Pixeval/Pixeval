@@ -1,16 +1,17 @@
 {
   "GenerateLink": "Copy application link",
   "GenerateWebLink": "Copy website link",
-  "OpenInWebBrowser": "Open in web",
+  "OpenInWebBrowser": "Open in browser",
   "AddToBookmark": "Add to Bookmarks",
   "AddToWatchLater": "Add to Watch Later",
   "RemoveFromWatchLater": "Remove from Watch Later",
   "Save": "Save",
-  "OpenUserInfoPage": "Illustrator info",
+  "OpenUserInfoPage": "Author info",
+  "FollowAuthor": "Follow author",
   "OpenSeries": "Open Series",
-  "Copy": "Copy to clipboard",
+  "Copy": "Copy image to clipboard",
   "SaveAsCancelled": "Cancelled the \"save as\" operation",
   "DownloadTaskCreated": "Created download task",
-  "TheIllustrationIsAMangaFormatted": "This work contains {0} pictures",
+  "TheIllustrationIsAMangaFormatted": "This image set contains {0} images",
   "TheIllustrationIsAnUgoira": "This is an ugoira"
 }

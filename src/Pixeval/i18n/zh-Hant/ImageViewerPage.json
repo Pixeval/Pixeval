@@ -1,0 +1,8 @@
+{
+  "ApplyingTransformerExtensions": "正在套用圖片轉換擴充功能",
+  "TransformerExtensionFinishedSuccessfully": "已套用圖片轉換擴充功能",
+  "LoadingOriginalImage": "正在載入原圖",
+  "OriginalImageLoadedSuccessfully": "已載入原圖",
+  "OriginalImageLoadFailed": "原圖載入失敗",
+  "TransformerExtensionFailed": "無法套用圖片轉換擴充功能"
+}

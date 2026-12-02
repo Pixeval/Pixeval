@@ -1,0 +1,29 @@
+{
+  "ApplyButton": {
+    "Content": "套用",
+    "ToolTip": "通過驗證後儲存並重新整理側邊欄"
+  },
+  "FormatButton": {
+    "Content": "格式化",
+    "ToolTip": "依目前的解析結果重新整理 YAML"
+  },
+  "ResetButton": {
+    "Content": "還原預設值",
+    "ToolTip": "還原 Pixeval 的預設側邊欄配置"
+  },
+  "InsertFolderButton": {
+    "Content": "插入資料夾",
+    "ToolTip": "在游標位置插入資料夾選單項目的範本"
+  },
+  "ReferencePages": {
+    "Header": "可用頁面"
+  },
+  "ReferenceIcons": {
+    "Header": "可用圖示"
+  },
+  "Applied": "已套用導覽列設定",
+  "StatusInvalidFormatted": "設定無效，共有 {0} 個問題",
+  "DefaultFolderTitle": "資料夾",
+  "WorkFolderTitle": "作品",
+  "UserFolderTitle": "使用者"
+}

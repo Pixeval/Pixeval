@@ -51,7 +51,7 @@
     "ToolTip": "View"
   },
   "CardTitle": {
-    "ParameterSeparator": ""
+    "ParameterSeparator": " · "
   },
   "CardLibraryTitleTextBlock": {
     "Text": "Available Cards"
@@ -67,7 +67,7 @@
       "Text": "Work type"
     },
     "SimpleWorkTypeTextBlock": {
-      "Text": "Work Scope"
+      "Text": "Work category"
     },
     "PrivacyPolicyTextBlock": {
       "Text": "Visibility"
@@ -94,7 +94,7 @@
       "Text": "Search Keyword"
     },
     "TagTextBlock": {
-      "Text": "Bookmarked tags"
+      "Text": "Bookmark tags"
     }
   },
   "AddConfiguredCardButton": {

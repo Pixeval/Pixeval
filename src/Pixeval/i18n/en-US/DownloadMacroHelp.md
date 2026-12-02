@@ -1,7 +1,4 @@
 Pixeval provides macros for more precise control over download paths.  
-To see what each macro does, hover your mouse over the corresponding macro's button.  
-You can move your cursor on a button to see how the corresponding macro works.  
-You can move your cursor on a button to see how the corresponding macro works.  
 You can move your cursor on a button to see how the corresponding macro works.
 
 ## Regular Macros
@@ -12,7 +9,7 @@ When downloading works, these macros are replaced with the corresponding text. F
 
 ### Special Constraints
 
-Some macros should satisfy special constraints:
+Some macros can only be used in particular places.
 
 - `@{series_id}` and `@{series_title}` must be used in the true branch of the conditional macro `@{is_series?:}`.
 - `@{pic_set_index}` must be used in the true branch of the conditional macro `@{is_pic_set?:}`.
@@ -30,7 +27,7 @@ For macros with string output, the format parameter can be `u` or `l`, where `u`
 
 For macros with numeric output, the format parameter can be a .NET standard numeric format string, for example:
 
-- 0: a zero placeholder, i.e. replaced with the corresponding digit (if present); otherwise a 0 is displayed in the result string.
+- 0 is a zero placeholder. A digit replaces the 0 if one is present. Otherwise, 0 appears in the result.
 - \#: a digit placeholder, i.e. replaced with the corresponding digit (if present); otherwise no digit is displayed in the result string.
 
 For example: `@{pic_set_index:000}` formats the image set index as a three-digit number, zero-padded to three digits (000, 001...).
@@ -54,9 +51,9 @@ For macros with date output, the format parameter can be a .NET standard date an
 - MM: month (01 to 12)
 - yyyy: year with at least four digits (e.g. 2024)
 
-The less commonly used hours, minutes, seconds, and more usage can be found in
+For hours, minutes, seconds, and other options, see
 [Custom date and time format strings](https://learn.microsoft.com/dotnet/standard/base-types/custom-date-and-time-format-strings)
-and [Standard date and time format strings](https://learn.microsoft.com/dotnet/standard/base-types/standard-date-and-time-format-strings)
+and [Standard date and time format strings](https://learn.microsoft.com/dotnet/standard/base-types/standard-date-and-time-format-strings).
 
 > [!WARNING]
 > If the formatting contains characters not supported in paths (such as \ / : \* ? " < > |, etc.), they will be automatically removed, which may even cause errors at download time.
@@ -64,9 +61,7 @@ and [Standard date and time format strings](https://learn.microsoft.com/dotnet/s
 ## Conditional Macros
 
 If a macro has conditional branches, it is a conditional macro. Conditional macros use a ternary-operator-like form: `@{is_xxx?<true branch>:<false branch>}`.
-:<false branch>}`.
-:<false branch>}\`.
-When the condition is met, the part after the question mark "?" is output; otherwise, the part after the colon ":" is output.
+If the condition is true, Pixeval uses the text between the question mark and the colon. Otherwise, it uses the text after the colon.
 
 For example, if a novel work is being downloaded, `@{is_novel?Novel:Image}` will be replaced with `Novel`; if it is not a novel work, it will be replaced with `Image`.
 

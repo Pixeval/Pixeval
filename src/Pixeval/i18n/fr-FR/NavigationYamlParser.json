@@ -1,0 +1,16 @@
+{
+  "Diagnostics": {
+    "BothHeaderAndFooterEmpty": "Les sections header et footer ne peuvent pas être toutes les deux vides.",
+    "EmptyFolderFormatted": "Le dossier {0} ne peut pas être vide.",
+    "FieldNotAllowedFormatted": "{0} ne peut pas contenir le champ {1}.",
+    "I18NResourceKeyEmptyFormatted": "La clé de ressource i18n de {0} ne peut pas être vide.",
+    "ItemMustHaveEitherPageOrFolderFormatted": "{0} doit définir exactement un des deux champs : page ou folder.",
+    "MenuMustContainSettingsPage": "Le menu de navigation doit contenir la page Settings pour que vous puissiez revenir aux paramètres et modifier la barre latérale.",
+    "MaxDepthExceededFormatted": "{0} dépasse la profondeur maximale de {1} niveaux.",
+    "MaxDepthExceededFolderFormatted": "{0} dépasse la profondeur maximale de {1} niveaux. Seules les pages sont autorisées au niveau {1}.",
+    "UnknownFieldFormatted": "Champ inconnu : {0}",
+    "UnknownI18NResourceKeyFormatted": "Clé de ressource i18n inconnue : {0}",
+    "UnknownIconFormatted": "Nom d’icône inconnu : {0}",
+    "UnknownPageFormatted": "Page inconnue : {0}"
+  }
+}

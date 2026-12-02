@@ -1,0 +1,14 @@
+{
+  "DependenciesSubtitleTextBlock": {
+    "Text": "Dépendances"
+  },
+  "OpenSourceLicenseSubtitleTextBlock": {
+    "Text": "Licences libres"
+  },
+  "SpecialThanksSubtitleTextBlock": {
+    "Text": "Remerciements (sans ordre particulier)"
+  },
+  "AppDescriptionTextBlock": {
+    "Text": "Pixeval est un client tiers pour Pixiv, développé avec Avalonia. Il prend en charge la plupart des fonctionnalités de Pixiv et en propose d’autres, comme les favoris locaux et la navigation sans proxy en Chine continentale."
+  }
+}

@@ -1,4 +1,4 @@
 {
   "InvalidIPFormat": "Invalid IP Format",
-  "DuplicatesWithExistingIP": "Same IP already present"
+  "DuplicatesWithExistingIP": "This IP address is already in the list."
 }

@@ -1,0 +1,134 @@
+{
+  "CheckingForUpdate": "Recherche de mises à jour en cours",
+  "UpdateDownloadProgressFormatted": "Téléchargement de la mise à jour : {0} %",
+  "UpdateDownloadReadyFormatted": "La mise à jour {0} est prête. Redémarrez Pixeval pour l’installer.",
+  "UpdateDownloadFailed": "Échec du téléchargement de la mise à jour",
+  "IsUpToDate": "Vous utilisez actuellement la dernière version",
+  "IsInsider": "Vous utilisez une préversion",
+  "UpdateAvailable": {
+    "Major": "Une mise à jour majeure est disponible",
+    "Minor": "Une mise à jour mineure est disponible",
+    "Build": "Une nouvelle compilation est disponible",
+    "Unknown": "État de la mise à jour inconnu"
+  },
+  "LanguageSystemDefault": "Langue du système",
+  "DownloadPathMacroTextBox": {
+    "PlaceholderText": "Macro du chemin de téléchargement"
+  },
+  "DeleteHistoriesEntry": {
+    "Header": "Effacer les historiques"
+  },
+  "DeleteDownloadHistoriesEntry": {
+    "Description": "Efface tout l’historique des téléchargements.",
+    "Header": "Effacer l’historique des téléchargements"
+  },
+  "DeleteBrowseHistoriesEntry": {
+    "Description": "Efface tout l’historique de navigation.",
+    "Header": "Effacer l’historique de navigation"
+  },
+  "DeleteFileCacheEntry": {
+    "Description": "Supprime tous les fichiers mis en cache.",
+    "Header": "Vider le cache de fichiers"
+  },
+  "DeleteSearchHistoriesEntry": {
+    "Description": "Efface tout l’historique des recherches.",
+    "Header": "Effacer l’historique des recherches"
+  },
+  "DownloadMacroInvalidInfoBarInputCannotBeBlank": "Ce champ ne peut pas être vide.",
+  "DownloadMacroInvalidInfoBarMacroInvalidFormatted": "{0}. Corrigez la valeur saisie et réessayez.",
+  "LastCheckedPrefix": "Dernière vérification :",
+  "CheckForUpdatesButton": {
+    "Content": "Rechercher des mises à jour"
+  },
+  "GitHubCheckForUpdatesEntry": {
+    "Header": "Voir les mises à jour sur GitHub"
+  },
+  "MsStoreCheckForUpdatesEntry": {
+    "Header": "Voir les mises à jour dans le Microsoft Store"
+  },
+  "RateEntry": {
+    "Description": "Vous aimez Pixeval ? Attribuez-lui cinq étoiles dans le Microsoft Store !",
+    "Header": "Noter Pixeval"
+  },
+  "BugReportEntry": {
+    "Header": "Signaler un problème ou proposer une fonctionnalité",
+    "Description": "Vous pouvez signaler un bug ou proposer une fonctionnalité. Si vous signalez un bug, joignez les fichiers journaux correspondants."
+  },
+  "BugReportChannelsEntry": {
+    "Header": "Moyens de signaler un problème",
+    "Description": "Vous pouvez signaler un problème par l’un des moyens suivants."
+  },
+  "GitHubBugReportEntry": {
+    "ToolTip": "Signaler un problème sur GitHub"
+  },
+  "EMailBugReportEntry": {
+    "ToolTip": "Signaler un problème par e-mail"
+  },
+  "QQBugReportEntry": {
+    "ToolTip": "Signaler un problème dans le groupe QQ"
+  },
+  "OpenLogEntry": {
+    "Header": "Ouvrir le répertoire des journaux",
+    "Description": "Si vous signalez un bug, joignez les fichiers journaux correspondants de ce dossier."
+  },
+  "OpenTempEntry": {
+    "Header": "Ouvrir le répertoire temporaire",
+    "Description": "Les fichiers temporaires de ce dossier sont supprimés à chaque démarrage de Pixeval."
+  },
+  "OpenLocalEntry": {
+    "Header": "Ouvrir le répertoire local",
+    "Description": "Ce dossier contient des fichiers de configuration importants. Évitez de les modifier."
+  },
+  "ResetDefaultSettingsEntry": {
+    "Description": "Tous les paramètres retrouveront leur valeur par défaut. Cette opération est irréversible.",
+    "Header": "Rétablir les paramètres par défaut"
+  },
+  "ResetSettingConfirmationDialogContent": "Cette opération est irréversible",
+  "ResetSettingConfirmationDialogTitle": "Voulez-vous réinitialiser tous les paramètres ?",
+  "SwitchAccountEntry": {
+    "Description": "La connexion au nouveau compte vous déconnectera du compte actuel. Actualisez ou rouvrez les pages déjà ouvertes pour afficher le contenu du nouveau compte.",
+    "Header": "Changer de compte"
+  },
+  "ProxyTextBoxErrorUri": "L’adresse du serveur proxy est incorrecte. Saisissez-la à nouveau.",
+  "PredicateMacroHeader": "Les macros conditionnelles ci-dessous s’écrivent @{is_xxx?<si vrai>:<si faux>}. Si la condition est remplie, le résultat est <si vrai>. Sinon, le résultat est <si faux>.",
+  "OpenExtensionsEntry": {
+    "Header": "Ouvrir le dossier des extensions",
+    "Description": "Ce dossier contient les fichiers DLL des extensions que Pixeval charge."
+  },
+  "BackupSettingsEntry": {
+    "Header": "Sauvegarder les paramètres",
+    "Description": "Choisissez d’exporter ou d’importer vos paramètres."
+  },
+  "OpenSettingsEntry": {
+    "Header": "Ouvrir le dossier des paramètres",
+    "Description": "Ce dossier contient les fichiers de paramètres, qui comprennent des informations sensibles sur votre compte."
+  },
+  "ExportSettingsSuccess": "Paramètres exportés",
+  "ImportSettingsSuccess": "Paramètres importés",
+  "ExportSettingsPlaintextEntry": {
+    "Header": "Exporter les paramètres en clair",
+    "Description": "Exporte les paramètres au format YAML."
+  },
+  "ImportSettingsPlaintextEntry": {
+    "Description": "Importe les paramètres depuis un fichier YAML en clair.",
+    "Header": "Importer des paramètres en clair"
+  },
+  "AnimatedPathBlock": {
+    "Text": "Images animées :"
+  },
+  "SinglePathBlock": {
+    "Text": "Illustrations à une seule image :"
+  },
+  "SetPathBlock": {
+    "Text": "Illustrations à plusieurs images :"
+  },
+  "NovelPathBlock": {
+    "Text": "Romans :"
+  },
+  "ReleaseNoteDialog": {
+    "Title": "Notes de version",
+    "TitleFormatted": "Notes de version de {0}",
+    "Empty": "Aucune note de version disponible"
+  },
+  "SettingsSaved": "Paramètres enregistrés"
+}

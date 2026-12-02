@@ -1,13 +1,13 @@
 {
   "RefreshTokenBox": {
-    "PlaceholderText": "Rafraichir le token"
+    "PlaceholderText": "Jeton de renouvellement"
   },
   "RefreshTokenButton": {
-    "Content": "Authentification avec token unique"
+    "Content": "Se connecter avec un jeton de renouvellement"
   },
-  "FetchingSessionFailed": {
-    "Content": "Veuillez redémarrer l'application\n Veuillez contacter les développeurs en cas de problème récurrent",
-    "Title": "Récupération de session échouée"
+  "WebViewButton": {
+    "Content": "Se connecter via WebView (proxy requis)"
   },
-  "LoginHeader": "S'authentifier"
+  "StorageFailureFormatted": "Impossible d’accéder aux données de connexion locales ou de les enregistrer. Vérifiez les droits d’accès au dossier des données et l’espace disque disponible.\nDossier des données : {0}\nErreur : {1}",
+  "LoginHeader": "Connexion"
 }

@@ -1,9 +1,9 @@
 {
   "SparseBookmarkFormatted": "Added {0} to bookmarks",
   "SparseFollowUserFormatted": "Followed {0}",
-  "CondensedBookmarkFormatted": "Added {0} and {1} works in total to bookmarks",
-  "CondensedFollowUserFormatted": "Followed {0} and {1} users in total",
-  "CondensedPostIllustFormatted": "Posted {0} and {1} works in total",
+  "CondensedBookmarkFormatted": "Bookmarked {1} works, including {0}",
+  "CondensedFollowUserFormatted": "Followed {1} users, including {0}",
+  "CondensedPostIllustFormatted": "Posted {1} works, including {0}",
   "FeedListTextBlock": {
     "Text": "User Feed"
   },

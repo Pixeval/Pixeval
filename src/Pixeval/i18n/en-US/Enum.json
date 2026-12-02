@@ -10,8 +10,8 @@
     "Novel": "Novel"
   },
   "LocalSortOption": {
-    "DoNotSort": "Do not perform any sort",
-    "PopularityDescending": "Popularity descending",
+    "DoNotSort": "No sorting",
+    "PopularityDescending": "Bookmark count (highest first)",
     "PublishDateAscending": "Publish date ascending",
     "PublishDateDescending": "Publish date descending"
   },
@@ -26,14 +26,14 @@
   "SearchNovelTagMatchOption": {
     "PartialMatchForTags": "Tag (Partial Match)",
     "ExactMatchForTags": "Tag (Exact Match)",
-    "Text": "Text",
+    "Text": "Body text",
     "Keyword": "Tag, Title, Description"
   },
   "SearchNovelContentLengthOption": {
     "None": "Not Specified",
-    "TextLength": "Text Length",
+    "TextLength": "Character count",
     "WordCount": "Word Count",
-    "ReadingTime": "Estimated Reading Time"
+    "ReadingTime": "Estimated reading time (minutes)"
   },
   "SearchIllustrationTagMatchOption": {
     "PartialMatchForTags": "Tag (Partial Match)",
@@ -56,7 +56,7 @@
   "WorkSortOption": {
     "PublishDateDescending": "Publish date descending",
     "PublishDateAscending": "Publish date ascending",
-    "PopularityDescending": "Popularity descending"
+    "PopularityDescending": "Bookmark count (highest first)"
   },
   "FontWeight": {
     "Thin": "Thin",
@@ -78,24 +78,24 @@
     "Original": "Original Ugoira Format"
   },
   "NovelDownloadFormat": {
-    "OriginalTxt": "TXT with Embedded Images (Pixiv native tags)",
-    "Html": "HTML with Embedded Images",
-    "Md": "Markdown with Embedded Images"
+    "OriginalTxt": "TXT with separate illustrations (native Pixiv novel tags)",
+    "Html": "HTML with separate illustrations",
+    "Md": "Markdown with separate illustrations"
   },
   "RankOption": {
     "Day": "Daily",
     "Week": "Weekly",
     "Month": "Monthly",
-    "DayMale": "Daily male",
-    "DayFemale": "Daily female",
+    "DayMale": "Daily ranking among men",
+    "DayFemale": "Daily ranking among women",
     "WeekOriginal": "Weekly original",
     "WeekRookie": "Weekly rookie",
     "DayManga": "Daily manga",
     "WeekManga": "Weekly manga",
     "MonthManga": "Monthly manga",
     "DayR18": "Daily R-18",
-    "DayMaleR18": "Daily R-18 male",
-    "DayFemaleR18": "Daily R-18 female",
+    "DayMaleR18": "Daily R-18 ranking among men",
+    "DayFemaleR18": "Daily R-18 ranking among women",
     "WeekR18": "Weekly R-18",
     "WeekR18G": "Weekly R-18G",
     "DayAi": "Daily AI",
@@ -115,10 +115,10 @@
     "Novel": "Novel"
   },
   "ClearDataKind": {
-    "FileCache": "Caches cleared",
+    "FileCache": "File cache cleared",
     "DownloadHistory": "Download history cleared",
     "SearchHistory": "Search history cleared",
-    "BrowseHistory": "History records deleted"
+    "BrowseHistory": "Browsing history cleared"
   },
   "ThumbnailLayoutType": {
     "LinedFlow": "Flow Layout",
@@ -126,7 +126,7 @@
     "Masonry": "Masonry Layout"
   },
   "BrowseMode": {
-    "Swipe": "Swipe",
+    "Swipe": "Page by page",
     "Continuous": "Continuous"
   },
   "Orientation": {
@@ -134,7 +134,7 @@
     "Vertical": "Vertical Scrolling"
   },
   "IllustrationViewerAutoPlayMode": {
-    "Sequential": "Sequential",
+    "Sequential": "Play once",
     "Loop": "Loop"
   },
   "IllustrationViewerAutoPlayScope": {
@@ -142,7 +142,7 @@
     "AllWorks": "All Works"
   },
   "WorkSubscriptionType": {
-    "Bookmarks": "Bookmark",
+    "Bookmarks": "Bookmarks",
     "Posts": "Posted Works",
     "Series": "Series"
   },
@@ -153,13 +153,13 @@
   },
   "HomePageCardSourceKindDescription": {
     "WorkRecommended": "Works from the Pixiv recommendation engine, filterable by illustration, manga, or novel.",
-    "WorkBookmarks": "Bookmarked works of a specified user, visibility scope, and tags.",
+    "WorkBookmarks": "A user's bookmarked works, filtered by visibility and tag.",
     "WorkRanking": "Ranking list with a specified work type, ranking type, and date.",
     "WorkNew": "Latest works on Pixiv by work type.",
     "WorkFollowing": "New works from followed users.",
     "WorkMyPixiv": "New works from your Pixiv friends.",
     "WorkRelated": "Related works for a specified work ID and work type.",
-    "WorkPosts": "An illustration, manga, or novel posted by a specified user.",
+    "WorkPosts": "Illustrations, manga, or novels posted by a specified user.",
     "WorkSearch": "Search for illustrations, manga, or novels by keyword.",
     "UserRecommended": "Users recommended by Pixiv.",
     "UserSearch": "Search for users by keyword.",
@@ -173,10 +173,10 @@
     "SingleUser": "Show a single user by user ID."
   },
   "DownloadListOption": {
-    "AllQueued": "All tasks queued",
+    "AllQueued": "All downloads",
     "Cancelled": "Cancelled",
     "Completed": "Downloaded",
-    "CustomSearch": "Custom download",
+    "CustomSearch": "Custom search",
     "Error": "Download failed",
     "Running": "Downloading"
   }

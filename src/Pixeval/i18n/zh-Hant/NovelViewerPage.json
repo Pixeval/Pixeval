@@ -1,0 +1,8 @@
+{
+  "TranslateFullText": "翻譯全文",
+  "ShowOriginal": "顯示原文",
+  "ShowTranslation": "顯示譯文",
+  "ApplyingTransformerExtensions": "正在套用文字翻譯擴充功能",
+  "TransformerExtensionFailed": "無法套用文字翻譯擴充功能",
+  "TransformerExtensionFinishedSuccessfully": "已套用文字翻譯擴充功能"
+}

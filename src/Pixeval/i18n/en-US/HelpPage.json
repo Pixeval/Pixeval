@@ -3,10 +3,10 @@
     "Header": "Filter Query Help"
   },
   "QueryFilterSimpleHelpHeader": {
-    "Text": "Brief instruction"
+    "Text": "Quick guide"
   },
   "QueryFilterHelpHeader": {
-    "Text": "Detailed instruction"
+    "Text": "Full guide"
   },
   "DownloadMacroHelpExpander": {
     "Header": "Help for Download Macros"

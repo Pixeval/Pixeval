@@ -1,0 +1,134 @@
+{
+  "CheckingForUpdate": "正在檢查更新",
+  "UpdateDownloadProgressFormatted": "正在下載更新：{0}%",
+  "UpdateDownloadReadyFormatted": "已下載版本 {0} 的更新，請重新啟動應用程式以完成更新",
+  "UpdateDownloadFailed": "下載更新失敗",
+  "IsUpToDate": "目前已是最新版本",
+  "IsInsider": "正在使用內部版本",
+  "UpdateAvailable": {
+    "Major": "有新的主要版本",
+    "Minor": "有新的次要版本",
+    "Build": "有新的組建版本",
+    "Unknown": "未知的更新狀態"
+  },
+  "LanguageSystemDefault": "系統預設",
+  "DownloadPathMacroTextBox": {
+    "PlaceholderText": "下載路徑巨集"
+  },
+  "DeleteHistoriesEntry": {
+    "Header": "清除歷史紀錄"
+  },
+  "DeleteDownloadHistoriesEntry": {
+    "Description": "此按鈕會清除所有下載紀錄",
+    "Header": "清除下載紀錄"
+  },
+  "DeleteBrowseHistoriesEntry": {
+    "Description": "此按鈕會清除所有瀏覽紀錄",
+    "Header": "清除瀏覽紀錄"
+  },
+  "DeleteFileCacheEntry": {
+    "Description": "此按鈕會清除所有檔案快取",
+    "Header": "清除檔案快取"
+  },
+  "DeleteSearchHistoriesEntry": {
+    "Description": "此按鈕會清除所有搜尋紀錄",
+    "Header": "清除搜尋紀錄"
+  },
+  "DownloadMacroInvalidInfoBarInputCannotBeBlank": "請輸入內容",
+  "DownloadMacroInvalidInfoBarMacroInvalidFormatted": "{0}，請修正後重新輸入",
+  "LastCheckedPrefix": "上次檢查時間：",
+  "CheckForUpdatesButton": {
+    "Content": "檢查更新"
+  },
+  "GitHubCheckForUpdatesEntry": {
+    "Header": "從 GitHub 取得更新"
+  },
+  "MsStoreCheckForUpdatesEntry": {
+    "Header": "從 Microsoft Store 取得更新"
+  },
+  "RateEntry": {
+    "Description": "喜歡 Pixeval 嗎？歡迎到 Microsoft Store 給我們五星好評！",
+    "Header": "為 Pixeval 評分"
+  },
+  "BugReportEntry": {
+    "Header": "回報軟體問題",
+    "Description": "回報錯誤或提出新功能建議。回報錯誤時，請附上相關的記錄檔。"
+  },
+  "BugReportChannelsEntry": {
+    "Header": "問題回報管道",
+    "Description": "你可以透過下列管道回報問題"
+  },
+  "GitHubBugReportEntry": {
+    "ToolTip": "在 GitHub 回報問題"
+  },
+  "EMailBugReportEntry": {
+    "ToolTip": "透過電子郵件回報問題"
+  },
+  "QQBugReportEntry": {
+    "ToolTip": "在 QQ 群組回報問題"
+  },
+  "OpenLogEntry": {
+    "Header": "開啟記錄檔資料夾",
+    "Description": "回報軟體錯誤時，請附上此資料夾內的相關記錄檔"
+  },
+  "OpenTempEntry": {
+    "Header": "開啟暫存資料夾",
+    "Description": "這裡的暫存檔會在每次啟動應用程式時刪除"
+  },
+  "OpenLocalEntry": {
+    "Header": "開啟本機資料夾",
+    "Description": "此資料夾存放重要的設定檔，請勿修改其中的檔案"
+  },
+  "ResetDefaultSettingsEntry": {
+    "Description": "按下此按鈕會將所有設定還原為預設值。這個動作無法復原。",
+    "Header": "還原預設設定"
+  },
+  "ResetSettingConfirmationDialogContent": "這個動作無法復原",
+  "ResetSettingConfirmationDialogTitle": "確定要將所有設定還原為預設值嗎？",
+  "SwitchAccountEntry": {
+    "Description": "登入新帳號後，目前的帳號會自動登出。請手動重新整理或重新開啟現有頁面，以顯示新帳號的內容。",
+    "Header": "切換帳號"
+  },
+  "ProxyTextBoxErrorUri": "Proxy 伺服器位址有誤，請重新輸入",
+  "PredicateMacroHeader": "下列條件巨集的格式為 @{is_xxx?<成立分支>:<不成立分支>}。條件成立時會替換為<成立分支>，否則會替換為<不成立分支>。",
+  "OpenExtensionsEntry": {
+    "Header": "開啟擴充功能資料夾",
+    "Description": "這裡存放應用程式會載入的擴充功能 DLL 檔案"
+  },
+  "BackupSettingsEntry": {
+    "Header": "備份設定",
+    "Description": "選擇要匯出或匯入設定"
+  },
+  "OpenSettingsEntry": {
+    "Header": "開啟設定資料夾",
+    "Description": "這裡存放應用程式的設定檔，內含帳號等敏感資訊"
+  },
+  "ExportSettingsSuccess": "已匯出設定",
+  "ImportSettingsSuccess": "已匯入設定",
+  "ExportSettingsPlaintextEntry": {
+    "Header": "匯出明文設定",
+    "Description": "以 YAML 格式匯出設定"
+  },
+  "ImportSettingsPlaintextEntry": {
+    "Description": "匯入 YAML 格式的明文設定",
+    "Header": "匯入明文設定"
+  },
+  "AnimatedPathBlock": {
+    "Text": "動圖："
+  },
+  "SinglePathBlock": {
+    "Text": "單張圖片："
+  },
+  "SetPathBlock": {
+    "Text": "多張圖片："
+  },
+  "NovelPathBlock": {
+    "Text": "小說："
+  },
+  "ReleaseNoteDialog": {
+    "Title": "更新紀錄",
+    "TitleFormatted": "更新紀錄 {0}",
+    "Empty": "目前沒有更新紀錄"
+  },
+  "SettingsSaved": "已儲存設定"
+}

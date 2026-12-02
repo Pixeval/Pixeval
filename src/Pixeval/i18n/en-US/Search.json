@@ -20,7 +20,7 @@
     "ShowAiWorks": "Show AI Works",
     "MergePlainKeywordResults": "Merge plain keyword results",
     "IncludeTranslatedTagResults": "Include translated tag results",
-    "IncludePotentialViolationWorks": "Include potentially violating works"
+    "IncludePotentialViolationWorks": "Include works that may violate Pixiv's rules"
   },
   "Illustration": {
     "MatchOption": "Match Scope",
@@ -35,12 +35,12 @@
   "Novel": {
     "MatchOption": "Match Scope",
     "Language": "Language",
-    "ContentLengthOption": "Length Dimension",
+    "ContentLengthOption": "Measure length by",
     "ContentLengthMin": "Min Length",
     "ContentLengthMax": "Max Length",
     "IsOriginalOnly": "Original novels only",
     "Genre": "Genre",
-    "IsReplaceableOnly": "Replaceable terms only"
+    "IsReplaceableOnly": "Only novels with replaceable terms"
   },
   "Validation": {
     "InvalidDateRange": {
@@ -69,8 +69,10 @@
   },
   "SearchUser": "Search Users",
   "SearchHistory": {
+    "AddPinnedTag": "Add pinned tag",
     "Copy": "Copy",
-    "Delete": "Delete"
+    "Delete": "Delete",
+    "Unpin": "Unpin"
   },
   "SauceNAO": {
     "Search": "SauceNAO Search",

@@ -7,11 +7,11 @@
     "Label": "Cancel download"
   },
   "CheckErrorMessageInDetailItem": {
-    "Label": "Error detail"
+    "Label": "View error details"
   },
   "DownloadCancelled": "Download cancelled",
   "ActionDownloadCancelled": "Cancel",
-  "DownloadCompleted": "Download competed",
+  "DownloadCompleted": "Download complete",
   "DownloadErrorMessageFormatted": "Download failed: {0}",
   "DownloadPaused": "Download paused",
   "DownloadPending": "Waiting for file processing to complete",

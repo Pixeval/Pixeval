@@ -1,0 +1,41 @@
+{
+  "CancelSelectionButtonDefaultLabel": "Annuler la sélection",
+  "CancelSelectionButtonFormatted": "Annuler la sélection ({0})",
+  "DeleteDownloadHistoryRecordsFormatted": "Supprimer les entrées de l’historique ({0})",
+  "FetchingFolderSubtitleFormatted": "Récupération en cours. Œuvres récupérées : {0}",
+  "RateLimitedFolderSubtitleFormatted": "Limite de requêtes atteinte. Œuvres récupérées : {0}. Prochain essai le {1:yyyy-MM-dd HH:mm:ss} (heure locale).",
+  "FolderSubtitleFormatted": "Téléchargements : {0}",
+  "OrdinaryDownloadsButton": {
+    "Label": "Téléchargements ordinaires"
+  },
+  "SubscriptionDownloadsButton": {
+    "Label": "Téléchargements des abonnements"
+  },
+  "SyncSubscriptionButton": {
+    "Label": "Synchroniser les abonnements maintenant"
+  },
+  "FilterAutoSuggestBox": {
+    "PlaceholderText": "Titre ou identifiant de l’œuvre"
+  },
+  "PauseButton": {
+    "Label": "Mettre en pause"
+  },
+  "ResumeButton": {
+    "Label": "Reprendre"
+  },
+  "SelectAllButton": {
+    "Label": "Tout sélectionner"
+  },
+  "ResetButton": {
+    "Label": "Télécharger à nouveau"
+  },
+  "StopButton": {
+    "Label": "Annuler"
+  },
+  "DeleteButton": {
+    "Label": "Supprimer"
+  },
+  "DeleteLocalFiles": {
+    "Content": "Supprimer aussi les fichiers locaux"
+  }
+}

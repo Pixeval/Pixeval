@@ -1,7 +1,9 @@
 {
   "CancelSelectionButtonDefaultLabel": "Снять выделение",
   "CancelSelectionButtonFormatted": "Снять выделение ({0})",
-  "DeleteDownloadHistoryRecordsFormatted": "Удалить записей из истории: {0}",
+  "DeleteDownloadHistoryRecordsFormatted": "Удалено записей из истории загрузок: {0}",
+  "FetchingFolderSubtitleFormatted": "Идёт получение работ по подписке. Уже получено: {0}",
+  "RateLimitedFolderSubtitleFormatted": "Достигнут лимит запросов. Получено работ: {0}. Следующая попытка в {1:yyyy-MM-dd HH:mm:ss} по местному времени.",
   "FolderSubtitleFormatted": "Задач скачивания: {0}",
   "OrdinaryDownloadsButton": {
     "Label": "Обычные загрузки"
@@ -10,7 +12,7 @@
     "Label": "Загрузки по подписке"
   },
   "SyncSubscriptionButton": {
-    "Label": "Синхронизировать подписки"
+    "Label": "Синхронизировать подписку сейчас"
   },
   "FilterAutoSuggestBox": {
     "PlaceholderText": "Название / ID работы"

@@ -2,8 +2,15 @@
   "AddSubscriptionButton": {
     "Label": "Добавить подписку"
   },
+  "RemoveSubscriptionButton": {
+    "Label": "Отменить подписку"
+  },
   "SyncAllSubscriptionsButton": {
-    "Label": "Синхронизировать все подписки"
+    "Label": "Синхронизировать все подписки сейчас"
+  },
+  "ExitConfirmation": {
+    "Title": "Получение работ по подписке ещё идёт",
+    "Content": "Если выйти сейчас, несохранённые результаты этого сеанса будут потеряны. Остановить получение работ и выйти?"
   },
   "TargetIdTextBox": {
     "PlaceholderText": "ID пользователя или серии"

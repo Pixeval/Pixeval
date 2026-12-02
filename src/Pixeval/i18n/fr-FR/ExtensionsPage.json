@@ -1,0 +1,54 @@
+{
+  "AddExtensionsButton": {
+    "Label": "Ajouter une extension"
+  },
+  "ExtensionFileExistedError": "Ce fichier se trouve déjà dans le dossier des extensions. Il sera ignoré.",
+  "ExtensionLoadedSuccessfully": "Extension chargée",
+  "ExtensionLoadFailed": "Impossible de charger l’extension",
+  "PlatformNotSupportExtensions": "Cette plateforme ne prend pas en charge les extensions",
+  "OpenExtensionsButton": {
+    "Label": "Ouvrir le dossier des extensions"
+  },
+  "TitleTextBlock": {
+    "Text": "Gestionnaire d’extensions de Pixeval"
+  },
+  "SubtitleTextBlock": {
+    "Text": "Version du SDK des extensions : "
+  },
+  "UninstallExtensionsButton": {
+    "Label": "Désinstaller l’extension"
+  },
+  "CancelPendingUninstallExtensionsButton": {
+    "Label": "Annuler la désinstallation"
+  },
+  "UninstallAllExtensionsButton": {
+    "Label": "Désinstaller toutes les extensions"
+  },
+  "UninstallOutdatedExtensionsButton": {
+    "Label": "Désinstaller les extensions obsolètes"
+  },
+  "ExtensionWillUninstallOnNextStartup": "L’extension sera désinstallée au prochain démarrage",
+  "ExtensionPendingUninstallCancelled": "La désinstallation prévue au prochain démarrage a été annulée",
+  "MarkedExtensionsPendingUninstallFormatted": "Extensions à désinstaller au prochain démarrage : {0}",
+  "MarkedOutdatedExtensionsPendingUninstallFormatted": "Extensions obsolètes à désinstaller au prochain démarrage : {0}",
+  "NoExtensionsToUninstall": "Aucune extension à désinstaller",
+  "NoOutdatedExtensionsToUninstall": "Aucune extension obsolète à désinstaller",
+  "ExtensionsPriorityUpButton": {
+    "Label": "Augmenter la priorité"
+  },
+  "ExtensionsPriorityDownButton": {
+    "Label": "Réduire la priorité"
+  },
+  "ExtensionsPriorityTopButton": {
+    "Label": "Donner la priorité la plus élevée"
+  },
+  "ExtensionsPriorityBottomButton": {
+    "Label": "Donner la priorité la plus faible"
+  },
+  "ZipContainsNoExtension": "L’archive ne contient aucune bibliothèque d’extension utilisable",
+  "ExtensionsHelpButton": {
+    "Label": "Aide"
+  },
+  "ExtensionOutdatedFormatted": "L’extension a été chargée, mais sa version ({0}) est obsolète. Téléchargez la dernière version auprès de la source d’origine.",
+  "SomeExtensionsOutdatedFormatted": "Nombre d’extensions obsolètes : {0}. Téléchargez leur dernière version auprès de leur source d’origine."
+}

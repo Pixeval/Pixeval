@@ -1,25 +1,25 @@
-La version simplifiée de manuel donne quelques exemples de recherche.
+Ces exemples illustrent les requêtes les plus courantes.
 
-## Recherche simple
+## Requêtes simples
 
-| Syntaxe                                   | Signification                                                                                        |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| abc                                       | Recherche sur les titres avec mot clé 'abc'                                                          |
-| #abc                                      | Recherche sur le tag 'abc'                                                                           |
-| @nom d'auteur                | Recherche des artworks d'un auteur                                                                   |
-| -r18g                                     | Exclure les artworks r18g                                                                            |
-| +gif                                      | Inclure les animations GIF (contraints: r18, r18g, gif, ai)       |
-| l:100-200                 | Recherche sur les illustrations avec nombre de favoris entre 100 et 200 (compris) |
-| s:MM-dd                   | Recherche des artworks publiés après jour dd du mois MM de l'année courante                          |
-| e:yyyy-MM-dd              | Recherche des artworks publiés après jour dd du mois MM de l'année yyyy                              |
-| r:1.2-3/2 | Recherche des illustrations avec un ratio entre 1,2 et 3/2 compris, non valide pour les romans       |
+| Syntaxe                                       | Signification                                                                                                                                                        |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| abc                                           | Œuvres dont le titre contient abc                                                                                                                                    |
+| #abc                                          | Œuvres dont un tag contient abc                                                                                                                                      |
+| @nom_auteur | Œuvres d’un auteur donné                                                                                                                                             |
+| -r18g                                         | Exclure les œuvres R18G                                                                                                                                              |
+| +gif                                          | Afficher uniquement les images animées (critères disponibles : r18, r18g, gif et ai)                                              |
+| l:100-200                     | Œuvres ajoutées aux favoris entre 100 et 200 fois, bornes incluses                                                                                                   |
+| s:MM-dd                       | Œuvres publiées à partir du jour dd du mois MM de l’année en cours, cette date comprise                                                                              |
+| e:yyyy-MM-dd                  | Œuvres publiées avant le jour dd du mois MM de l’année yyyy                                                                                                          |
+| r:1.2-3/2     | Illustrations dont le rapport largeur/hauteur est compris entre 1,2 et 3/2, bornes incluses. Ce filtre ne s’applique pas aux romans. |
 
-## Recherche combinatoire
+## Requêtes combinées
 
-| Syntaxe                           | Signification                                          |
-| --------------------------------- | ------------------------------------------------------ |
-| abc #def                          | Titre contient mot clé 'abc' **et** avec tag 'def'     |
-| !#def                             | Exclure tag 'def'                                      |
-| "ab c"                            | Titre contient mot clé 'ab c' avec un **espace**       |
-| abc$ "ab c$"                      | Recherche **exacte** des mots clés 'abc' **et** 'ab c' |
-| (or abc$ #def) | Recherche par un mot clé 'abc' **ou** un tag 'def'     |
+| Syntaxe                           | Signification                                               |
+| --------------------------------- | ----------------------------------------------------------- |
+| abc #def                          | Le titre contient abc et au moins un tag contient def       |
+| !#def                             | Aucun tag ne contient def                                   |
+| "ab c"                            | Le titre contient l’expression ab c, espace compris         |
+| abc$ "ab c$"                      | Correspondance exacte pour les expressions abc et ab c      |
+| (or abc$ #def) | Le titre est exactement abc ou au moins un tag contient def |

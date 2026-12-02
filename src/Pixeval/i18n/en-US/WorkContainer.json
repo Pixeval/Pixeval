@@ -1,11 +1,30 @@
 {
   "CancelSelectionButtonFormatted": "Cancel selection ({0})",
+  "AddedAllToBookmarkContentFormatted": "Works bookmarked: {0}",
+  "RemovedFromBookmarkFormatted": "Works removed from bookmarks: {0}",
+  "SelectionMenu": {
+    "FollowAuthorsFormatted": "Follow authors ({0})",
+    "UnfollowAuthorsFormatted": "Unfollow authors ({0})",
+    "BookmarkWorksFormatted": "Bookmark works ({0})",
+    "RemoveBookmarksFormatted": "Remove works from bookmarks ({0})",
+    "AddSelectedToWatchLater": "Add selected works to Watch Later",
+    "BlockSelectedAuthors": "Block selected authors",
+    "SaveSelectedWorks": "Save selected works",
+    "OpenSelectedWorksInBrowser": "Open selected works in browser"
+  },
+  "FollowedAuthorsFormatted": "Authors followed: {0}",
+  "UnfollowedAuthorsFormatted": "Authors unfollowed: {0}",
+  "FollowAuthorsFailedFormatted": "Authors that couldn't be followed: {0}",
+  "UnfollowAuthorsFailedFormatted": "Authors that couldn't be unfollowed: {0}",
+  "AddedToWatchLaterFormatted": "Works added to Watch Later: {0}",
+  "BlockedAuthorsFormatted": "Authors blocked: {0}",
   "SelectAllButton": {
     "Label": "Select all"
   },
   "SelectedTooManyItems": {
-    "Content": "The operation cannot be cancelled once it's started, please be sure that you really want to do this",
+    "Content": "This action cannot be undone. Do you want to continue?",
     "ForBookmarkTitle": "Batch Bookmark",
+    "ForRemoveBookmarkTitle": "Remove bookmarks in bulk",
     "ForSaveTitle": "Batch Download",
     "ForOpenInBrowser": {
       "Content": "You have selected more than 15 works to open in the browser. This may exhaust system resources on computers with insufficient memory. Are you sure you want to proceed?",

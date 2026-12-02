@@ -1,0 +1,84 @@
+{
+  "SearchBox": {
+    "PlaceholderText": "Saisissez des mots-clés, puis appuyez sur Entrée pour lancer la recherche"
+  },
+  "AdvancedOptions": {
+    "IllustrationTab": "Illustrations Pixiv",
+    "NovelTab": "Romans Pixiv",
+    "SauceNaoTab": "Recherche par image avec SauceNAO"
+  },
+  "Sections": {
+    "Common": "Critères communs",
+    "Illustration": "Critères des illustrations",
+    "Novel": "Critères des romans"
+  },
+  "Common": {
+    "Unspecified": "Non précisé",
+    "SortOption": "Ordre de tri",
+    "StartDate": "Date de début",
+    "EndDate": "Date de fin",
+    "ShowAiWorks": "Afficher les œuvres générées par IA",
+    "MergePlainKeywordResults": "Regrouper les résultats de la recherche par mots-clés simples",
+    "IncludeTranslatedTagResults": "Inclure les résultats correspondant aux tags traduits",
+    "IncludePotentialViolationWorks": "Inclure les œuvres susceptibles d’enfreindre les règles"
+  },
+  "Illustration": {
+    "MatchOption": "Champs de recherche",
+    "ContentType": "Type de contenu",
+    "RatioPattern": "Rapport largeur/hauteur",
+    "WidthMin": "Largeur minimale",
+    "WidthMax": "Largeur maximale",
+    "HeightMin": "Hauteur minimale",
+    "HeightMax": "Hauteur maximale",
+    "Tool": "Outil de création"
+  },
+  "Novel": {
+    "MatchOption": "Champs de recherche",
+    "Language": "Langue",
+    "ContentLengthOption": "Unité de mesure de la longueur",
+    "ContentLengthMin": "Longueur minimale",
+    "ContentLengthMax": "Longueur maximale",
+    "IsOriginalOnly": "Romans originaux uniquement",
+    "Genre": "Genre",
+    "IsReplaceableOnly": "Uniquement les romans dont les noms sont personnalisables"
+  },
+  "Validation": {
+    "InvalidDateRange": {
+      "Title": "Plage de dates incorrecte",
+      "Content": "La date de début ne peut pas être postérieure à la date de fin. Aucune des deux dates ne peut être dans le futur."
+    },
+    "InvalidNumericRange": {
+      "Title": "Intervalle de valeurs incorrect",
+      "Content": "La valeur minimale ne peut pas dépasser la valeur maximale."
+    },
+    "PremiumSort": {
+      "Title": "Tri indisponible",
+      "Content": "Le tri par nombre décroissant d’ajouts aux favoris nécessite un abonnement Pixiv Premium."
+    },
+    "SearchFailed": {
+      "Title": "Échec de la recherche"
+    }
+  },
+  "TrendingHeaderTextBlock": {
+    "Text": "Tags populaires"
+  },
+  "OpenId": {
+    "User": "Ouvrir le profil de l’utilisateur",
+    "Illustration": "Ouvrir la page de l’illustration",
+    "Novel": "Ouvrir la page du roman"
+  },
+  "SearchUser": "Rechercher des utilisateurs",
+  "SearchHistory": {
+    "AddPinnedTag": "Épingler le tag",
+    "Copy": "Copier",
+    "Delete": "Supprimer",
+    "Unpin": "Désépingler"
+  },
+  "SauceNAO": {
+    "Search": "Rechercher avec SauceNAO",
+    "ProvideImage": "Cliquer pour choisir une image",
+    "Or": "ou",
+    "PasteFromClipboard": "Coller une image depuis le presse-papiers",
+    "ProvideApiKey": "Pour utiliser cette fonction, renseignez d’abord votre clé API SauceNAO dans les paramètres."
+  }
+}

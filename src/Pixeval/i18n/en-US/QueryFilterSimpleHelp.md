@@ -1,25 +1,25 @@
-Simplified tutorial gives several examples for most common query cases.
+These examples show how to write common filter queries.
 
 ## Simple queries
 
-| Syntax                                                 | Meaning                                                                                            |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| abc                                                    | Any title that includes 'abc'                                                                      |
-| #abc                                                   | Any tag that includes 'abc'                                                                        |
-| @author name                              | Lookup artworks of an author                                                                       |
-| -r18g                                                  | Exclude r18g artworks                                                                              |
-| +gif                                                   | Include GIF animations (all constraints: r18, r18g, gif, ai)    |
-| l:100-200                              | Lookup artworks that have numbers of likes between 100 and 200 (both inclusive) |
-| Artworks with a title containing 'abc' and a tag 'def' | Lookup artworks that are published after day dd of month MM of this year                           |
-| e:yyyy-MM-dd                           | Lookup artworks that are published after day dd of month MM of year yyyy                           |
-| r:1.2-3/2              | Lookup illustrations of ratio between 1.2 and 3/2 inclusive, and ignores novels    |
+| Syntax                                    | Meaning                                                                                                                                                              |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| abc                                       | Any title that includes 'abc'                                                                                                                                        |
+| #abc                                      | Any tag that includes 'abc'                                                                                                                                          |
+| @author                      | Find works by a particular author.                                                                                                                   |
+| -r18g                                     | Exclude r18g artworks                                                                                                                                                |
+| +gif                                      | Include animated works. The available constraints are r18, r18g, gif, and ai.                                                        |
+| l:100-200                 | Find works with 100 to 200 bookmarks, inclusive.                                                                                                     |
+| s:MM-dd                   | Find works published on or after day dd of month MM in the current year.                                                                             |
+| e:yyyy-MM-dd              | Find works published before day dd of month MM in year yyyy.                                                                                         |
+| r:1.2-3/2 | Find illustrations with a width-to-height ratio between 1.2 and 3/2, inclusive. This filter has no effect on novels. |
 
 ## Combinations
 
-| Syntax                            | Meaning                                                                 |
-| --------------------------------- | ----------------------------------------------------------------------- |
-| abc #def                          | Artworks with a title containing 'abc' and a tag 'def'                  |
-| !#def                             | Artworks that **do not** contain tag 'def'                              |
-| "ab c"                            | Artworks with a title containing 'ab c' which has a **space**           |
-| abc$ "ab c$"                      | Artworks with **exact** match of keywords 'abc' **and** 'ab c'          |
-| (or abc$ #def) | Artworks with a title that's an exact match of 'abc' **or** a tag 'def' |
+| Syntax                            | Meaning                                                         |
+| --------------------------------- | --------------------------------------------------------------- |
+| abc #def                          | The title contains abc and a tag contains def.  |
+| !#def                             | No tag contains def.                            |
+| "ab c"                            | Artworks with a title containing 'ab c' which has a **space**   |
+| abc$ "ab c$"                      | Artworks with **exact** match of keywords 'abc' **and** 'ab c'  |
+| (or abc$ #def) | The title is exactly abc or a tag contains def. |

@@ -49,6 +49,6 @@
   "ExtensionsHelpButton": {
     "Label": "Help"
   },
-  "ExtensionOutdatedFormatted": "The extension loaded, but its version ({0}) is outdated. Please download the latest version.",
-  "SomeExtensionsOutdatedFormatted": "{0} extensions are outdated. Please download the latest versions."
+  "ExtensionOutdatedFormatted": "The extension loaded, but version {0} is out of date. Download the latest version from the original source.",
+  "SomeExtensionsOutdatedFormatted": "{0} extensions are out of date. Download the latest versions from their original sources."
 }

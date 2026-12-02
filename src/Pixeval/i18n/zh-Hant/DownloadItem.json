@@ -1,0 +1,30 @@
+{
+  "ActionButtonContentOpen": "開啟",
+  "ActionButtonContentPause": "暫停",
+  "ActionButtonContentResume": "繼續",
+  "ActionButtonContentRetry": "重試",
+  "CancelDownloadItem": {
+    "Label": "取消下載"
+  },
+  "CheckErrorMessageInDetailItem": {
+    "Label": "檢視詳細錯誤訊息"
+  },
+  "DownloadCancelled": "已取消下載",
+  "ActionDownloadCancelled": "取消",
+  "DownloadCompleted": "下載完成",
+  "DownloadErrorMessageFormatted": "下載失敗：{0}",
+  "DownloadPaused": "已暫停下載",
+  "DownloadPending": "正在處理已下載的檔案",
+  "DownloadQueued": "排隊中",
+  "DownloadRunningFormatted": "下載進度：{0}%",
+  "ErrorMessageDialogTitle": "錯誤訊息",
+  "GoToPageItem": {
+    "Label": "檢視作品頁面"
+  },
+  "OpenDownloadLocationItem": {
+    "Label": "開啟下載位置"
+  },
+  "ResetItem": {
+    "Label": "重新下載"
+  }
+}
