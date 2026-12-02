@@ -15,6 +15,12 @@
     mc:Ignorable="d"
     d:DesignHeight="450"
     d:DesignWidth="800">
+    <ContentPage.Icon>
+        <Image
+            Width="16"
+            Height="16"
+            Source="avares://Pixeval/Assets/Platforms/pixiv.png" />
+    </ContentPage.Icon>
     <StackPanel Margin="12" Spacing="12">
         <TextBlock FontWeight="SemiBold" Text="{I18N {x:Static pixeval:SearchResources+Sections.Common}}" />
         <Grid ColumnDefinitions="180,*" ColumnSpacing="12">

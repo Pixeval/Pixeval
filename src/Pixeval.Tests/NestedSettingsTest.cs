@@ -157,6 +157,7 @@ public sealed class NestedSettingsTest
         settings.BrowsingExperienceSettings.ThumbnailLayout.IllustrationGridItemSize = 321;
         settings.SearchSettings.RankOptions.NovelRankOption = Mako.Global.Enum.RankOption.Week;
         settings.DownloadSettings.DownloadFormats.NovelDownloadFormat = "test-format";
+        settings.DownloadSettings.UseEHentaiOriginalImages = true;
         settings.NetworkSettings.PixivDomainFronting.EnablePixivDomainFronting = false;
         settings.NetworkSettings.GitHubDomainFronting.GitHubNameResolver = ["127.0.0.1"];
         settings.NetworkSettings.ProxySettings.Proxy = "http://localhost:1234";
@@ -173,6 +174,7 @@ public sealed class NestedSettingsTest
         Assert.AreEqual(settings.BrowsingExperienceSettings.ThumbnailLayout, restored.BrowsingExperienceSettings.ThumbnailLayout);
         Assert.AreEqual(settings.SearchSettings.RankOptions, restored.SearchSettings.RankOptions);
         Assert.AreEqual(settings.DownloadSettings.DownloadFormats, restored.DownloadSettings.DownloadFormats);
+        Assert.IsTrue(restored.DownloadSettings.UseEHentaiOriginalImages);
         Assert.AreEqual(settings.NetworkSettings.ProxySettings, restored.NetworkSettings.ProxySettings);
         Assert.IsFalse(restored.NetworkSettings.PixivDomainFronting.EnablePixivDomainFronting);
         CollectionAssert.AreEqual(new[] { "127.0.0.1" }, restored.NetworkSettings.GitHubDomainFronting.GitHubNameResolver);

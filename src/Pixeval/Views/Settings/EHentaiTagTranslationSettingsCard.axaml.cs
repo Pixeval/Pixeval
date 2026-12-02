@@ -36,7 +36,8 @@ public partial class EHentaiTagTranslationSettingsCard : SettingsCard, IEntryCon
         }
         catch (Exception ex)
         {
-            viewContainer.ShowError(I18NManager.GetResource(AppSettingsResources.EHentaiTagTranslationEntry.UpdateFailed), ex.Message);
+            App.AppViewModel.AppServiceProvider.GetRequiredService<FileLogger>().LogError("Could not update the E-Hentai tag database.", ex);
+            viewContainer.ShowError(I18NManager.GetResource(AppSettingsResources.EHentaiTagTranslationEntry.UpdateFailed), ex.GetBaseException().Message);
         }
         finally
         {

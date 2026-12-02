@@ -19,8 +19,7 @@
                 IsEnabled="False"
                 IsVisible="False"
                 ItemsSource="{markup1:EnumResources x:TypeArguments=enum:SimpleWorkType}"
-                SelectedValue="{x:Static views:PixevalSettings.SimpleWorkType}"
-                SelectionChanged="WorkTypeComboBox_OnSelectionChanged" />
+                SelectedValue="{x:Static views:PixevalSettings.SimpleWorkType}" />
         </work:WorkContainer.CommandBarElements>
     </work:WorkContainer>
 </views:IconContentPage>

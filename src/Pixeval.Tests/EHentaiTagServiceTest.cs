@@ -4,6 +4,8 @@ using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Emaki;
@@ -34,7 +36,7 @@ public sealed class EHentaiTagServiceTest
         using var releaseHttp = new HttpClient(source);
         using var siteHttp = new HttpClient(site);
         using var client = new EHentaiClient(siteHttp, siteHttp);
-        var settings = new SearchSettingsGroup { EnableEHentaiTagTranslation = true };
+        var settings = new SearchSettingsGroup();
         var service = CreateService(releaseHttp, client, settings);
         var gallery = new Gallery
         {
@@ -52,8 +54,12 @@ public sealed class EHentaiTagServiceTest
         Assert.AreSame(originalArtist, tags.Single(tag => tag.Name is "unknown"));
 
         var expected = new TranslatedTag("language", "japanese", "日语");
-        Assert.AreEqual(expected, (await service.SuggestAsync("日语")).Single());
-        Assert.AreEqual(expected, (await service.SuggestAsync("japan")).Single());
+        Assert.AreEqual(expected, (await service.SuggestAsync("日语")).Single().Tag);
+        Assert.AreEqual(expected, (await service.SuggestAsync("japan")).Single().Tag);
+        Assert.AreEqual(expected, (await service.SuggestAsync("l:日")).Single().Tag);
+        Assert.AreEqual(expected, (await service.SuggestAsync("tag:日")).Single().Tag);
+        Assert.IsEmpty(await service.SuggestAsync("a:日"));
+        Assert.IsEmpty(await service.SuggestAsync("j"));
         Assert.IsEmpty(await service.SuggestAsync("no match"));
         Assert.AreEqual(1, source.RequestCount);
         Assert.AreEqual(0, site.RequestCount);
@@ -64,9 +70,42 @@ public sealed class EHentaiTagServiceTest
     }
 
     [TestMethod]
-    [DataRow(false, 0)]
-    [DataRow(true, 1)]
-    public async Task UsesOfficialSuggestionsWhenDisabledOrFirstDownloadFails(bool enabled, int releaseRequests)
+    public async Task MultiwordMatchesKeepTheLongestReplacementAndLimitTheCombinedResults()
+    {
+        var tags = Enumerable.Range(1, 105).ToDictionary(index => $"studio star {index}", index => new { name = $"星{index}" });
+        tags.Add("bright star", new { name = "亮星" });
+        var data = JsonSerializer.Serialize(new[] { new { @namespace = "other", data = tags } });
+        var source = new TagHandler(() => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new ByteArrayContent(CreateRelease(data))
+        });
+        var site = new TagHandler(() => throw new AssertFailedException("Unexpected official tag suggestion request."));
+        using var releaseHttp = new HttpClient(source);
+        using var siteHttp = new HttpClient(site);
+        using var client = new EHentaiClient(siteHttp, siteHttp);
+        var settings = new SearchSettingsGroup { EnableEHentaiTagTranslation = true };
+        var service = CreateService(releaseHttp, client, settings);
+
+        var suggestions = await service.SuggestAsync("""language:"japanese$" bright star""");
+
+        Assert.HasCount(100, suggestions);
+        Assert.HasCount(100, suggestions.Select(candidate => candidate.Tag).Distinct().ToArray());
+        var first = suggestions[0];
+        Assert.AreEqual("bright star", first.Tag.Name);
+        Assert.AreEqual("""language:"japanese$" """, first.Input.Prefix);
+        Assert.AreEqual("""language:"japanese$" bright """, suggestions[1].Input.Prefix);
+    }
+
+    [TestMethod]
+    [DataRow(false, "sample -a:sam", "artist:sam", "sample -", 0)]
+    [DataRow(false, "sample names", "names", "sample ", 0)]
+    [DataRow(true, "sample tag:sam", "sam", "sample ", 1)]
+    public async Task UsesOfficialSuggestionsWhenDisabledOrFirstDownloadFails(
+        bool enabled,
+        string query,
+        string expectedText,
+        string expectedPrefix,
+        int releaseRequests)
     {
         var source = new TagHandler(() => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
         var site = new TagHandler(() => new HttpResponseMessage(HttpStatusCode.OK)
@@ -79,9 +118,14 @@ public sealed class EHentaiTagServiceTest
         var settings = new SearchSettingsGroup { EnableEHentaiTagTranslation = enabled };
         var service = CreateService(releaseHttp, client, settings);
 
-        var result = await service.SuggestAsync("sam");
+        var result = await service.SuggestAsync(query);
 
-        Assert.AreEqual(new TranslatedTag("artist", "sample", "sample"), result.Single());
+        var candidate = result.Single();
+        Assert.AreEqual(new TranslatedTag("artist", "sample", "sample"), candidate.Tag);
+        Assert.AreEqual(expectedPrefix, candidate.Input.Prefix);
+        using var request = JsonDocument.Parse(site.RequestBody!);
+        Assert.AreEqual("tagsuggest", request.RootElement.GetProperty("method").GetString());
+        Assert.AreEqual(expectedText, request.RootElement.GetProperty("text").GetString());
         var gallery = new Gallery
         {
             Gid = 1,
@@ -95,6 +139,36 @@ public sealed class EHentaiTagServiceTest
         Assert.AreEqual(1, site.RequestCount);
     }
 
+    [TestMethod]
+    public async Task ReplacingAQueryDoesNotRestartTheDictionaryDownload()
+    {
+        var release = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var downloads = 0;
+        using var releaseHttp = new HttpClient(new PendingReleaseHandler(_ =>
+        {
+            Interlocked.Increment(ref downloads);
+            return release.Task;
+        }));
+        using var siteHttp = new HttpClient(new TagHandler(() => throw new AssertFailedException("Expected a local match.")));
+        using var client = new EHentaiClient(siteHttp, siteHttp);
+        var service = CreateService(releaseHttp, client, new SearchSettingsGroup());
+        var loading = service.PrepareDatabaseAsync();
+        using var firstQuery = new CancellationTokenSource();
+        var canceled = service.SuggestAsync("日", firstQuery.Token);
+        await firstQuery.CancelAsync();
+        await Assert.ThrowsAsync<OperationCanceledException>(() => canceled);
+        var next = service.SuggestAsync("日语");
+        release.SetResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(CreateRelease()) });
+        Assert.IsNotNull(await loading);
+        Assert.AreEqual("japanese", (await next).Single().Tag.Name);
+        Assert.AreEqual(1, downloads);
+    }
+
+    private sealed class PendingReleaseHandler(Func<HttpRequestMessage, Task<HttpResponseMessage>> send) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) => send(request);
+    }
+
     private EHentaiTagService CreateService(HttpClient releaseHttp, EHentaiClient client, SearchSettingsGroup settings)
     {
         var logger = new FileLogger(_cache.FullName);
@@ -102,19 +176,19 @@ public sealed class EHentaiTagServiceTest
         return new EHentaiTagService(new TagDatabaseStore(releaseHttp, _cache.FullName), client, settings, logger);
     }
 
-    private static byte[] CreateRelease()
+    private static byte[] CreateRelease(string data = """[{"namespace":"language","data":{"japanese":{"name":"日语"}}}]""")
     {
         using var bytes = new MemoryStream();
         using (var gzip = new GZipStream(bytes, CompressionLevel.Fastest, true))
         {
-            gzip.Write(
-                """
+            gzip.Write(Encoding.UTF8.GetBytes(
+                $$"""
                 {
                   "version":7,
                   "head":{"sha":"0123456789abcdef0123456789abcdef01234567"},
-                  "data":[{"namespace":"language","data":{"japanese":{"name":"日语"}}}]
+                  "data":{{data}}
                 }
-                """u8);
+                """));
         }
         return bytes.ToArray();
     }
@@ -123,10 +197,14 @@ public sealed class EHentaiTagServiceTest
     {
         public int RequestCount { get; private set; }
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        public string? RequestBody { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
             RequestCount++;
-            return Task.FromResult(respond());
+            if (request.Content is { } content)
+                RequestBody = await content.ReadAsStringAsync(token);
+            return respond();
         }
     }
 }

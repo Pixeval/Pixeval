@@ -9,6 +9,7 @@ using AutoSettingsPage;
 using AutoSettingsPage.Models;
 using Avalonia;
 using Avalonia.Styling;
+using Emaki;
 using Mako;
 using Mako.Global.Enum;
 using Microsoft.Extensions.DependencyInjection;
@@ -134,6 +135,9 @@ public class SettingsPageViewModel : ViewModelBase
                             SimpleWorkType.Novel)))
             .NewGroup(t => t.DownloadSettings, group => group
                 .Bool(t => t.OverwriteDownloadedFile)
+                .Bool(t => t.UseEHentaiOriginalImages,
+                    entry => entry.ValueChanged += enabled => App.AppViewModel.AppServiceProvider
+                        .GetRequiredService<EHentaiClient>().Configuration.UseOriginalImages = enabled)
                 .Int(t => t.MaxDownloadTaskConcurrencyLevel, 1, Environment.ProcessorCount, 1,
                     entry => entry.ValueChanged += t => App.AppViewModel.HistoryPersistHelper.DownloadManager.ConcurrencyDegree = t)
                 .DownloadMacro(t => t.DownloadPathMacro)

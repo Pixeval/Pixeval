@@ -27,7 +27,7 @@ public sealed class HistoryPersistHelper : IDisposable
     private readonly CancellationTokenSource _downloadRestoreCancellationTokenSource = new();
     private readonly HashSet<DownloadTaskKey> _removedDownloadHistoryKeys = [];
     private readonly HashSet<int> _removedWorkSubscriptionIds = [];
-    private readonly HashSet<string> _removedSearchHistoryValues = new(StringComparer.Ordinal);
+    private readonly HashSet<(string Platform, string Value)> _removedSearchHistoryKeys = [];
     private readonly CancellationTokenSource _searchRestoreCancellationTokenSource = new();
     private readonly FileLogger _logger;
     private bool _isDownloadHistoryRestoreCompleted;
@@ -88,22 +88,26 @@ public sealed class HistoryPersistHelper : IDisposable
 
     public IArtworkHistorySource WatchLaterSource { get; }
 
-    public void AddSearchHistory(string text, string? translatedName = null)
+    public void AddSearchHistory(
+        string text,
+        string? translatedName = null,
+        string platform = IPlatformInfo.Pixiv)
     {
         if (string.IsNullOrWhiteSpace(text))
             return;
         var searchHistoryEntry = new SearchHistoryEntry
         {
+            Platform = platform,
             Value = text,
             TranslatedName = translatedName,
             Time = DateTime.UtcNow
         };
-        _ = _removedSearchHistoryValues.Remove(text);
         _searchHistoryPersistentManager.AddOrUpdate(searchHistoryEntry);
+        _ = _removedSearchHistoryKeys.Remove(searchHistoryEntry.Key);
         _isUpdatingSearchHistory = true;
         try
         {
-            if (SearchHistoryEntries.FirstOrDefault(entry => entry.Value == text) is { } existing)
+            if (SearchHistoryEntries.FirstOrDefault(entry => entry.Key == searchHistoryEntry.Key) is { } existing)
                 SearchHistoryEntries.Remove(existing);
             SearchHistoryEntries.Insert(0, searchHistoryEntry);
         }
@@ -259,40 +263,23 @@ public sealed class HistoryPersistHelper : IDisposable
         switch (args.Action)
         {
             case NotifyCollectionChangedAction.Add:
-                if (args.NewItems is { } newItems)
-                    foreach (var newItem in newItems.OfType<SearchHistoryEntry>())
-                    {
-                        _ = _removedSearchHistoryValues.Remove(newItem.Value);
-                        _searchHistoryPersistentManager.AddOrUpdate(newItem);
-                    }
-
-                break;
             case NotifyCollectionChangedAction.Remove:
+            case NotifyCollectionChangedAction.Replace:
                 if (args.OldItems is { } oldItems)
                     foreach (var oldItem in oldItems.OfType<SearchHistoryEntry>())
                     {
+                        if (args.NewItems?.OfType<SearchHistoryEntry>().Any(item => item.Key == oldItem.Key) is true)
+                            continue;
                         if (!_isSearchHistoryRestoreCompleted)
-                            _ = _removedSearchHistoryValues.Add(oldItem.Value);
-                        _ = _searchHistoryPersistentManager.TryDeleteByValue(oldItem.Value);
+                            _ = _removedSearchHistoryKeys.Add(oldItem.Key);
+                        _ = _searchHistoryPersistentManager.TryDeleteByValue(oldItem.Value, oldItem.Platform);
                     }
 
-                break;
-            case NotifyCollectionChangedAction.Replace:
-                if (args.OldItems is { } replacedItems)
-                    foreach (var oldItem in replacedItems.OfType<SearchHistoryEntry>())
-                        if (args.NewItems?.OfType<SearchHistoryEntry>().Any(newItem =>
-                                newItem.Value == oldItem.Value) is not true)
-                        {
-                            if (!_isSearchHistoryRestoreCompleted)
-                                _ = _removedSearchHistoryValues.Add(oldItem.Value);
-                            _ = _searchHistoryPersistentManager.TryDeleteByValue(oldItem.Value);
-                        }
-
-                if (args.NewItems is { } replacementItems)
-                    foreach (var newItem in replacementItems.OfType<SearchHistoryEntry>())
+                if (args.NewItems is { } newItems)
+                    foreach (var newItem in newItems.OfType<SearchHistoryEntry>())
                     {
-                        _ = _removedSearchHistoryValues.Remove(newItem.Value);
                         _searchHistoryPersistentManager.AddOrUpdate(newItem);
+                        _ = _removedSearchHistoryKeys.Remove(newItem.Key);
                     }
 
                 break;
@@ -425,8 +412,8 @@ public sealed class HistoryPersistHelper : IDisposable
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
                     token.ThrowIfCancellationRequested();
-                    if (_removedSearchHistoryValues.Contains(entry.Value)
-                        || SearchHistoryEntries.Any(item => item.Value == entry.Value))
+                    if (_removedSearchHistoryKeys.Contains(entry.Key)
+                        || SearchHistoryEntries.Any(item => item.Key == entry.Key))
                         return;
 
                     _isRestoringSearchHistory = true;
@@ -446,7 +433,7 @@ public sealed class HistoryPersistHelper : IDisposable
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 _isSearchHistoryRestoreCompleted = true;
-                _removedSearchHistoryValues.Clear();
+                _removedSearchHistoryKeys.Clear();
             });
         }
     }

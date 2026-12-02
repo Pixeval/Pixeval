@@ -5,6 +5,7 @@
     xmlns:common="using:FluentIcons.Common"
     xmlns:controls="using:Pixeval.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:fluent="using:FluentIcons.Avalonia"
     xmlns:local="using:Pixeval.Views.Viewers"
     xmlns:markup="using:FluentIcons.Avalonia.Markup"
     xmlns:markup1="using:Pixeval.Views.Markup"
@@ -21,11 +22,16 @@
     d:DesignHeight="450"
     d:DesignWidth="800">
     <ContentPage.Icon>
-        <Image
+        <Panel
             Width="16"
             Height="16"
-            controls:Source.Cache="{Binding LogoUri}"
-            DataContext="{Binding #Root.DataContext}" />
+            DataContext="{Binding #Root.DataContext}">
+            <Image controls:Source.Cache="{Binding LogoUri}" />
+            <fluent:SymbolIcon
+                FontSize="16"
+                IsVisible="{Binding LogoUri, Converter={x:Static ObjectConverters.IsNull}}"
+                Symbol="ImageMultiple" />
+        </Panel>
     </ContentPage.Icon>
 
     <ContentPage.Resources>

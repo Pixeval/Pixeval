@@ -3,9 +3,11 @@
 
 using System;
 using System.Linq;
+using Emaki;
 using Mako.Engine.Implements;
 using Mako.Global.Enum;
 using Mako.Model;
+using Microsoft.Extensions.DependencyInjection;
 using Pixeval.Controls;
 using Pixeval.I18N;
 using Pixeval.ViewModels;
@@ -36,6 +38,16 @@ public partial class WorkSearchResultPage : IconContentPage
     {
     }
 
+    public WorkSearchResultPage(GallerySearchOptions options, string? title)
+    {
+        InitializeComponent();
+        Header = I18NManager.GetResource(
+            MainPageResources.SearchResultFormatted,
+            string.IsNullOrWhiteSpace(title) ? "E-Hentai" : $"E-Hentai · {title}");
+        var client = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiClient>();
+        WorkContainer.ResetEngine(client.SearchAsync(options));
+    }
+
     public WorkSearchResultPage(
         string searchText,
         IllustrationSearchArguments? illustrationSearchArguments = null,
@@ -48,7 +60,12 @@ public partial class WorkSearchResultPage : IconContentPage
         SimpleWorkTypeComboBox.SelectedValue = preferredType;
         _illustrationArguments = illustrationSearchArguments;
         _novelArguments = novelSearchArguments;
-        SetIsSwitchEnabled();
+        if (_illustrationArguments is not null && _novelArguments is not null)
+        {
+            SimpleWorkTypeComboBox.IsEnabled = true;
+            SimpleWorkTypeComboBox.IsVisible = true;
+            SimpleWorkTypeComboBox.SelectionChanged += WorkTypeComboBox_OnSelectionChanged;
+        }
         if (viewModel is not null)
             WorkContainer.SetViewModel(viewModel);
         else
@@ -80,12 +97,4 @@ public partial class WorkSearchResultPage : IconContentPage
     private readonly IllustrationSearchArguments? _illustrationArguments;
 
     private readonly NovelSearchArguments? _novelArguments;
-
-    private void SetIsSwitchEnabled()
-    {
-        if (_illustrationArguments is null || _novelArguments is null)
-            return;
-        SimpleWorkTypeComboBox.IsEnabled = true;
-        SimpleWorkTypeComboBox.IsVisible = true;
-    }
 }

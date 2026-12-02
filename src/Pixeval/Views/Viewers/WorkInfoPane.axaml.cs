@@ -145,9 +145,20 @@ public class WorkInfoPane : TemplatedControl
 
     private void OpenTag(ITag? tag)
     {
-        if (TopLevel.GetTopLevel(this)?.ViewContainer is not { } viewContainer)
+        if (tag is null || TopLevel.GetTopLevel(this)?.ViewContainer is not { } viewContainer)
             return;
-        if (ArtworkInfo is not IWorkEntry entry || tag is null)
+
+        if (ArtworkInfo is Gallery)
+        {
+            var searchTag = new GallerySearchTag(string.IsNullOrEmpty(tag.Category.Name) ? "tag" : tag.Category.Name, tag.Name);
+            var options = new GallerySearchOptions { Tags = [searchTag] };
+            var title = string.IsNullOrEmpty(tag.TranslatedName) ? tag.Name : tag.TranslatedName;
+            App.AppViewModel.HistoryPersistHelper.AddSearchHistory(searchTag.ToSearchTerm(), tag.TranslatedName, IPlatformInfo.EHentai);
+            viewContainer.NavigateTo(new WorkSearchResultPage(options, title));
+            return;
+        }
+
+        if (ArtworkInfo is not IWorkEntry entry)
             return;
 
         var type = entry is Illustration ? SimpleWorkType.Illustration : SimpleWorkType.Novel;

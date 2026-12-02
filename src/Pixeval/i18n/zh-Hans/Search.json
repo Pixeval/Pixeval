@@ -7,6 +7,21 @@
     "NovelTab": "Pixiv 小说",
     "SauceNaoTab": "SauceNAO 以图搜图"
   },
+  "EHentai": {
+    "Categories": "画廊分类",
+    "OnlyThisCategory": "右键或长按可单独选择该分类",
+    "MinimumRating": "最低评分",
+    "PageRange": "页数范围",
+    "Galleries": "画廊范围",
+    "MinimumPages": "最少页数",
+    "MaximumPages": "最多页数",
+    "Expunged": "仅已除名",
+    "WithTorrents": "仅有种子",
+    "DisableFilters": "本次忽略个人过滤",
+    "LanguageFilter": "语言",
+    "UploaderFilter": "上传者",
+    "TagFilter": "标签"
+  },
   "Sections": {
     "Common": "通用条件",
     "Illustration": "插画条件",

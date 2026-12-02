@@ -86,7 +86,10 @@ public sealed class AppViewModel(App app, FileLogger logger) : IAsyncDisposable
             .AddKeyedSingleton<IGetArtworkService, MakoClient>(IPlatformInfo.Pixiv, (provider, key) => makoClient)
             .AddKeyedSingleton<IDownloadHttpClientService, MakoClient>(IPlatformInfo.Pixiv,
                 (provider, key) => makoClient)
-            .AddSingleton(_ => new EHentaiClient())
+            .AddSingleton(_ => new EHentaiClient
+            {
+                Configuration = { UseOriginalImages = AppSettings.DownloadSettings.UseEHentaiOriginalImages }
+            })
             .AddSingleton(provider => new EHentaiTagService(
                 new TagDatabaseStore(
                     GetRequiredGitHubHttpClient(),

@@ -19,8 +19,8 @@ public abstract class PersistentManagerBase<[DynamicallyAccessedMembers(Dynamica
 {
     private const int StreamPageSize = 100;
 
-    protected PersistentManagerBase(SQLiteConnection db) : base(db) =>
-        AccessDatabase(static connection => _ = connection.CreateTable<TEntry>());
+    protected PersistentManagerBase(SQLiteConnection db, Action<SQLiteConnection>? initializeTable = null) : base(db) =>
+        AccessDatabase(initializeTable ?? (static connection => _ = connection.CreateTable<TEntry>()));
 
     /// <inheritdoc />
     public virtual int Count => AccessDatabase(static connection => connection.Table<TEntry>().Count());

@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
+using Emaki;
 using Misaki;
 using Pixeval.Views.Viewers;
 
@@ -6,6 +9,9 @@ namespace Pixeval.Models.SauceNao;
 
 public record SauceNaoData
 {
+    [JsonPropertyName("ext_urls")]
+    public IReadOnlyList<string>? ExternalUrls { get; set; }
+
     [JsonPropertyName("pixiv_id")]
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
     public long? PixivId { get; set; }
@@ -39,6 +45,11 @@ public record SauceNaoData
             return new SimpleIdentityInfo(gId.ToString(), IPlatformInfo.Gelbooru);
         if (SankakuId is { } sId)
             return new SimpleIdentityInfo(sId.ToString(), IPlatformInfo.Sankaku);
+        foreach (var url in ExternalUrls ?? [])
+        {
+            if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && GalleryId.TryParse(uri.AbsoluteUri, out var gallery))
+                return new SimpleIdentityInfo(gallery.WebsiteUri.AbsoluteUri, IPlatformInfo.EHentai);
+        }
         return null;
     }
 }

@@ -22,13 +22,21 @@ internal sealed class EHentaiTagService(
     SearchSettingsGroup settings,
     FileLogger logger)
 {
+    private const int SuggestionLimit = 100;
+
+    private readonly Lock _databaseGate = new();
+    private Task<TagDatabase?>? _openDatabase;
     private long _retryAfter;
 
     public event Action? TranslationChanged;
 
     public void NotifyTranslationChanged()
     {
-        Volatile.Write(ref _retryAfter, 0);
+        lock (_databaseGate)
+        {
+            _openDatabase = null;
+            _retryAfter = 0;
+        }
         TranslationChanged?.Invoke();
     }
 
@@ -43,7 +51,7 @@ internal sealed class EHentaiTagService(
         CancellationToken token = default)
     {
         var tags = gallery.Tags;
-        if (tags.Count is 0 || await TryOpenDatabaseAsync(token).ConfigureAwait(false) is not { } database)
+        if (tags.Count is 0 || await PrepareDatabaseAsync().WaitAsync(token).ConfigureAwait(false) is not { } database)
             return tags;
 
         return tags.SelectMany(group => group)
@@ -53,35 +61,69 @@ internal sealed class EHentaiTagService(
             .ToLookup(tag => tag.Category);
     }
 
-    public async Task<IReadOnlyList<TranslatedTag>> SuggestAsync(
-        string text,
+    public async Task<IReadOnlyList<(GalleryTagInput Input, TranslatedTag Tag)>> SuggestAsync(
+        string source,
         CancellationToken token = default)
     {
-        if (string.IsNullOrWhiteSpace(text))
+        var terms = GalleryTagInput.ParseTerms(source);
+        if (terms.Count is 0)
             return [];
 
-        if (await TryOpenDatabaseAsync(token).ConfigureAwait(false) is { } database)
-            return database.Suggest(text);
+        if (await PrepareDatabaseAsync().WaitAsync(token).ConfigureAwait(false) is { } database)
+        {
+            var matches = new List<(GalleryTagInput Input, TranslatedTag Tag)>();
+            var seen = new HashSet<TranslatedTag>();
+            foreach (var input in terms)
+            {
+                token.ThrowIfCancellationRequested();
+                if (input.Keyword is [var character] && (char.IsAsciiLetterOrDigit(character) || character is '_'))
+                    continue;
 
-        var suggestions = await client.SuggestTagsAsync(text, token).ConfigureAwait(false);
-        return suggestions.Select(tag => new TranslatedTag(tag.Namespace, tag.Name, tag.Name)).ToArray();
+                var group = input.Namespace is "tag" ? null : input.Namespace;
+                foreach (var tag in database.Suggest(input.Keyword, group, SuggestionLimit))
+                {
+                    if (seen.Add(tag))
+                        matches.Add((input, tag));
+                    if (matches.Count is SuggestionLimit)
+                        return matches;
+                }
+            }
+            return matches;
+        }
+
+        var lastTerm = terms[^1];
+        var query = lastTerm.Namespace is null or "tag" ? lastTerm.Keyword : $"{lastTerm.Namespace}:{lastTerm.Keyword}";
+        var suggestions = await client.SuggestTagsAsync(query, token).ConfigureAwait(false);
+        return suggestions
+            .Select(tag => (lastTerm, new TranslatedTag(tag.Namespace, tag.Name, tag.Name)))
+            .ToArray();
     }
 
-    private async Task<TagDatabase?> TryOpenDatabaseAsync(CancellationToken token)
+    public Task<TagDatabase?> PrepareDatabaseAsync()
     {
-        token.ThrowIfCancellationRequested();
-        if (!settings.EnableEHentaiTagTranslation || Environment.TickCount64 < Volatile.Read(ref _retryAfter))
-            return null;
+        lock (_databaseGate)
+        {
+            if (!settings.EnableEHentaiTagTranslation || Environment.TickCount64 < _retryAfter)
+                return Task.FromResult<TagDatabase?>(null);
 
+            // The download and disk cache are shared by all searches. Each caller only cancels its own wait.
+            if (_openDatabase is null or { IsCompletedSuccessfully: true, Result: null })
+                _openDatabase = Task.Run(OpenDatabaseAsync);
+            return _openDatabase;
+        }
+    }
+
+    private async Task<TagDatabase?> OpenDatabaseAsync()
+    {
         try
         {
-            return await store.OpenAsync(token).ConfigureAwait(false);
+            return await store.OpenAsync().ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException
-                                   || ex is OperationCanceledException && !token.IsCancellationRequested)
+                                   or OperationCanceledException)
         {
-            // Avoid retrying the same failed download on every keystroke.
-            Volatile.Write(ref _retryAfter, Environment.TickCount64 + (long) TimeSpan.FromMinutes(1).TotalMilliseconds);
+            lock (_databaseGate)
+                _retryAfter = Environment.TickCount64 + (long) TimeSpan.FromMinutes(1).TotalMilliseconds;
             logger.LogWarning("Could not open the E-Hentai tag database.", ex);
             return null;
         }

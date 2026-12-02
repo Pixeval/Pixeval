@@ -2,14 +2,15 @@
 // Licensed under the GPL-3.0 License.
 
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Mako;
 using Mako.Global.Enum;
 using Mako.Model;
+using Misaki;
 using Pixeval.Collections;
 using Pixeval.Models.Database;
+using Pixeval.Models.Options;
 using Pixeval.ViewModels.Search;
 
 namespace Pixeval.ViewModels;
@@ -20,8 +21,16 @@ public partial class SearchPageViewModel : ViewModelBase
 
     private static MakoClient MakoClient => App.AppViewModel.MakoClient;
 
-    private SearchPageViewModel()
+    private readonly CompositeObservableCollection<object> _pixivSearchTags;
+
+    private readonly AdvancedObservableCollection<SearchHistoryEntry> _ehentaiSearchHistory;
+
+    internal SearchPageViewModel()
     {
+        _pixivSearchTags = new(
+            App.AppViewModel.AppSettings.BrowsingExperienceSettings.PinnedTags,
+            GetSearchHistory(IPlatformInfo.Pixiv));
+        _ehentaiSearchHistory = GetSearchHistory(IPlatformInfo.EHentai);
         _ = LoadResourcesAsync();
     }
 
@@ -45,10 +54,20 @@ public partial class SearchPageViewModel : ViewModelBase
     public partial SimpleWorkType SelectedTrendingTagsType { get; set; } = App.AppViewModel.AppSettings.SearchSettings.DefaultSimpleWorkType;
 
     [ObservableProperty]
-    public partial string SearchText { get; set; } = "";
+    [NotifyPropertyChangedFor(nameof(IsPixiv))]
+    [NotifyPropertyChangedFor(nameof(IsImageSearch))]
+    [NotifyPropertyChangedFor(nameof(SearchTags))]
+    public partial SearchTarget SelectedTarget { get; set; } =
+        App.AppViewModel.AppSettings.SearchSettings.DefaultSimpleWorkType is SimpleWorkType.Novel
+            ? SearchTarget.Novel
+            : SearchTarget.Illustration;
+
+    public bool IsPixiv => SelectedTarget is SearchTarget.Illustration or SearchTarget.Novel;
+
+    public bool IsImageSearch => SelectedTarget is SearchTarget.SauceNao;
 
     [ObservableProperty]
-    public partial SimpleWorkType SelectedAdvancedOptionsType { get; set; } = App.AppViewModel.AppSettings.SearchSettings.DefaultSimpleWorkType;
+    public partial string SearchText { get; set; } = "";
 
     public IReadOnlyList<TrendingTag> TrendingTags => SelectedTrendingTagsType is SimpleWorkType.Novel ? NovelTrendingTags : IllustrationTrendingTags;
 
@@ -64,11 +83,20 @@ public partial class SearchPageViewModel : ViewModelBase
 
     public NovelSearchFormViewModel NovelForm { get; } = new NovelSearchFormViewModel();
 
-    private static ObservableCollection<SearchHistoryEntry> SearchHistories => App.AppViewModel.HistoryPersistHelper.SearchHistoryEntries;
+    public EHentaiSearchFormViewModel EHentaiForm { get; } = new();
 
-    private static ObservableCollection<string> PinnedTags => App.AppViewModel.AppSettings.BrowsingExperienceSettings.PinnedTags;
+    public IReadOnlyList<object> SearchTags => SelectedTarget switch
+    {
+        SearchTarget.Illustration or SearchTarget.Novel => _pixivSearchTags,
+        SearchTarget.EHentai => _ehentaiSearchHistory,
+        _ => []
+    };
 
-    public CompositeObservableCollection<object> SearchTags { get; } = new(PinnedTags, SearchHistories);
+    private static AdvancedObservableCollection<SearchHistoryEntry> GetSearchHistory(string platform) =>
+        new(App.AppViewModel.HistoryPersistHelper.SearchHistoryEntries)
+        {
+            Filters = { IFilter<SearchHistoryEntry>.Create(entry => entry.Platform == platform, false) }
+        };
 
     private async Task RefreshSearchOptionsAsync()
     {
