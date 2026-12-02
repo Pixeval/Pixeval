@@ -78,7 +78,10 @@
                                 Height="80"
                                 ClipToBounds="True"
                                 CornerRadius="{StaticResource ControlCornerRadius}">
-                                <Image controls:Source.Cache="{Binding ThumbnailUrl}" Stretch="UniformToFill" />
+                                <Image
+                                    controls:Source.Cache="{Binding ThumbnailUrl}"
+                                    controls:Source.Platform="{Binding Entry.Platform}"
+                                    Stretch="UniformToFill" />
                             </Border>
                         </DataTemplate>
                     </ListBox.ItemTemplate>

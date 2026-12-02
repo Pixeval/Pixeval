@@ -1,0 +1,133 @@
+﻿<ContentPage
+    x:Class="Pixeval.Views.Search.EHentaiSearchOptionsPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:pixeval="using:Pixeval"
+    xmlns:viewModels="using:Pixeval.ViewModels.Search"
+    x:DataType="viewModels:EHentaiSearchFormViewModel"
+    DataContext="{x:Null}"
+    Header="E-Hentai">
+    <StackPanel Margin="16,12" Spacing="12">
+        <TextBlock FontWeight="SemiBold" Text="{I18N {x:Static pixeval:SearchResources+EHentai.Categories}}" />
+        <ItemsControl
+            x:Name="CategoryItems"
+            MaxWidth="680"
+            HorizontalAlignment="Left"
+            ItemsSource="{Binding Categories}">
+            <ItemsControl.Styles>
+                <Style Selector="ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                </Style>
+                <Style Selector="ToggleButton:not(:checked)">
+                    <Setter Property="Opacity" Value="0.6" />
+                </Style>
+            </ItemsControl.Styles>
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="viewModels:GalleryCategoryOption">
+                    <ToggleButton
+                        Width="116"
+                        Padding="12,5"
+                        HorizontalContentAlignment="Left"
+                        AutomationProperties.Name="{Binding Name}"
+                        ClickMode="Press"
+                        ContextRequested="Category_OnContextRequested"
+                        CornerRadius="16"
+                        IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                        ToolTip.Tip="{I18N {x:Static pixeval:SearchResources+EHentai.OnlyThisCategory}}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Ellipse
+                                Width="9"
+                                Height="9"
+                                Fill="{Binding Brush}"
+                                IsVisible="{Binding IsSelected}" />
+                            <Ellipse
+                                Width="9"
+                                Height="9"
+                                IsVisible="{Binding !IsSelected}"
+                                Stroke="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Text="{Binding Name}" />
+                        </StackPanel>
+                    </ToggleButton>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Separator />
+        <WrapPanel ItemSpacing="16" LineSpacing="8">
+            <StackPanel Spacing="4">
+                <Label Content="{I18N {x:Static pixeval:SearchResources+EHentai.MinimumRating}}" Target="{Binding #RatingBox}" />
+                <ComboBox
+                    x:Name="RatingBox"
+                    Width="144"
+                    DisplayMemberBinding="{Binding Label}"
+                    ItemsSource="{Binding Ratings}"
+                    SelectedValue="{Binding MinimumRating, Mode=TwoWay}"
+                    SelectedValueBinding="{Binding Stars}" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+                <Label Content="{I18N {x:Static pixeval:SearchResources+EHentai.PageRange}}" Target="{Binding #MinimumPagesBox}" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <NumericUpDown
+                        x:Name="MinimumPagesBox"
+                        Width="88"
+                        AutomationProperties.Name="{I18N {x:Static pixeval:SearchResources+EHentai.MinimumPages}}"
+                        ClipValueToMinMax="True"
+                        FormatString="F0"
+                        Maximum="9999"
+                        Minimum="0"
+                        PlaceholderText="{I18N {x:Static pixeval:SearchResources+EHentai.MinimumPages}}"
+                        ShowButtonSpinner="False"
+                        Value="{Binding MinimumPages, Mode=TwoWay}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        Text="–" />
+                    <NumericUpDown
+                        x:Name="MaximumPagesBox"
+                        Width="88"
+                        AutomationProperties.Name="{I18N {x:Static pixeval:SearchResources+EHentai.MaximumPages}}"
+                        ClipValueToMinMax="True"
+                        FormatString="F0"
+                        Maximum="9999"
+                        Minimum="0"
+                        PlaceholderText="{I18N {x:Static pixeval:SearchResources+EHentai.MaximumPages}}"
+                        ShowButtonSpinner="False"
+                        Value="{Binding MaximumPages, Mode=TwoWay}" />
+                </StackPanel>
+            </StackPanel>
+        </WrapPanel>
+        <Grid
+            ColumnDefinitions="Auto,*"
+            ColumnSpacing="16"
+            RowDefinitions="Auto,Auto"
+            RowSpacing="6">
+            <TextBlock VerticalAlignment="Center" Text="{I18N {x:Static pixeval:SearchResources+EHentai.Galleries}}" />
+            <WrapPanel
+                Grid.Column="1"
+                ItemSpacing="16"
+                LineSpacing="4">
+                <CheckBox Content="{I18N {x:Static pixeval:SearchResources+EHentai.Expunged}}" IsChecked="{Binding ExpungedOnly, Mode=TwoWay}" />
+                <CheckBox Content="{I18N {x:Static pixeval:SearchResources+EHentai.WithTorrents}}" IsChecked="{Binding WithTorrentsOnly, Mode=TwoWay}" />
+            </WrapPanel>
+            <TextBlock
+                Grid.Row="1"
+                VerticalAlignment="Center"
+                Text="{I18N {x:Static pixeval:SearchResources+EHentai.DisableFilters}}" />
+            <WrapPanel
+                Grid.Row="1"
+                Grid.Column="1"
+                ItemSpacing="16"
+                LineSpacing="4">
+                <CheckBox Content="{I18N {x:Static pixeval:SearchResources+EHentai.LanguageFilter}}" IsChecked="{Binding DisableLanguageFilter, Mode=TwoWay}" />
+                <CheckBox Content="{I18N {x:Static pixeval:SearchResources+EHentai.UploaderFilter}}" IsChecked="{Binding DisableUploaderFilter, Mode=TwoWay}" />
+                <CheckBox Content="{I18N {x:Static pixeval:SearchResources+EHentai.TagFilter}}" IsChecked="{Binding DisableTagFilter, Mode=TwoWay}" />
+            </WrapPanel>
+        </Grid>
+    </StackPanel>
+</ContentPage>

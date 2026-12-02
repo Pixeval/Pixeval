@@ -22,6 +22,8 @@ internal sealed class EHentaiTagService(
     SearchSettingsGroup settings,
     FileLogger logger)
 {
+    private const int SuggestionLimit = 100;
+
     private long _retryAfter;
 
     public event Action? TranslationChanged;
@@ -53,18 +55,42 @@ internal sealed class EHentaiTagService(
             .ToLookup(tag => tag.Category);
     }
 
-    public async Task<IReadOnlyList<TranslatedTag>> SuggestAsync(
-        string text,
+    public async Task<IReadOnlyList<(GalleryTagInput Input, TranslatedTag Tag)>> SuggestAsync(
+        string source,
         CancellationToken token = default)
     {
-        if (string.IsNullOrWhiteSpace(text))
+        var terms = GalleryTagInput.ParseTerms(source);
+        if (terms.Count is 0)
             return [];
 
         if (await TryOpenDatabaseAsync(token).ConfigureAwait(false) is { } database)
-            return database.Suggest(text);
+        {
+            var matches = new List<(GalleryTagInput Input, TranslatedTag Tag)>();
+            var seen = new HashSet<TranslatedTag>();
+            foreach (var input in terms)
+            {
+                token.ThrowIfCancellationRequested();
+                if (input.Keyword is [var character] && (char.IsAsciiLetterOrDigit(character) || character is '_'))
+                    continue;
 
-        var suggestions = await client.SuggestTagsAsync(text, token).ConfigureAwait(false);
-        return suggestions.Select(tag => new TranslatedTag(tag.Namespace, tag.Name, tag.Name)).ToArray();
+                var group = input.Namespace is "tag" ? null : input.Namespace;
+                foreach (var tag in database.Suggest(input.Keyword, group, SuggestionLimit))
+                {
+                    if (seen.Add(tag))
+                        matches.Add((input, tag));
+                    if (matches.Count is SuggestionLimit)
+                        return matches;
+                }
+            }
+            return matches;
+        }
+
+        var lastTerm = terms[^1];
+        var query = lastTerm.Namespace is null or "tag" ? lastTerm.Keyword : $"{lastTerm.Namespace}:{lastTerm.Keyword}";
+        var suggestions = await client.SuggestTagsAsync(query, token).ConfigureAwait(false);
+        return suggestions
+            .Select(tag => (lastTerm, new TranslatedTag(tag.Namespace, tag.Name, tag.Name)))
+            .ToArray();
     }
 
     private async Task<TagDatabase?> TryOpenDatabaseAsync(CancellationToken token)

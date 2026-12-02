@@ -103,6 +103,7 @@
                     x:Name="ThumbnailImage"
                     controls:Source.Cache="{Binding ThumbnailUrl}"
                     controls:Source.DecodeTarget="{Binding #ThumbnailBounds}"
+                    controls:Source.Platform="{Binding Entry.Platform}"
                     Stretch="UniformToFill" />
                 <controls:Skeleton IsVisible="{Binding !#ThumbnailImage.(controls:Source.Loaded)}" />
                 <controls:HeartButton

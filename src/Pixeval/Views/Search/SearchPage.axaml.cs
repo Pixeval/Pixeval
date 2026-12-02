@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -13,11 +14,15 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Emaki;
 using Mako.Global.Enum;
 using Mako.Model;
+using Microsoft.Extensions.DependencyInjection;
 using Misaki;
 using Pixeval.I18N;
 using Pixeval.Models.Database;
+using Pixeval.Models.Galleries;
+using Pixeval.Models.Options;
 using Pixeval.Utilities;
 using Pixeval.ViewModels;
 using Pixeval.ViewModels.Search;
@@ -30,12 +35,11 @@ public partial class SearchPage : IconContentPage
 {
     private const string SearchTextBoxPart = "PART_TextBox";
     private const string SearchSelectingItemsControlPart = "PART_SelectingItemsControl";
-    private static readonly TimeSpan _SearchTagCompletionDelay = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan _SearchTagCompletionDelay = TimeSpan.FromMilliseconds(300);
 
     private TextBox? _searchTextBox;
     private SelectingItemsControl? _searchSuggestionItemsControl;
     private IReadOnlyList<SearchCompletionItem> _searchCompletionItems = [];
-    private SearchCompletionItem? _selectedSearchCompletion;
     private CancellationTokenSource? _searchCompletionCancellationTokenSource;
     private int _searchCompletionUpdateVersion;
     private bool _isUpdatingSearchCompletions;
@@ -44,6 +48,23 @@ public partial class SearchPage : IconContentPage
     public SearchPage()
     {
         InitializeComponent();
+        SearchAutoCompleteBox.AddHandler(KeyDownEvent, SearchAutoCompleteBox_OnKeyDown, RoutingStrategies.Tunnel);
+    }
+
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+        if (DataContext is SearchPageViewModel viewModel)
+            viewModel.PropertyChanged += OnSearchTargetChanged;
+        UpdateSearchCompletions(SearchAutoCompleteBox.Text);
+    }
+
+    protected override void OnUnloaded(RoutedEventArgs e)
+    {
+        if (DataContext is SearchPageViewModel viewModel)
+            viewModel.PropertyChanged -= OnSearchTargetChanged;
+        ResetSearchCompletions();
+        base.OnUnloaded(e);
     }
 
     private async void CopyButton_OnClick(object? sender, RoutedEventArgs e)
@@ -64,7 +85,7 @@ public partial class SearchPage : IconContentPage
 
     private static void AddPinnedTagButton_OnClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Control { DataContext: SearchHistoryEntry entry })
+        if (sender is not Control { DataContext: SearchHistoryEntry { Platform: IPlatformInfo.Pixiv } entry })
             return;
 
         var pinnedTags = App.AppViewModel.AppSettings.BrowsingExperienceSettings.PinnedTags;
@@ -123,10 +144,12 @@ public partial class SearchPage : IconContentPage
 
     private void SearchAutoCompleteBox_OnKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.Key is Key.Escape)
+            ResetSearchCompletions();
         if (e.Key is not Key.Enter)
             return;
 
-        if (SearchAutoCompleteBox.IsDropDownOpen && CommitSearchCompletion(GetSelectedSearchCompletion()))
+        if (SearchAutoCompleteBox.IsDropDownOpen && CommitSearchCompletion(SearchAutoCompleteBox.SelectedItem as SearchCompletionItem))
         {
             e.Handled = true;
             return;
@@ -146,7 +169,6 @@ public partial class SearchPage : IconContentPage
         _searchSuggestionItemsControl = e.NameScope.Find<SelectingItemsControl>(SearchSelectingItemsControlPart);
         if (_searchSuggestionItemsControl is not null)
         {
-            _searchSuggestionItemsControl.SelectionChanged += SearchSuggestionItemsControl_OnSelectionChanged;
             _searchSuggestionItemsControl.AddHandler(
                 InputElement.PointerPressedEvent,
                 SearchSuggestionItemsControl_OnPointerPressed,
@@ -159,19 +181,12 @@ public partial class SearchPage : IconContentPage
     {
         if (_searchSuggestionItemsControl is not null)
         {
-            _searchSuggestionItemsControl.SelectionChanged -= SearchSuggestionItemsControl_OnSelectionChanged;
             _searchSuggestionItemsControl.RemoveHandler(
                 InputElement.PointerPressedEvent,
                 SearchSuggestionItemsControl_OnPointerPressed);
         }
 
         _searchSuggestionItemsControl = null;
-    }
-
-    private void SearchSuggestionItemsControl_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (e.AddedItems.OfType<SearchCompletionItem>().LastOrDefault() is { } completion)
-            _selectedSearchCompletion = completion;
     }
 
     private void SearchSuggestionItemsControl_OnPointerPressed(object? sender, PointerPressedEventArgs e)
@@ -185,13 +200,29 @@ public partial class SearchPage : IconContentPage
             .OfType<SearchCompletionItem>()
             .FirstOrDefault();
         if (completion is not null)
-            Dispatcher.UIThread.Post(() => CommitSearchCompletion(completion));
+        {
+            var version = _searchCompletionUpdateVersion;
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (version == _searchCompletionUpdateVersion)
+                    CommitSearchCompletion(completion);
+            });
+        }
     }
 
     private void SearchAutoCompleteBox_OnTextChanged(object? sender, TextChangedEventArgs e)
     {
-        if (!_isUpdatingSearchCompletions)
+        if (IsLoaded && !_isUpdatingSearchCompletions)
             UpdateSearchCompletions(SearchAutoCompleteBox.Text);
+    }
+
+    private void OnSearchTargetChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is not nameof(SearchPageViewModel.SelectedTarget))
+            return;
+
+        ResetSearchCompletions();
+        UpdateSearchCompletions(SearchAutoCompleteBox.Text);
     }
 
     private void SearchAutoCompleteBox_OnTapped(object? sender, TappedEventArgs e)
@@ -202,30 +233,34 @@ public partial class SearchPage : IconContentPage
 
     private void UpdateSearchCompletions(string? text)
     {
+        if (DataContext is not SearchPageViewModel viewModel)
+            return;
+
         var source = text ?? "";
         if (string.Equals(source, _searchCompletionSource, StringComparison.Ordinal))
             return;
 
         _searchCompletionSource = source;
         ++_searchCompletionUpdateVersion;
+        _searchCompletionCancellationTokenSource?.Cancel();
+        _searchCompletionCancellationTokenSource?.Dispose();
+        _searchCompletionCancellationTokenSource = null;
         _isUpdatingSearchCompletions = true;
         try
         {
             var normalized = source.Trim();
-            if (normalized.Length is 0)
+            if (viewModel.IsImageSearch || normalized.Length is 0 || GalleryId.TryParse(normalized, out _))
             {
-                ClearSearchCompletionItems();
+                SetSearchCompletionItems([]);
                 return;
             }
 
-            _searchCompletionCancellationTokenSource?.Cancel();
-            _searchCompletionCancellationTokenSource?.Dispose();
             _searchCompletionCancellationTokenSource = new();
 
             var version = _searchCompletionUpdateVersion;
-            var immediateSuggestions = CreateImmediateSearchCompletions(normalized);
+            var immediateSuggestions = viewModel.IsPixiv ? CreateImmediateSearchCompletions(normalized) : [];
             SetSearchCompletionItems(immediateSuggestions);
-            _ = LoadTagCompletionsAsync(source, immediateSuggestions, version, _searchCompletionCancellationTokenSource.Token);
+            _ = LoadTagCompletionsAsync(source, viewModel.SelectedTarget, immediateSuggestions, version, _searchCompletionCancellationTokenSource.Token);
         }
         finally
         {
@@ -262,67 +297,82 @@ public partial class SearchPage : IconContentPage
 
     private async Task LoadTagCompletionsAsync(
         string source,
+        SearchTarget target,
         IReadOnlyList<SearchCompletionItem> immediateSuggestions,
         int version,
         CancellationToken token)
     {
         try
         {
-            var keyword = GetLastKeyword(source);
-            if (keyword.Length is 0)
+            if (char.IsWhiteSpace(source[^1]))
                 return;
 
             await Task.Delay(_SearchTagCompletionDelay, token).ConfigureAwait(false);
-            var tags = await App.AppViewModel.MakoClient
-                .GetAutoCompletionForKeyword(keyword, true, token)
-                .ConfigureAwait(false);
-            token.ThrowIfCancellationRequested();
-            if (version != _searchCompletionUpdateVersion)
-                return;
-
-            var suggestions = immediateSuggestions
-                .Concat(tags.Select(tag => new SearchCompletionItem(
+            IEnumerable<SearchCompletionItem> tags;
+            if (target is SearchTarget.EHentai)
+            {
+                var service = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiTagService>();
+                var candidates = await service.SuggestAsync(source, token).ConfigureAwait(false);
+                tags = candidates.Select(match => new SearchCompletionItem(
+                    SearchCompletionKind.Tag,
+                    match.Tag.Namespace.Length is 0 ? match.Tag.Name : $"{match.Tag.Namespace}:{match.Tag.Name}",
+                    match.Tag.TranslatedName == match.Tag.Name ? null : match.Tag.TranslatedName)
+                {
+                    CompletedQuery = match.Input.Complete(new GallerySearchTag(match.Tag.Namespace, match.Tag.Name))
+                });
+            }
+            else
+            {
+                var candidates = await App.AppViewModel.MakoClient
+                    .GetAutoCompletionForKeyword(GetLastKeyword(source), true, token)
+                    .ConfigureAwait(false);
+                tags = candidates.Select(tag => new SearchCompletionItem(
                     SearchCompletionKind.Tag,
                     tag.Name,
-                    tag.TranslatedName)))
-                .ToArray();
+                    tag.TranslatedName));
+            }
+            token.ThrowIfCancellationRequested();
+            var suggestions = immediateSuggestions.Concat(tags).ToArray();
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
-                if (version == _searchCompletionUpdateVersion && string.Equals(source, SearchAutoCompleteBox.Text ?? "", StringComparison.Ordinal))
+                if (version == _searchCompletionUpdateVersion && DataContext is SearchPageViewModel current
+                    && current.SelectedTarget == target && string.Equals(source, SearchAutoCompleteBox.Text ?? "", StringComparison.Ordinal))
+                {
                     SetSearchCompletionItems(suggestions);
+                    if (target is SearchTarget.EHentai && suggestions.Length > 0 && SearchAutoCompleteBox.IsKeyboardFocusWithin)
+                        SearchAutoCompleteBox.IsDropDownOpen = true;
+                }
             });
         }
         catch (OperationCanceledException)
         {
         }
+        catch (Exception ex)
+        {
+            App.AppViewModel.AppServiceProvider.GetRequiredService<FileLogger>().LogWarning("Could not load search suggestions.", ex);
+        }
     }
 
     private void SetSearchCompletionItems(IReadOnlyList<SearchCompletionItem> suggestions)
     {
-        if (suggestions.Count is 0)
-        {
-            ClearSearchCompletionItems();
-            return;
-        }
-
         if (!_searchCompletionItems.SequenceEqual(suggestions))
         {
             _searchCompletionItems = suggestions;
-            _selectedSearchCompletion = null;
             SearchAutoCompleteBox.SelectedItem = null;
             SearchAutoCompleteBox.ItemsSource = suggestions;
         }
+        if (suggestions.Count is 0)
+            SearchAutoCompleteBox.IsDropDownOpen = false;
     }
 
-    private void ClearSearchCompletionItems()
+    private void ResetSearchCompletions()
     {
+        ++_searchCompletionUpdateVersion;
+        _searchCompletionSource = null;
         _searchCompletionCancellationTokenSource?.Cancel();
+        _searchCompletionCancellationTokenSource?.Dispose();
         _searchCompletionCancellationTokenSource = null;
-        _searchCompletionItems = [];
-        _selectedSearchCompletion = null;
-        SearchAutoCompleteBox.SelectedItem = null;
-        SearchAutoCompleteBox.ItemsSource = Array.Empty<SearchCompletionItem>();
-        SearchAutoCompleteBox.IsDropDownOpen = false;
+        SetSearchCompletionItems([]);
     }
 
     private string SearchAutoCompleteBox_OnSelectItem(string? text, object item)
@@ -336,7 +386,7 @@ public partial class SearchPage : IconContentPage
         if (DataContext is SearchPageViewModel viewModel)
             viewModel.SearchText = entry.Value;
 
-        ExecuteSearch(entry.Value, false);
+        ExecuteSearch(entry.Value, false, entry.TranslatedName);
     }
 
     private void PinnedTagButton_OnClick(object? sender, RoutedEventArgs e)
@@ -350,30 +400,54 @@ public partial class SearchPage : IconContentPage
         ExecuteSearch(tag, false);
     }
 
-    private void ExecuteSearch(string? searchText, bool advanced)
+    private void ExecuteSearch(string? searchText, bool advanced, string? translatedName = null)
     {
         if (TopLevel.GetTopLevel(this)?.ViewContainer is not { } viewContainer)
             return;
-        if (DataContext is not SearchPageViewModel viewModel)
+        if (DataContext is not SearchPageViewModel { IsImageSearch: false } viewModel)
             return;
-
-        if (string.IsNullOrWhiteSpace(searchText))
-        {
-            viewContainer.ShowWarning(
-                I18NManager.GetResource(MainPageResources.SearchKeywordCannotBeBlank.Title),
-                I18NManager.GetResource(MainPageResources.SearchKeywordCannotBeBlank.Content));
-            return;
-        }
 
         try
         {
-            if (!advanced)
+            if (searchText is not null && GalleryId.TryParse(searchText, out _))
             {
-                viewContainer.NavigateTo(new WorkSearchResultPage(searchText, viewModel.SelectedAdvancedOptionsType));
+                var client = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiClient>();
+                var id = GalleryId.Parse(searchText, client.Configuration.Site);
+                viewContainer.CreateIllustrationPage(id.WebsiteUri.AbsoluteUri, IPlatformInfo.EHentai);
                 return;
             }
 
-            if (viewModel.SelectedAdvancedOptionsType is SimpleWorkType.Novel)
+            if (viewModel.SelectedTarget is SearchTarget.EHentai)
+            {
+                if (!viewModel.EHentaiForm.TryValidate(out var title, out var content))
+                {
+                    viewContainer.ShowWarning(title, content);
+                    return;
+                }
+
+                var options = viewModel.EHentaiForm.BuildOptions(searchText);
+                if (options.Keyword is { } keyword)
+                    App.AppViewModel.HistoryPersistHelper.AddSearchHistory(keyword, translatedName, IPlatformInfo.EHentai);
+                viewContainer.NavigateTo(new WorkSearchResultPage(options, searchText));
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(searchText))
+            {
+                viewContainer.ShowWarning(
+                    I18NManager.GetResource(MainPageResources.SearchKeywordCannotBeBlank.Title),
+                    I18NManager.GetResource(MainPageResources.SearchKeywordCannotBeBlank.Content));
+                return;
+            }
+
+            if (!advanced)
+            {
+                var workType = viewModel.SelectedTarget is SearchTarget.Novel ? SimpleWorkType.Novel : SimpleWorkType.Illustration;
+                viewContainer.NavigateTo(new WorkSearchResultPage(searchText, workType));
+                return;
+            }
+
+            if (viewModel.SelectedTarget is SearchTarget.Novel)
             {
                 if (!viewModel.NovelForm.TryValidate(out var title, out var content))
                 {
@@ -409,9 +483,7 @@ public partial class SearchPage : IconContentPage
         if (completion is null)
             return false;
 
-        ++_searchCompletionUpdateVersion;
-        ClearSearchCompletionItems();
-        _searchCompletionSource = null;
+        ResetSearchCompletions();
 
         switch (completion.Kind)
         {
@@ -429,7 +501,7 @@ public partial class SearchPage : IconContentPage
                 return true;
 
             case SearchCompletionKind.Tag:
-                CommitTagCompletion(completion.Text);
+                SetCompletedText(completion.CompletedQuery ?? ApplyKeywordCompletion(SearchAutoCompleteBox.Text ?? "", completion.Text));
                 return true;
 
             default:
@@ -472,10 +544,9 @@ public partial class SearchPage : IconContentPage
         viewContainer.NavigateTo(new UserSearchResultPage(SearchAutoCompleteBox.Text?.Trim()));
     }
 
-    private void CommitTagCompletion(string tag)
+    private void SetCompletedText(string text)
     {
-        var text = SearchAutoCompleteBox.Text ?? "";
-        SearchAutoCompleteBox.Text = ApplyKeywordCompletion(text, tag);
+        SearchAutoCompleteBox.Text = text;
         if (GetSearchTextBox() is { } textBox)
         {
             _ = textBox.Focus();
@@ -487,11 +558,6 @@ public partial class SearchPage : IconContentPage
 
     private bool TryGetSearchId(out long id)
         => long.TryParse(SearchAutoCompleteBox.Text?.Trim(), out id);
-
-    private SearchCompletionItem? GetSelectedSearchCompletion()
-        => SearchAutoCompleteBox.SelectedItem as SearchCompletionItem
-           ?? _searchSuggestionItemsControl?.SelectedItem as SearchCompletionItem
-           ?? _selectedSearchCompletion;
 
     private TextBox? GetSearchTextBox()
         => _searchTextBox ??= SearchAutoCompleteBox.GetVisualDescendants().OfType<TextBox>().FirstOrDefault();
@@ -505,8 +571,6 @@ public partial class SearchPage : IconContentPage
     private static string ApplyKeywordCompletion(string text, string keyword)
     {
         var lastSpaceIndex = text.LastIndexOf(' ');
-        return lastSpaceIndex < 0
-            ? keyword
-            : string.Concat(text.AsSpan(0, lastSpaceIndex + 1), keyword);
+        return string.Concat(text.AsSpan(0, lastSpaceIndex + 1), keyword, " ");
     }
 }

@@ -9,10 +9,15 @@
     xmlns:pixeval="using:Pixeval"
     xmlns:viewModels="using:Pixeval.ViewModels.Search"
     x:DataType="{x:Type viewModels:SauceNaoSearchPageViewModel}"
-    Header="{I18N {x:Static pixeval:SearchResources+AdvancedOptions.SauceNaoTab}}"
     mc:Ignorable="d"
     d:DesignHeight="450"
     d:DesignWidth="800">
+    <ContentPage.Header>
+        <TextBlock
+            Text="{I18N {x:Static pixeval:SearchResources+AdvancedOptions.SauceNaoTab}}"
+            TextAlignment="Center"
+            TextWrapping="Wrap" />
+    </ContentPage.Header>
     <ContentPage.DataContext>
         <viewModels:SauceNaoSearchPageViewModel />
     </ContentPage.DataContext>

@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Mako.Global.Enum;
@@ -45,7 +46,17 @@ public sealed partial class IllustrationViewerPageViewModel : PagedViewerViewMod
     [ObservableProperty]
     public partial WorkSeriesInfoViewModel? SeriesInfo { get; private set; }
 
-    public string? LogoUri => CurrentIllustration?.Entry.Platform is { } platform ? $"avares://Pixeval/Assets/Platforms/{platform}.png" : null;
+    public string? LogoUri
+    {
+        get
+        {
+            if (CurrentIllustration?.Entry.Platform is not { } platform)
+                return null;
+
+            var uri = new Uri($"avares://Pixeval/Assets/Platforms/{platform}.png");
+            return AssetLoader.Exists(uri) ? uri.AbsoluteUri : null;
+        }
+    }
 
     /// <summary>
     /// 
@@ -96,12 +107,12 @@ public sealed partial class IllustrationViewerPageViewModel : PagedViewerViewMod
 
     private static IReadOnlyList<Page> CreatePanePages(IArtworkInfo? entry)
     {
-        if (entry is not Illustration { Id: var id } illustration)
+        if (entry is null)
             return [];
 
         var pages = new List<Page>
         {
-            new WorkInfoPage(illustration)
+            new WorkInfoPage(entry)
             {
                 ActionZone = new Border
                 {
@@ -114,9 +125,9 @@ public sealed partial class IllustrationViewerPageViewModel : PagedViewerViewMod
             }
         };
 
-        if (!BlockedContentHelper.IsBlockedPlaceholder(illustration))
+        if (entry is Illustration illustration && !BlockedContentHelper.IsBlockedPlaceholder(illustration))
         {
-            pages.Add(new CommentsPage(new CommentsViewViewModel(SimpleWorkType.Illustration, id)));
+            pages.Add(new CommentsPage(new CommentsViewViewModel(SimpleWorkType.Illustration, illustration.Id)));
             pages.Add(new WorkRelatedPage(illustration.Id, SimpleWorkType.Illustration) { IsCommandBarCollapsed = true });
         }
 

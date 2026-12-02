@@ -82,6 +82,11 @@ namespace Pixeval
             public const string Description = "AppSettings.DownloadUpdateAutomaticallyEntry.Description";
             public const string Header = "AppSettings.DownloadUpdateAutomaticallyEntry.Header";
         }
+        public static class EHentaiOriginalImagesEntry
+        {
+            public const string Description = "AppSettings.EHentaiOriginalImagesEntry.Description";
+            public const string Header = "AppSettings.EHentaiOriginalImagesEntry.Header";
+        }
         public static class EHentaiTagTranslationEntry
         {
             public const string Description = "AppSettings.EHentaiTagTranslationEntry.Description";
@@ -1506,6 +1511,22 @@ namespace Pixeval
             public const string SortOption = "Search.Common.SortOption";
             public const string StartDate = "Search.Common.StartDate";
             public const string Unspecified = "Search.Common.Unspecified";
+        }
+        public static class EHentai
+        {
+            public const string Categories = "Search.EHentai.Categories";
+            public const string DisableFilters = "Search.EHentai.DisableFilters";
+            public const string Expunged = "Search.EHentai.Expunged";
+            public const string Galleries = "Search.EHentai.Galleries";
+            public const string LanguageFilter = "Search.EHentai.LanguageFilter";
+            public const string MaximumPages = "Search.EHentai.MaximumPages";
+            public const string MinimumPages = "Search.EHentai.MinimumPages";
+            public const string MinimumRating = "Search.EHentai.MinimumRating";
+            public const string OnlyThisCategory = "Search.EHentai.OnlyThisCategory";
+            public const string PageRange = "Search.EHentai.PageRange";
+            public const string TagFilter = "Search.EHentai.TagFilter";
+            public const string UploaderFilter = "Search.EHentai.UploaderFilter";
+            public const string WithTorrents = "Search.EHentai.WithTorrents";
         }
         public static class Illustration
         {

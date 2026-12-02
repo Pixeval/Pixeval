@@ -96,7 +96,7 @@ public sealed partial class PixevalMcpService
                 entry.HistoryEntryId,
                 type,
                 entry.Time,
-                new PixevalSearchHistoryDto(entry.Value, entry.TranslatedName),
+                new PixevalSearchHistoryDto(entry.Value, entry.TranslatedName, entry.Platform),
                 null,
                 null,
                 null))

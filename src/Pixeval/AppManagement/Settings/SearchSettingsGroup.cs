@@ -26,7 +26,7 @@ public record SearchSettingsGroup
         AppSettingsResources.EHentaiTagTranslationEntry.Header,
         AppSettingsResources.EHentaiTagTranslationEntry.Description,
         DescriptionLink = "https://github.com/EhTagTranslation/Database")]
-    public bool EnableEHentaiTagTranslation { get; set; }
+    public bool EnableEHentaiTagTranslation { get; set; } = true;
 
     [SettingsEntry(Symbol.Grid, AppSettingsResources.SimpleWorkTypeEntry.Header, AppSettingsResources.SimpleWorkTypeEntry.Description)]
     public SimpleWorkType DefaultSimpleWorkType { get; set; }

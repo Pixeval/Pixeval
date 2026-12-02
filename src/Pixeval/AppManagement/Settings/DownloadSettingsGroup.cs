@@ -25,6 +25,12 @@ public record DownloadSettingsGroup
     [SettingsEntry(Symbol.ImageSplit, AppSettingsResources.OverwriteDownloadedFileEntry.Header, AppSettingsResources.OverwriteDownloadedFileEntry.Description)]
     public bool OverwriteDownloadedFile { get; set; }
 
+    [SettingsEntry(
+        Symbol.Image,
+        AppSettingsResources.EHentaiOriginalImagesEntry.Header,
+        AppSettingsResources.EHentaiOriginalImagesEntry.Description)]
+    public bool UseEHentaiOriginalImages { get; set; }
+
     /// <summary>
     /// The max download tasks that are allowed to run concurrently
     /// </summary>
