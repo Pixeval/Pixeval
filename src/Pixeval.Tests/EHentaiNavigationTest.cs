@@ -279,6 +279,8 @@ public sealed class EHentaiNavigationTest
             typeof(AppViewModel).GetProperty(nameof(AppViewModel.AppServiceProvider))!.SetValue(app, services);
             typeof(AppViewModel).GetField("<AppSettings>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!
                 .SetValue(app, settings);
+            typeof(AppViewModel).GetField("<LoginContext>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .SetValue(app, new LoginContext());
             var property = typeof(App).GetProperty(nameof(App.AppViewModel))!;
             var previous = App.AppViewModel;
             property.SetValue(null, app);

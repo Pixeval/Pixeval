@@ -92,6 +92,27 @@ namespace Pixeval
             public const string Description = "AppSettings.EHentaiOriginalImagesEntry.Description";
             public const string Header = "AppSettings.EHentaiOriginalImagesEntry.Header";
         }
+        public static class EHentaiSessionEntry
+        {
+            public const string Clear = "AppSettings.EHentaiSessionEntry.Clear";
+            public const string Cleared = "AppSettings.EHentaiSessionEntry.Cleared";
+            public const string Description = "AppSettings.EHentaiSessionEntry.Description";
+            public const string Header = "AppSettings.EHentaiSessionEntry.Header";
+            public const string Igneous = "AppSettings.EHentaiSessionEntry.Igneous";
+            public const string Invalid = "AppSettings.EHentaiSessionEntry.Invalid";
+            public const string MemberId = "AppSettings.EHentaiSessionEntry.MemberId";
+            public const string PassHash = "AppSettings.EHentaiSessionEntry.PassHash";
+            public const string Paste = "AppSettings.EHentaiSessionEntry.Paste";
+            public const string PasteFailed = "AppSettings.EHentaiSessionEntry.PasteFailed";
+            public const string Save = "AppSettings.EHentaiSessionEntry.Save";
+            public const string SaveFailed = "AppSettings.EHentaiSessionEntry.SaveFailed";
+            public const string Saved = "AppSettings.EHentaiSessionEntry.Saved";
+        }
+        public static class EHentaiSiteEntry
+        {
+            public const string Description = "AppSettings.EHentaiSiteEntry.Description";
+            public const string Header = "AppSettings.EHentaiSiteEntry.Header";
+        }
         public static class EHentaiTagTranslationEntry
         {
             public const string Description = "AppSettings.EHentaiTagTranslationEntry.Description";
@@ -281,6 +302,11 @@ namespace Pixeval
         {
             public const string Description = "AppSettings.PixivNameResolverEntry.Description";
             public const string Header = "AppSettings.PixivNameResolverEntry.Header";
+        }
+        public static class PreferEHentaiEntry
+        {
+            public const string Description = "AppSettings.PreferEHentaiEntry.Description";
+            public const string Header = "AppSettings.PreferEHentaiEntry.Header";
         }
         public static class ProxyTextBoxEntry
         {

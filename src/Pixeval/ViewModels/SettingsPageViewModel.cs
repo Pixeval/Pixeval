@@ -112,7 +112,17 @@ public class SettingsPageViewModel : ViewModelBase
                 .ConfigLast(pixiv.Add)
                 .String(t => t.WebCookie,
                     entry => entry.ValueChanged += t => App.AppViewModel.MakoClient.Configuration.Cookie = t)
-                .ConfigLast(pixiv.Add))
+                .ConfigLast(pixiv.Add)
+                .Enum(t => t.EHentaiSite,
+                    entry => entry.ValueChanged += site => App.AppViewModel.AppServiceProvider
+                        .GetRequiredService<EHentaiClient>().Configuration.Site = (GallerySite) site)
+                .ConfigLast(ehentai.Add)
+                .Add(new EHentaiSessionSettingsEntry())
+                .ConfigLast(ehentai.Add)
+                .Bool(t => t.PreferEHentai,
+                    entry => entry.ValueChanged += enabled => App.AppViewModel.AppServiceProvider
+                        .GetRequiredService<EHentaiClient>().Configuration.PreferEHentai = enabled)
+                .ConfigLast(ehentai.Add))
             .NewGroup(t => t.BrowsingExperienceSettings, group => group
                 .MultiValuesWithMainValue(t => t.ThumbnailLayout, t => t.ThumbnailLayoutType, entries => entries
                     .Int(t => t.IllustrationLinedFlowItemHeight, 50, 1000, 10)

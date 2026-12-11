@@ -1,12 +1,20 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using AutoSettingsPage;
 using AutoSettingsPage.Avalonia;
 using AutoSettingsPage.Models;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Avalonia.Controls;
 using Emaki;
@@ -55,6 +63,21 @@ public sealed class NestedSettingsTest
             }
 
             var site = model.SiteGroups.Single(group => group.Header == "E-Hentai");
+            var groupTokens = new (string Entry, string Group)[]
+            {
+                (nameof(LoginContext.EHentaiSessionCookies), nameof(AppSettings.NetworkSettings)),
+                (nameof(NetworkSettingsGroup.EHentaiSite), nameof(AppSettings.NetworkSettings)),
+                (nameof(NetworkSettingsGroup.PreferEHentai), nameof(AppSettings.NetworkSettings)),
+                (nameof(BrowsingExperienceSettingsGroup.EHentaiLayoutType), nameof(AppSettings.BrowsingExperienceSettings)),
+                (nameof(SearchSettingsGroup.EnableEHentaiTagTranslation), nameof(AppSettings.SearchSettings)),
+                (nameof(DownloadSettingsGroup.UseEHentaiOriginalImages), nameof(AppSettings.DownloadSettings))
+            };
+            foreach (var (entryToken, groupToken) in groupTokens)
+            {
+                var canonical = model.LocalGroups.Single(group => group.Token == groupToken).Single(entry => entry.Token == entryToken);
+                Assert.AreSame(canonical, site.Single(entry => entry.Token == entryToken));
+                Assert.IsFalse(model.SiteGroups.Where(group => group != site).SelectMany(group => group).Any(entry => entry.Token == entryToken));
+            }
             var original = Assert.IsInstanceOfType<ISingleValueSettingsEntry<bool>>(
                 site.Single(entry => entry.Token == nameof(DownloadSettingsGroup.UseEHentaiOriginalImages)));
             var client = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiClient>();
@@ -90,6 +113,131 @@ public sealed class NestedSettingsTest
             }
 
             return Task.CompletedTask;
+        });
+
+    [TestMethod]
+    public async Task GallerySiteSettingsApplyToRequestsAfterEditingImportAndReset()
+    {
+        var handler = new GalleryRoutingHandler();
+        await EHentaiNavigationTest.WithApplicationAsync(async () =>
+        {
+            var application = Application.Current!;
+            application.Resources["SettingStackPanelSpacing"] = 8d;
+            application.Styles.Add(new AutoSettingsPageTheme());
+            var model = new SettingsPageViewModel();
+            var group = model.SiteGroups.Single(group => group.Header is "E-Hentai");
+            var site = group.Single(entry => entry.Token == nameof(NetworkSettingsGroup.EHentaiSite));
+            var preferEHentai = group.Single(entry => entry.Token == nameof(NetworkSettingsGroup.PreferEHentai));
+            var page = new SettingsSubView(group);
+            var window = new Window { Width = 760, Height = 640, Content = page };
+            try
+            {
+                window.Show();
+                window.UpdateLayout();
+                var sites = page.GetVisualDescendants().OfType<EnumComboBox>().Single(box => box.DataContext == site);
+                var preference = page.GetVisualDescendants().OfType<ToggleSwitch>().Single(toggle => toggle.DataContext == preferEHentai);
+                await VerifyRoutesAsync(GallerySite.EHentai, true);
+
+                sites.SelectedIndex = 1;
+                await VerifyRoutesAsync(GallerySite.ExHentai, true);
+                preference.SetCurrentValue(ToggleSwitch.IsCheckedProperty, false);
+                await VerifyRoutesAsync(GallerySite.ExHentai, false);
+
+                var defaults = new AppSettings();
+                site.LocalValueReset(defaults);
+                preferEHentai.LocalValueReset(defaults);
+                await VerifyRoutesAsync(GallerySite.EHentai, true);
+
+                var imported = new AppSettings();
+                imported.NetworkSettings.EHentaiSite = GallerySite.ExHentai;
+                imported.NetworkSettings.PreferEHentai = false;
+                site.LocalValueReset(imported);
+                preferEHentai.LocalValueReset(imported);
+                await VerifyRoutesAsync(GallerySite.ExHentai, false);
+
+                async Task VerifyRoutesAsync(GallerySite expectedSite, bool expectedPreference)
+                {
+                    Assert.AreEqual(expectedSite, sites.SelectedEnum);
+                    Assert.AreEqual(expectedPreference, preference.IsChecked);
+                    Assert.AreEqual(expectedSite, model.AppSettings.NetworkSettings.EHentaiSite);
+                    Assert.AreEqual(expectedPreference, model.AppSettings.NetworkSettings.PreferEHentai);
+                    var client = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiClient>();
+                    _ = await client.SearchPageAsync(new GallerySearchOptions());
+                    _ = await client.GetGalleryDetailsAsync(new GalleryId(123, "0123456789", GallerySite.ExHentai));
+                    var listHost = expectedSite is GallerySite.EHentai ? "e-hentai.org" : "exhentai.org";
+                    var detailHost = expectedPreference ? "e-hentai.org" : "exhentai.org";
+                    CollectionAssert.AreEqual(new[] { listHost, detailHost }, handler.Hosts);
+                    handler.Hosts.Clear();
+                }
+            }
+            finally
+            {
+                window.Close();
+            }
+        }, handler: handler);
+    }
+
+    [TestMethod]
+    public Task PastingGalleryCookiesFillsTheEditorWithoutCommittingTheDraft() =>
+        EHentaiNavigationTest.WithApplicationAsync(async () =>
+        {
+            var application = Application.Current!;
+            application.Resources["SettingStackPanelSpacing"] = 8d;
+            application.Styles.Add(new AutoSettingsPageTheme());
+            var page = new SettingsSubView(new SettingsPageViewModel().SiteGroups.Single(group => group.Header is "E-Hentai"));
+            var window = new Window { Width = 760, Height = 820, Content = page };
+            try
+            {
+                var clipboard = window.Clipboard!;
+                await clipboard.SetTextAsync("Cookie: ipb_member_id=42; ipb_pass_hash=test-hash; igneous=test-gate; cf_clearance=test-extra");
+                window.Show();
+                window.UpdateLayout();
+                var editor = page.GetVisualDescendants().OfType<EHentaiSessionSettingsExpander>().Single();
+                editor.IsExpanded = true;
+                window.UpdateLayout();
+                var fields = editor.GetVisualDescendants().OfType<TextBox>().ToArray();
+                CollectionAssert.AreEquivalent(new[] { editor.MemberIdBox, editor.PassHashBox, editor.IgneousBox }, fields);
+                Assert.IsTrue(fields.All(field => string.IsNullOrEmpty(field.Text)));
+                Assert.IsTrue(editor.PasteButton.IsEffectivelyEnabled);
+                Assert.IsTrue(editor.SaveButton.IsEffectivelyEnabled);
+                Assert.IsGreaterThan(200, editor.PassHashBox.Bounds.Width);
+                Assert.IsNull(App.AppViewModel.LoginContext.EHentaiSessionCookies);
+
+                ClickPaste();
+                Assert.AreEqual("42", editor.MemberIdBox.Text);
+                Assert.AreEqual("test-hash", editor.PassHashBox.Text);
+                Assert.AreEqual("test-gate", editor.IgneousBox.Text);
+                Assert.IsNull(App.AppViewModel.LoginContext.EHentaiSessionCookies);
+                Assert.IsTrue(editor.SaveButton.IsEffectivelyEnabled);
+
+                editor.MemberIdBox.Text = "81";
+                foreach (var invalid in new[] { "", "invalid cookie", "cf_clearance=test-extra; unrelated=other-value" })
+                {
+                    await clipboard.SetTextAsync(invalid);
+                    ClickPaste();
+                    Assert.AreEqual("81", editor.MemberIdBox.Text);
+                    Assert.AreEqual("test-hash", editor.PassHashBox.Text);
+                    Assert.AreEqual("test-gate", editor.IgneousBox.Text);
+                    Assert.IsNull(App.AppViewModel.LoginContext.EHentaiSessionCookies);
+                }
+
+                void ClickPaste()
+                {
+                    var button = editor.PasteButton;
+                    button.BringIntoView();
+                    window.UpdateLayout();
+                    var point = button.TranslatePoint(button.Bounds.Center - button.Bounds.Position, window)!.Value;
+                    window.MouseMove(point);
+                    window.MouseDown(point, MouseButton.Left);
+                    window.MouseUp(point, MouseButton.Left);
+                    Dispatcher.UIThread.RunJobs();
+                    window.UpdateLayout();
+                }
+            }
+            finally
+            {
+                window.Close();
+            }
         });
 
     [TestMethod]
@@ -227,6 +375,8 @@ public sealed class NestedSettingsTest
         settings.NetworkSettings.GitHubDomainFronting.GitHubNameResolver = ["127.0.0.1"];
         settings.NetworkSettings.ProxySettings.Proxy = "http://localhost:1234";
         settings.NetworkSettings.ProxySettings.ProxyType = ProxyType.Custom;
+        settings.NetworkSettings.EHentaiSite = GallerySite.ExHentai;
+        settings.NetworkSettings.PreferEHentai = false;
         using var stream = new MemoryStream();
 
         YamlSerializer.Serialize(stream, settings, SettingsSerializerContext.Default.AppSettings);
@@ -241,6 +391,8 @@ public sealed class NestedSettingsTest
         Assert.AreEqual(settings.DownloadSettings.DownloadFormats, restored.DownloadSettings.DownloadFormats);
         Assert.IsTrue(restored.DownloadSettings.UseEHentaiOriginalImages);
         Assert.AreEqual(settings.NetworkSettings.ProxySettings, restored.NetworkSettings.ProxySettings);
+        Assert.AreEqual(GallerySite.ExHentai, restored.NetworkSettings.EHentaiSite);
+        Assert.IsFalse(restored.NetworkSettings.PreferEHentai);
         Assert.IsFalse(restored.NetworkSettings.PixivDomainFronting.EnablePixivDomainFronting);
         CollectionAssert.AreEqual(new[] { "127.0.0.1" }, restored.NetworkSettings.GitHubDomainFronting.GitHubNameResolver);
     }
@@ -286,6 +438,24 @@ public sealed class NestedSettingsTest
         autoPlay.LocalValueReset(new AppSettings());
         Assert.AreEqual(new HomePageSettings(), settings.ApplicationSettings.HomePage);
         Assert.AreEqual(new AutoPlaySettings(), settings.BrowsingExperienceSettings.AutoPlay);
+    }
+
+    private sealed class GalleryRoutingHandler : HttpMessageHandler
+    {
+        public List<string> Hosts { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            var uri = request.RequestUri!;
+            Hosts.Add(uri.Host);
+            var html = uri.AbsolutePath switch
+            {
+                "/" => """<table class="itg"></table>""",
+                "/g/123/0123456789/" => """<h1 id="gn">Sketchbook</h1>""",
+                _ => throw new AssertFailedException($"Unexpected request to {uri.AbsolutePath}.")
+            };
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(html) });
+        }
     }
 
     private sealed class TestSettings

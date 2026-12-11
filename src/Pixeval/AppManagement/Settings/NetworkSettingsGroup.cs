@@ -2,6 +2,7 @@
 // Licensed under the GPL-3.0 License.
 
 using AutoSettingsPage;
+using Emaki;
 using FluentIcons.Common;
 
 namespace Pixeval.AppManagement.Settings;
@@ -29,4 +30,10 @@ public record NetworkSettingsGroup
 
     [SettingsEntry(Symbol.Cookies, AppSettingsResources.WebCookieEntry.Header, AppSettingsResources.WebCookieEntry.Description, AppSettingsResources.WebCookieEntry.Placeholder)]
     public string WebCookie { get; set; } = "";
+
+    [SettingsEntry(Symbol.Globe, AppSettingsResources.EHentaiSiteEntry.Header, AppSettingsResources.EHentaiSiteEntry.Description)]
+    public GallerySite EHentaiSite { get; set; } = GallerySite.EHentai;
+
+    [SettingsEntry(Symbol.Router, AppSettingsResources.PreferEHentaiEntry.Header, AppSettingsResources.PreferEHentaiEntry.Description)]
+    public bool PreferEHentai { get; set; } = true;
 }

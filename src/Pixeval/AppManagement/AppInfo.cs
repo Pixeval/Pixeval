@@ -120,7 +120,9 @@ public static class AppInfo
 
     public static void SaveContext()
     {
-        SaveLoginContext(App.AppViewModel.LoginContext);
+        var context = App.AppViewModel.LoginContext;
+        lock (context)
+            _ = SaveLoginContext(context);
         SaveSettings();
     }
 
@@ -142,7 +144,16 @@ public static class AppInfo
         if (!File.Exists(LoginContextPath))
             return null;
 
-        return TryLoad(() => YamlSerializer.DeserializeFile(LoginContextPath, SettingsSerializerContext.Default.LoginContext), logger);
+        try
+        {
+            return YamlSerializer.DeserializeFile(LoginContextPath, SettingsSerializerContext.Default.LoginContext);
+        }
+        catch (Exception)
+        {
+            // A YAML error may quote the line containing a session cookie.
+            logger.LogWarning("Failed to load the local login context.", null);
+            return null;
+        }
     }
 
     public static ObservableCollection<HomePageCardLayout>? LoadHomePageCards(FileLogger logger)
@@ -177,13 +188,24 @@ public static class AppInfo
             YamlSerializer.SerializeToFile(AppSettingsPath, appSettings, SettingsSerializerContext.Default.AppSettings));
     }
 
-    public static void SaveLoginContext(LoginContext? loginContext)
+    public static bool SaveLoginContext(LoginContext? loginContext)
     {
         if (loginContext is null)
-            return;
+            return false;
 
-        _ = TrySave(() =>
-            YamlSerializer.SerializeToFile(LoginContextPath, loginContext, SettingsSerializerContext.Default.LoginContext));
+        return TrySave(() =>
+        {
+            var temporaryPath = Path.Combine(SettingsFolder, Path.GetRandomFileName());
+            try
+            {
+                YamlSerializer.SerializeToFile(temporaryPath, loginContext, SettingsSerializerContext.Default.LoginContext);
+                File.Move(temporaryPath, LoginContextPath, true);
+            }
+            finally
+            {
+                File.Delete(temporaryPath);
+            }
+        });
     }
 
     public static void SaveHomePageCards(ObservableCollection<HomePageCardLayout>? cards)

@@ -12,6 +12,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Emaki;
 using FluentIcons.Common;
 using Mako;
 using Mako.Global.Enum;
@@ -65,6 +66,7 @@ public static class LocalSettingsEntryHelper
             .Add<WorkSubscriptionsSettingsEntry, WorkSubscriptionsSettingsExpander>()
             .Add<BlockedUsersSettingsEntry, BlockedUsersSettingsExpander>()
             .Add<EHentaiTagTranslationSettingsEntry, EHentaiTagTranslationSettingsCard>()
+            .Add<EHentaiSessionSettingsEntry, EHentaiSessionSettingsExpander>()
             .Add<ExtensionSettingsEntry<IStringsArraySettingsExtension, ObservableCollection<string>>, StringCollectionSettingsExpander>();
 
         _ = SettingsEntryHelper.ValueFactoryDictionary
@@ -87,6 +89,11 @@ public static class LocalSettingsEntryHelper
         {
             t.RegisterDirect(TargetFilter.ForAndroid, "Android");
             t.RegisterDirect(TargetFilter.ForIos, "iOS");
+        });
+        RegisterAttach<GallerySite>(t =>
+        {
+            t.RegisterDirect(GallerySite.EHentai, "E-Hentai");
+            t.RegisterDirect(GallerySite.ExHentai, "ExHentai");
         });
         RegisterAttach<DomainFrontingType>(t =>
         {

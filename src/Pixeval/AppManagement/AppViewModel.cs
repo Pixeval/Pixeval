@@ -86,10 +86,7 @@ public sealed class AppViewModel(App app, FileLogger logger) : IAsyncDisposable
             .AddKeyedSingleton<IGetArtworkService, MakoClient>(IPlatformInfo.Pixiv, (provider, key) => makoClient)
             .AddKeyedSingleton<IDownloadHttpClientService, MakoClient>(IPlatformInfo.Pixiv,
                 (provider, key) => makoClient)
-            .AddSingleton(_ => new EHentaiClient
-            {
-                Configuration = { UseOriginalImages = AppSettings.DownloadSettings.UseEHentaiOriginalImages }
-            })
+            .AddSingleton(_ => CreateEHentaiClient())
             .AddSingleton(provider => new EHentaiTagService(
                 new TagDatabaseStore(
                     GetRequiredGitHubHttpClient(),
@@ -134,19 +131,43 @@ public sealed class AppViewModel(App app, FileLogger logger) : IAsyncDisposable
 
         void MakoClientOnTokenRefreshed(MakoClient sender, TokenResponse? tokenResponse)
         {
-            if (tokenResponse is null)
-                LoginContext.CurrentKey = 0;
-            else
+            var currentKey = 0;
+            if (tokenResponse is not null)
             {
                 var manager = AppServiceProvider.GetRequiredService<LoginUserPersistentManager>();
                 var entry = manager.Upsert(LoginUserEntry.FromTokenUser(tokenResponse.RefreshToken,
                     tokenResponse.User));
-                LoginContext.CurrentKey = entry.HistoryEntryId;
+                currentKey = entry.HistoryEntryId;
             }
-
+            lock (LoginContext)
+            {
+                LoginContext.CurrentKey = currentKey;
+                _ = AppInfo.SaveLoginContext(LoginContext);
+            }
             PixevalSettings.Instance.OnIsLoggedInChanged();
-            AppInfo.SaveLoginContext(LoginContext);
         }
+    }
+
+    private EHentaiClient CreateEHentaiClient()
+    {
+        var client = new EHentaiClient
+        {
+            Configuration = new EmakiConfiguration
+            {
+                Site = AppSettings.NetworkSettings.EHentaiSite,
+                PreferEHentai = AppSettings.NetworkSettings.PreferEHentai,
+                UseOriginalImages = AppSettings.DownloadSettings.UseEHentaiOriginalImages
+            }
+        };
+        try
+        {
+            client.SetSessionCookies(LoginContext.EHentaiSessionCookies);
+        }
+        catch (FormatException)
+        {
+            logger.LogWarning("The saved E-Hentai login cookie could not be loaded.", null);
+        }
+        return client;
     }
 
     public LoginUserEntry? GetCurrentLoginUser()
