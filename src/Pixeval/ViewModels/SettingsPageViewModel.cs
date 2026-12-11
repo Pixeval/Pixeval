@@ -41,16 +41,25 @@ public class SettingsPageViewModel : ViewModelBase
 
     public IEnumerable<ISettingsGroup> Groups => LocalGroups.Concat(ExtensionGroups);
 
-    public IReadOnlyList<ISettingsGroup> LocalGroups { get; } = BuildLocalGroups();
+    public IReadOnlyList<ISettingsGroup> LocalGroups { get; }
+
+    public IReadOnlyList<ImageSettingsGroup> SiteGroups { get; }
 
     public IReadOnlyList<ExtensionSettingsGroup> ExtensionGroups { get; } =
         App.AppViewModel.AppServiceProvider.GetRequiredService<ExtensionService>().SettingsGroups;
 
-    private static IReadOnlyList<ISettingsGroup> BuildLocalGroups()
+    public SettingsPageViewModel()
     {
         LocalSettingsEntryHelper.Initialize();
 
-        return SettingsBuilder.CreateGroupList(App.AppViewModel.AppSettings)
+        var pixiv = ImageSettingsGroup.FromBitmap("Pixiv", new Uri("avares://Pixeval/Assets/Platforms/pixiv.png"));
+        var ehentai = ImageSettingsGroup.FromBitmap("E-Hentai", new Uri("avares://Pixeval/Assets/Platforms/ehentai.png"));
+        var sauceNao = ImageSettingsGroup.FromPath("SauceNAO", SvgResources.SauceNAO);
+        var gitHub = ImageSettingsGroup.FromPath("GitHub", SvgResources.GitHub);
+        SiteGroups = [pixiv, ehentai, sauceNao, gitHub];
+
+        // Site groups reference entries here so import and reset only visit each setting once.
+        LocalGroups = SettingsBuilder.CreateGroupList(AppSettings)
             .NewGroup(t => t.ApplicationSettings, group => group
                 .Language(t => t.CultureName)
                 .Enum(t => t.Theme,
@@ -78,6 +87,7 @@ public class SettingsPageViewModel : ViewModelBase
             .NewGroup(t => t.NetworkSettings, group => group
                 .Int(t => t.ApiRequestCooldown, 0, 5000, 100,
                     entry => entry.ValueChanged += value => App.AppViewModel.MakoClient.Configuration.ApiRequestCooldown = value)
+                .ConfigLast(pixiv.Add)
                 .DomainFronting(t => t.PixivDomainFronting, t => t.EnablePixivDomainFronting, entry =>
                         entry.Enum(t => t.PixivDomainFrontingType,
                                 e => e.ValueChanged += t => App.AppViewModel.MakoClient.Configuration.DomainFrontingType = (DomainFrontingType) t)
@@ -88,18 +98,21 @@ public class SettingsPageViewModel : ViewModelBase
                             .IPSet(t => t.PixivAccountNameResolver)
                             .IPSet(t => t.PixivWebApiNameResolver),
                     entry => entry.MainValue.ValueChanged += t => App.AppViewModel.MakoClient.Configuration.DomainFronting = t)
+                .ConfigLast(pixiv.Add)
                 .DomainFronting(t => t.GitHubDomainFronting, t => t.EnableGitHubDomainFronting, entry => entry
                     .IPSet(t => t.GitHubNameResolver)
                     .IPSet(t => t.GitHubApiNameResolver)
                     .IPSet(t => t.GitHubAvatarNameResolver)
                     .IPSet(t => t.GitHubUserContentNameResolver)
                     .IPSet(t => t.GitHubAssetsNameResolver)
-                    .IPSet(t => t.GitHubCodeloadNameResolver))
+                    .IPSet(t => t.GitHubCodeloadNameResolver), gitHub.Add)
                 .Proxy(entry => entry.ProxyChanged += t => App.AppViewModel.MakoClient.Configuration.Proxy = t)
                 .String(t => t.MirrorHost,
                     entry => entry.ValueChanged += t => App.AppViewModel.MakoClient.Configuration.MirrorHost = t)
+                .ConfigLast(pixiv.Add)
                 .String(t => t.WebCookie,
-                    entry => entry.ValueChanged += t => App.AppViewModel.MakoClient.Configuration.Cookie = t))
+                    entry => entry.ValueChanged += t => App.AppViewModel.MakoClient.Configuration.Cookie = t)
+                .ConfigLast(pixiv.Add))
             .NewGroup(t => t.BrowsingExperienceSettings, group => group
                 .MultiValuesWithMainValue(t => t.ThumbnailLayout, t => t.ThumbnailLayoutType, entries => entries
                     .Int(t => t.IllustrationLinedFlowItemHeight, 50, 1000, 10)
@@ -112,18 +125,19 @@ public class SettingsPageViewModel : ViewModelBase
                     .Int(t => t.IllustrationViewerAutoPlayInterval, 1, 60, 1)
                     .Enum(t => t.IllustrationViewerAutoPlayMode)
                     .Enum(t => t.IllustrationViewerAutoPlayScope))
-                .Enum(t => t.TargetFilter)
+                .Enum(t => t.TargetFilter, pixiv.Add)
                 .Collection(t => t.BlockedTags)
-                .Collection(t => t.PinnedTags)
-                .BlockedUsers(t => t.BlockedUsers)
+                .Collection(t => t.PinnedTags, pixiv.Add)
+                .BlockedUsers(t => t.BlockedUsers, pixiv.Add)
                 .Bool(t => t.OpenWorkInfoByDefault)
                 .Bool(t => t.OpenUserInfoByDefault))
             .NewGroup(t => t.SearchSettings, group => group
-                .String(t => t.SauceNaoApiKey)
+                .String(t => t.SauceNaoApiKey, sauceNao.Add)
                 .Add(new EHentaiTagTranslationSettingsEntry(group.Settings), entry =>
                     entry.ValueChanged += _ => App.AppViewModel.AppServiceProvider
                         .GetRequiredService<EHentaiTagService>().NotifyTranslationChanged())
-                .Enum(t => t.DefaultSimpleWorkType)
+                .ConfigLast(ehentai.Add)
+                .Enum(t => t.DefaultSimpleWorkType, pixiv.Add)
                 .MultiValues(t => t.RankOptions, entry =>
                     entry.Enum(
                             WorkTypeEnum.Illustration,
@@ -132,12 +146,13 @@ public class SettingsPageViewModel : ViewModelBase
                         .Enum(
                             WorkTypeEnum.Novel,
                             t => t.NovelRankOption,
-                            SimpleWorkType.Novel)))
+                            SimpleWorkType.Novel), pixiv.Add))
             .NewGroup(t => t.DownloadSettings, group => group
                 .Bool(t => t.OverwriteDownloadedFile)
                 .Bool(t => t.UseEHentaiOriginalImages,
                     entry => entry.ValueChanged += enabled => App.AppViewModel.AppServiceProvider
                         .GetRequiredService<EHentaiClient>().Configuration.UseOriginalImages = enabled)
+                .ConfigLast(ehentai.Add)
                 .Int(t => t.MaxDownloadTaskConcurrencyLevel, 1, Environment.ProcessorCount, 1,
                     entry => entry.ValueChanged += t => App.AppViewModel.HistoryPersistHelper.DownloadManager.ConcurrencyDegree = t)
                 .DownloadMacro(t => t.DownloadPathMacro)
@@ -145,7 +160,7 @@ public class SettingsPageViewModel : ViewModelBase
                     entry.IllustrationDownloadFormat()
                         .UgoiraDownloadFormat()
                         .NovelDownloadFormat())
-                .WorkSubscriptions(t => t.WorkSubscriptions))
+                .WorkSubscriptions(t => t.WorkSubscriptions, pixiv.Add))
 #if PIXEVAL_MCP
             .NewGroup(t => t.McpSettings, group => group
                 .Bool(t => t.EnableServer, entry => entry.ValueChanged += value =>

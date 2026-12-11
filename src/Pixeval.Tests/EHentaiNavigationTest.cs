@@ -24,6 +24,7 @@ using Pixeval.AppManagement.Settings;
 using Pixeval.I18N;
 using Pixeval.Models.Database;
 using Pixeval.Models.Database.Managers;
+using Pixeval.Models.Extensions;
 using Pixeval.Models.Galleries;
 using Pixeval.Models.Options;
 using Pixeval.Utilities;
@@ -246,6 +247,7 @@ public sealed class EHentaiNavigationTest
                 .AddSingleton(client)
                 .AddSingleton(database)
                 .AddSingleton(logger)
+                .AddSingleton(_ => new ExtensionService(logger, settings, loadInstalledHosts: false))
                 .AddSingleton(new EHentaiTagService(new TagDatabaseStore(http, Path.GetTempPath()), client, settings.SearchSettings, logger))
                 .AddKeyedSingleton<IDownloadHttpClientService>(IPlatformInfo.Pixiv, client)
                 .AddSingleton<DownloadHistoryPersistentManager>()

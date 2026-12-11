@@ -6,10 +6,11 @@ using System.Collections.Generic;
 using AutoSettingsPage.Models;
 using Avalonia.Controls;
 using FluentIcons.Common;
+using Pixeval.Models.Settings;
 
 namespace Pixeval.Models.Extensions;
 
-public class ExtensionSettingsGroup(ExtensionsHostModel model) : List<IExtensionSettingEntry>, ISettingsGroup
+public class ExtensionSettingsGroup(ExtensionsHostModel model) : List<IExtensionSettingEntry>, ICustomIconSettingsGroup
 {
     public ExtensionsHostModel Model { get; } = model;
 

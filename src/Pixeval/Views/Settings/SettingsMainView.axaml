@@ -5,7 +5,6 @@
     xmlns:appManagement="using:Pixeval.AppManagement"
     xmlns:controls="using:CommunityToolkit.Avalonia.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:extensions="using:Pixeval.Models.Extensions"
     xmlns:fluent="using:FluentIcons.Avalonia"
     xmlns:markup="using:FluentIcons.Avalonia.Markup"
     xmlns:markup1="using:Pixeval.Views.Markup"
@@ -13,6 +12,7 @@
     xmlns:models="using:AutoSettingsPage.Models"
     xmlns:pixeval="using:Pixeval"
     xmlns:pixevalControls="using:Pixeval.Controls"
+    xmlns:settings="using:Pixeval.Models.Settings"
     xmlns:utilities="using:Pixeval.Utilities"
     xmlns:viewModels="using:Pixeval.ViewModels"
     x:DataType="{x:Type viewModels:SettingsPageViewModel}"
@@ -262,14 +262,18 @@
                 HeaderIcon="{markup:SymbolIcon LocationRipple,
                                                IconVariant=Color}"
                 IsClickEnabled="True" />
-            <ItemsControl ItemsSource="{Binding Groups}">
+            <TabStrip x:Name="GroupingTabs" SelectedIndex="0">
+                <TabStripItem Content="{I18N {x:Static pixeval:SettingsMainViewResources.GroupByFunction}}" Tag="{Binding Groups}" />
+                <TabStripItem Content="{I18N {x:Static pixeval:SettingsMainViewResources.GroupBySite}}" Tag="{Binding SiteGroups}" />
+            </TabStrip>
+            <ItemsControl ItemsSource="{Binding #GroupingTabs.((TabStripItem)SelectedItem)?.Tag}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Spacing="{StaticResource SettingStackPanelSpacing}" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.DataTemplates>
-                    <DataTemplate x:DataType="{x:Type extensions:ExtensionSettingsGroup}">
+                    <DataTemplate x:DataType="{x:Type settings:ICustomIconSettingsGroup}">
                         <controls:SettingsCard
                             ActionIcon="{markup:SymbolIcon ChevronRight}"
                             Click="SettingsCard_OnClick"

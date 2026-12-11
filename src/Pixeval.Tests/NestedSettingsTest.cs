@@ -1,7 +1,16 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using AutoSettingsPage;
+using AutoSettingsPage.Avalonia;
 using AutoSettingsPage.Models;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using CommunityToolkit.Avalonia.Controls;
+using Emaki;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Pixeval.AppManagement;
 using Pixeval.AppManagement.Settings;
@@ -9,6 +18,8 @@ using Pixeval.I18N;
 using Pixeval.Models.Options;
 using Pixeval.Models.Settings;
 using Pixeval.Utilities;
+using Pixeval.ViewModels;
+using Pixeval.Views.Settings;
 using SharpYaml;
 
 namespace Pixeval.Tests;
@@ -26,6 +37,59 @@ public sealed class NestedSettingsTest
         I18NManager.Register(new JsonMarkdownLangPlugin(), LanguageHelper.DefaultLanguage);
         LocalSettingsEntryHelper.Initialize();
     }
+
+    [TestMethod]
+    public Task SiteGroupsShareEntriesWithTheFunctionalGroupsAndDisplayTheirLogos() =>
+        EHentaiNavigationTest.WithApplicationAsync(() =>
+        {
+            var application = Application.Current!;
+            application.Resources["SettingStackPanelSpacing"] = 8d;
+            application.Styles.Add(new AutoSettingsPageTheme());
+            var model = new SettingsPageViewModel();
+            var localEntries = model.LocalGroups.SelectMany(group => group).ToArray();
+            foreach (var group in model.SiteGroups)
+            {
+                Assert.IsNotEmpty(group);
+                foreach (var entry in group)
+                    Assert.AreEqual(1, localEntries.Count(item => ReferenceEquals(item, entry)));
+            }
+
+            var site = model.SiteGroups.Single(group => group.Header == "E-Hentai");
+            var original = Assert.IsInstanceOfType<ISingleValueSettingsEntry<bool>>(
+                site.Single(entry => entry.Token == nameof(DownloadSettingsGroup.UseEHentaiOriginalImages)));
+            var client = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiClient>();
+            original.Value = true;
+            Assert.IsTrue(model.AppSettings.DownloadSettings.UseEHentaiOriginalImages);
+            Assert.IsTrue(client.Configuration.UseOriginalImages);
+            localEntries.Single(entry => entry.Token == original.Token).LocalValueReset(new AppSettings());
+            Assert.IsFalse(original.Value);
+            Assert.IsFalse(client.Configuration.UseOriginalImages);
+
+            var page = new SettingsMainView { DataContext = model };
+            var window = new Window { Content = page };
+            try
+            {
+                window.Show();
+                page.GroupingTabs.SelectedIndex = 1;
+                window.UpdateLayout();
+                var cards = page.GetVisualDescendants().OfType<SettingsCard>()
+                    .Where(card => card.DataContext is ImageSettingsGroup)
+                    .ToArray();
+                Assert.HasCount(model.SiteGroups.Count, cards);
+                foreach (var card in cards)
+                {
+                    var group = Assert.IsInstanceOfType<ImageSettingsGroup>(card.DataContext);
+                    Assert.AreEqual(group.Header, card.Header);
+                    Assert.IsTrue(card.HeaderIcon is Image { Source: not null } or PathIcon { Data: not null });
+                }
+            }
+            finally
+            {
+                window.Close();
+            }
+
+            return Task.CompletedTask;
+        });
 
     [TestMethod]
     public void SwitchAndChildrenShouldUpdateAndResetTheSameSubSettings()
