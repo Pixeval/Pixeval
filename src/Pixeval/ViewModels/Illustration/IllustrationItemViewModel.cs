@@ -6,11 +6,14 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Media;
+using Emaki;
 using Mako.Model;
 using Misaki;
 using Pixeval.Controls;
 using Pixeval.I18N;
 using Pixeval.Models.Blocking;
+using Pixeval.Models.Galleries;
 using Pixeval.Utilities;
 using Pixeval.Views.Work;
 
@@ -42,6 +45,16 @@ public partial class IllustrationItemViewModel(IArtworkInfo entry)
         Entry is { Width: > 0, Height: > 0 } ? $"{Entry.Width} x {Entry.Height}" : null;
 
     public int PageCount => Entry is IPagedArtwork image ? image.PageCount : 1;
+
+    public IReadOnlyList<IUser> GalleryCredits => Entry.Authors.Count > 0 ? Entry.Authors : Entry.Uploaders;
+
+    public string? GalleryCategory => (Entry as Gallery)?.Category;
+
+    public IBrush GalleryCategoryBrush => EHentaiCategory.GetBrush(GalleryCategory);
+
+    public double? GalleryRating => Entry is Gallery { Rating: > 0 } gallery ? gallery.Rating : null;
+
+    public bool HasFavoriteCount => Entry.TotalFavorite >= 0;
 
     public string Tooltip
     {

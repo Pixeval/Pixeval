@@ -16,7 +16,9 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Emaki;
 using Emaki.TagTranslation;
+using Mako;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Misaki;
 using Pixeval.AppManagement;
@@ -24,12 +26,15 @@ using Pixeval.AppManagement.Settings;
 using Pixeval.I18N;
 using Pixeval.Models.Database;
 using Pixeval.Models.Database.Managers;
+using Pixeval.Models.Download;
 using Pixeval.Models.Extensions;
 using Pixeval.Models.Galleries;
 using Pixeval.Models.Options;
+using Pixeval.Models.Subscriptions;
 using Pixeval.Utilities;
 using Pixeval.ViewModels;
 using Pixeval.ViewModels.Search;
+using Pixeval.Views.Capability;
 using Pixeval.Views.Search;
 using Pixeval.Views.ViewContainers;
 using SQLite;
@@ -235,7 +240,8 @@ public sealed class EHentaiNavigationTest
         Func<Task> verify,
         string? expectedRating = null,
         HttpMessageHandler? handler = null,
-        string? tagCacheDirectory = null)
+        string? tagCacheDirectory = null,
+        bool withPixiv = false)
     {
         await using var session = HeadlessUnitTestSession.StartNew(typeof(IllustrationItemLayoutTest.IllustrationTestApplication));
         _ = await session.Dispatch<bool>(async () =>
@@ -245,7 +251,7 @@ public sealed class EHentaiNavigationTest
             using var client = new EHentaiClient(http, http);
             var settings = new AppSettings();
             var logger = new FileLogger(Path.GetTempPath());
-            using var services = new ServiceCollection()
+            var collection = new ServiceCollection()
                 .AddSingleton(client)
                 .AddSingleton(database)
                 .AddSingleton(logger)
@@ -259,8 +265,16 @@ public sealed class EHentaiNavigationTest
                 .AddSingleton<BrowseHistoryPersistentManager>()
                 .AddSingleton<WatchLaterPersistentManager>()
                 .AddSingleton<HistoryPersistHelper>()
-                .AddSingleton(new BlockedUserPersistentManager(database))
-                .BuildServiceProvider();
+                .AddSingleton(new BlockedUserPersistentManager(database));
+            if (withPixiv)
+            {
+                collection.AddKeyedSingleton<IGetArtworkService>(IPlatformInfo.Pixiv, (_, _) => new MakoClient(new(), NullLogger.Instance))
+                    .AddSingleton<IllustrationDownloadTaskFactory>()
+                    .AddSingleton<NovelDownloadTaskFactory>()
+                    .AddSingleton<WorkSubscriptionDownloadService>()
+                    .AddSingleton<IWorkSubscriptionService>(provider => provider.GetRequiredService<WorkSubscriptionDownloadService>());
+            }
+            await using var services = collection.BuildServiceProvider();
             var app = (AppViewModel) RuntimeHelpers.GetUninitializedObject(typeof(AppViewModel));
             typeof(AppViewModel).GetProperty(nameof(AppViewModel.AppServiceProvider))!.SetValue(app, services);
             typeof(AppViewModel).GetField("<AppSettings>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!
@@ -288,10 +302,16 @@ public sealed class EHentaiNavigationTest
 
         public string? LastSearchHeader { get; private set; }
 
+        public Page? LastPage { get; private set; }
+
         public override void NavigateTo(Page page, bool removeCurrentPage = false)
         {
+            LastPage = page;
             LastSearchHeader = page.Header as string;
-            Assert.IsInstanceOfType<WorkSearchResultPage>(page).WorkContainer.WorkView.Dispose();
+            if (page is WorkPostsPage posts)
+                posts.WorkContainer.WorkView.Dispose();
+            else
+                Assert.IsInstanceOfType<WorkSearchResultPage>(page).WorkContainer.WorkView.Dispose();
             ++Searches;
         }
     }

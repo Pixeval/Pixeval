@@ -1,0 +1,202 @@
+﻿<work:WorkItem
+    x:Class="Pixeval.Views.Work.GalleryItem"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Pixeval.Controls"
+    xmlns:converters="using:Pixeval.Views.Converters"
+    xmlns:fluent="using:FluentIcons.Avalonia"
+    xmlns:misaki="using:Misaki"
+    xmlns:models="using:Pixeval.ViewModels"
+    xmlns:pixeval="using:Pixeval"
+    xmlns:work="using:Pixeval.Views.Work"
+    x:DataType="{x:Type models:IllustrationItemViewModel}"
+    Padding="0"
+    HorizontalContentAlignment="Stretch"
+    VerticalContentAlignment="Stretch"
+    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+    Theme="{StaticResource RoundedButtonStyle}">
+    <work:WorkItem.Resources>
+        <ItemsPanelTemplate x:Key="LinksPanel">
+            <WrapPanel ItemSpacing="5" LineSpacing="5" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="SingleLinePanel">
+            <StackPanel Orientation="Horizontal" Spacing="5" />
+        </ItemsPanelTemplate>
+        <ControlTheme
+            x:Key="GalleryLinkTheme"
+            BasedOn="{StaticResource {x:Type Button}}"
+            TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </ControlTheme>
+    </work:WorkItem.Resources>
+    <Grid
+        x:Name="MenuTarget"
+        Background="Transparent"
+        ClipToBounds="True"
+        ColumnDefinitions="96,*">
+        <Panel x:Name="Cover" ClipToBounds="True">
+            <Image
+                x:Name="ThumbnailImage"
+                controls:Source.Cache="{Binding ThumbnailUrl}"
+                controls:Source.DecodeTarget="{Binding #Cover}"
+                controls:Source.Platform="{Binding Entry.Platform}"
+                Stretch="UniformToFill" />
+            <controls:Skeleton IsVisible="{Binding !#ThumbnailImage.(controls:Source.Loaded)}" />
+            <controls:HeartButton
+                Width="30"
+                Height="30"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Command="{Binding BookmarkCommand}"
+                CommandParameter="{Binding $self, Mode=OneTime}"
+                IsVisible="{Binding IsBookmarkSupported}"
+                State="{Binding IsBookmarkedDisplay}" />
+            <StackPanel
+                Margin="5"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Bottom"
+                Orientation="Horizontal"
+                Spacing="3">
+                <controls:PixevalBadge IsVisible="{Binding Entry.IsAiGenerated}" Mode="Ai" />
+                <controls:PixevalBadge Mode="{Binding Entry.SafeRating, Converter={x:Static converters:PixevalConverters.SafeBadgeModeConverter}}" />
+            </StackPanel>
+        </Panel>
+        <Grid
+            Grid.Column="1"
+            Margin="8,6"
+            RowDefinitions="Auto,Auto,*,Auto"
+            RowSpacing="3">
+            <TextBlock
+                MaxLines="2"
+                Text="{Binding Entry.Title}"
+                TextTrimming="CharacterEllipsis"
+                TextWrapping="Wrap"
+                Theme="{StaticResource BodyStrongTextBlockStyle}"
+                ToolTip.Tip="{Binding Entry.Title}" />
+            <ScrollViewer
+                x:Name="AuthorScroller"
+                Grid.Row="1"
+                HorizontalScrollBarVisibility="Hidden"
+                VerticalScrollBarVisibility="Disabled">
+                <ItemsControl
+                    x:Name="AuthorLinks"
+                    ItemsPanel="{StaticResource SingleLinePanel}"
+                    ItemsSource="{Binding GalleryCredits}">
+                    <ItemsControl.Styles>
+                        <Style Selector="ContentPresenter:nth-child(1) TextBlock.authorSeparator">
+                            <Setter Property="IsVisible" Value="False" />
+                        </Style>
+                    </ItemsControl.Styles>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="{x:Type misaki:IUser}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock
+                                    Classes="authorSeparator"
+                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                    Text="·"
+                                    Theme="{StaticResource CaptionTextBlockStyle}" />
+                                <work:GallerySearchButton
+                                    Click="SearchLink_OnClick"
+                                    Content="{Binding Name}"
+                                    Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                    Theme="{StaticResource GalleryLinkTheme}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <ScrollViewer
+                Grid.Row="2"
+                VerticalAlignment="Top"
+                HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="TagLinks" ItemsPanel="{StaticResource LinksPanel}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="{x:Type misaki:ITag}">
+                            <work:GallerySearchButton
+                                Padding="4,1"
+                                Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                Click="SearchLink_OnClick"
+                                Content="{Binding Converter={x:Static work:GalleryItem.TagNameConverter}}"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                Theme="{StaticResource GalleryLinkTheme}"
+                                ToolTip.Tip="{Binding Name}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <DockPanel Grid.Row="3" HorizontalSpacing="8">
+                <fluent:SymbolIcon
+                    DockPanel.Dock="Right"
+                    FontSize="14"
+                    IsVisible="{Binding HasSeries}"
+                    Symbol="SquareMultiple" />
+                <fluent:SymbolIcon
+                    DockPanel.Dock="Right"
+                    FontSize="14"
+                    IsVisible="{Binding IsPicGif}"
+                    Symbol="Gif" />
+                <controls:IconText
+                    DockPanel.Dock="Right"
+                    IconSize="14"
+                    Symbol="ImageMultiple"
+                    Text="{Binding PageCount}"
+                    TextTheme="{StaticResource CaptionTextBlockStyle}" />
+                <Grid DockPanel.Dock="Left" IsVisible="{Binding GalleryCategory, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Border
+                        Background="{Binding GalleryCategoryBrush}"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        Opacity="0.35" />
+                    <TextBlock
+                        Margin="5,1"
+                        Text="{Binding GalleryCategory}"
+                        Theme="{StaticResource CaptionTextBlockStyle}" />
+                </Grid>
+                <controls:IconText
+                    DockPanel.Dock="Left"
+                    IconSize="14"
+                    IsVisible="{Binding GalleryRating, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    Symbol="Star"
+                    Text="{Binding GalleryRating, StringFormat={}{0:0.##}}"
+                    TextTheme="{StaticResource CaptionTextBlockStyle}" />
+                <controls:IconText
+                    DockPanel.Dock="Left"
+                    IconSize="14"
+                    IsVisible="{Binding HasFavoriteCount}"
+                    Symbol="Heart"
+                    Text="{Binding Entry.TotalFavorite, Converter={x:Static converters:PixevalConverters.NumberEllipsis}}"
+                    TextTheme="{StaticResource CaptionTextBlockStyle}" />
+                <DockPanel HorizontalSpacing="4" IsVisible="{Binding !!#LanguageLinks.ItemCount}">
+                    <fluent:SymbolIcon
+                        DockPanel.Dock="Left"
+                        FontSize="14"
+                        Symbol="LocalLanguage"
+                        ToolTip.Tip="{I18N {x:Static pixeval:SearchResources+Novel.Language}}" />
+                    <ScrollViewer
+                        x:Name="LanguageScroller"
+                        HorizontalScrollBarVisibility="Hidden"
+                        VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="LanguageLinks" ItemsPanel="{StaticResource SingleLinePanel}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="{x:Type misaki:ITag}">
+                                    <work:GallerySearchButton
+                                        Click="SearchLink_OnClick"
+                                        Content="{Binding Converter={x:Static work:GalleryItem.TagNameConverter}}"
+                                        Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                        Theme="{StaticResource GalleryLinkTheme}"
+                                        ToolTip.Tip="{Binding Name}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</work:WorkItem>

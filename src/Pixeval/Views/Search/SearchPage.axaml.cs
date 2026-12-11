@@ -331,7 +331,7 @@ public partial class SearchPage : IconContentPage
                 var service = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiTagService>();
                 var candidates = await service.SuggestAsync(source, token).ConfigureAwait(false);
                 tags = candidates.Select(match => SearchCompletionItem.ForTag(
-                    match.Tag.Namespace.Length is 0 ? match.Tag.Name : $"{match.Tag.Namespace}:{match.Tag.Name}",
+                    $"{GalleryTagInput.GetSearchNamespace(match.Tag.Namespace)}:{match.Tag.Name}",
                     match.Tag.TranslatedName == match.Tag.Name ? null : match.Tag.TranslatedName,
                     match.Input.Complete(new GallerySearchTag(match.Tag.Namespace, match.Tag.Name))));
             }

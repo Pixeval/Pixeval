@@ -44,6 +44,7 @@ public partial class WorkSearchResultPage : IconContentPage
     public WorkSearchResultPage(GallerySearchOptions options)
     {
         InitializeComponent();
+        WorkContainer.WorkView.LayoutType = App.AppViewModel.AppSettings.BrowsingExperienceSettings.EHentaiLayoutType;
         _ = SetGallerySearchHeaderAsync(options.Keyword);
         var client = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiClient>();
         WorkContainer.ResetEngine(client.SearchAsync(options));

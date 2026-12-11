@@ -16,6 +16,9 @@ public record BrowsingExperienceSettingsGroup
     [SettingsEntry(Symbol.GlanceHorizontal, AppSettingsResources.ThumbnailLayoutTypeEntry.Header, AppSettingsResources.ThumbnailLayoutTypeEntry.Description)]
     public ThumbnailLayoutSettings ThumbnailLayout { get; set; } = new();
 
+    [SettingsEntry(Symbol.GlanceHorizontal, AppSettingsResources.EHentaiLayoutTypeEntry.Header, AppSettingsResources.EHentaiLayoutTypeEntry.Description)]
+    public ThumbnailLayoutType EHentaiLayoutType { get; set; } = ThumbnailLayoutType.Gallery;
+
     [SettingsEntry(Symbol.CardUiPortraitFlip, AppSettingsResources.BrowseMode.Header, AppSettingsResources.BrowseMode.Description)]
     public BrowseMode BrowseMode { get; set; } = BrowseMode.Swipe;
 

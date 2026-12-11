@@ -82,6 +82,11 @@ namespace Pixeval
             public const string Description = "AppSettings.DownloadUpdateAutomaticallyEntry.Description";
             public const string Header = "AppSettings.DownloadUpdateAutomaticallyEntry.Header";
         }
+        public static class EHentaiLayoutTypeEntry
+        {
+            public const string Description = "AppSettings.EHentaiLayoutTypeEntry.Description";
+            public const string Header = "AppSettings.EHentaiLayoutTypeEntry.Header";
+        }
         public static class EHentaiOriginalImagesEntry
         {
             public const string Description = "AppSettings.EHentaiOriginalImagesEntry.Description";
@@ -771,6 +776,7 @@ namespace Pixeval
         }
         public static class ThumbnailLayoutType
         {
+            public const string Gallery = "Enum.ThumbnailLayoutType.Gallery";
             public const string Grid = "Enum.ThumbnailLayoutType.Grid";
             public const string LinedFlow = "Enum.ThumbnailLayoutType.LinedFlow";
             public const string Masonry = "Enum.ThumbnailLayoutType.Masonry";

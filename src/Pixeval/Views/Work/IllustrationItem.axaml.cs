@@ -5,5 +5,9 @@ namespace Pixeval.Views.Work;
 
 public partial class IllustrationItem : WorkItem
 {
-    public IllustrationItem() => InitializeComponent();
+    public IllustrationItem()
+    {
+        InitializeComponent();
+        AttachIllustrationMenu(MenuTarget, ThumbnailImage);
+    }
 }

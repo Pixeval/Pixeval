@@ -52,6 +52,7 @@ public sealed partial class WorkView : UserControl, IDisposable
         PseudoClasses.Set(":verticalStack", !isNovel && LayoutType is ThumbnailLayoutType.VerticalStack);
         PseudoClasses.Set(":grid", !isNovel && LayoutType is ThumbnailLayoutType.Grid);
         PseudoClasses.Set(":masonry", !isNovel && LayoutType is ThumbnailLayoutType.Masonry);
+        PseudoClasses.Set(":gallery", !isNovel && LayoutType is ThumbnailLayoutType.Gallery);
     }
 
     private async void WorkItem_OnTapped(object? sender, TappedEventArgs tappedEventArgs)

@@ -4,20 +4,20 @@
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Media;
-using Avalonia.Media.Immutable;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Emaki;
 using Pixeval.I18N;
+using Pixeval.Models.Galleries;
 
 namespace Pixeval.ViewModels.Search;
 
-public sealed partial class GalleryCategoryOption(GalleryCategories category, string name, uint color) : ViewModelBase
+public sealed partial class GalleryCategoryOption(EHentaiCategory category) : ViewModelBase
 {
-    public GalleryCategories Category { get; } = category;
+    public GalleryCategories Category => category.Value;
 
-    public string Name { get; } = name;
+    public string Name => category.Name;
 
-    public IBrush Brush { get; } = new ImmutableSolidColorBrush(color);
+    public IBrush Brush => category.Brush;
 
     [ObservableProperty]
     public partial bool IsSelected { get; set; } = true;
@@ -27,20 +27,8 @@ public sealed record GalleryRatingOption(int Stars, string Label);
 
 public sealed partial class EHentaiSearchFormViewModel : ViewModelBase
 {
-    // Keep the category order and colours of the gallery search on E-Hentai.
     public IReadOnlyList<GalleryCategoryOption> Categories { get; } =
-    [
-        new(GalleryCategories.Doujinshi, "Doujinshi", 0xFFFC4E4E),
-        new(GalleryCategories.Manga, "Manga", 0xFFE78C1A),
-        new(GalleryCategories.ArtistCg, "Artist CG", 0xFFC7BF07),
-        new(GalleryCategories.GameCg, "Game CG", 0xFF1A9317),
-        new(GalleryCategories.Western, "Western", 0xFF5DC13B),
-        new(GalleryCategories.NonH, "Non-H", 0xFF0F9EBD),
-        new(GalleryCategories.ImageSet, "Image Set", 0xFF2756AA),
-        new(GalleryCategories.Cosplay, "Cosplay", 0xFF8800C3),
-        new(GalleryCategories.AsianPorn, "Asian Porn", 0xFFB452A5),
-        new(GalleryCategories.Misc, "Misc", 0xFF707070)
-    ];
+        [.. EHentaiCategory.All.Select(category => new GalleryCategoryOption(category))];
 
     public IReadOnlyList<GalleryRatingOption> Ratings { get; } =
     [

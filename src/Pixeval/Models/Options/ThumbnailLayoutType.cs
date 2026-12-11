@@ -23,5 +23,8 @@ public enum ThumbnailLayoutType
 
     VerticalStack,
 
-    HorizontalStack
+    HorizontalStack,
+
+    [LocalizedResource(EnumResources.ThumbnailLayoutType.Gallery)]
+    Gallery
 }

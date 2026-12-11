@@ -4,12 +4,10 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Mako.Global.Enum;
 using Mako.Model;
 using Pixeval.Utilities;
 using Pixeval.ViewModels;
-using Pixeval.Views.Search;
-using Pixeval.Views.Viewers;
+using Pixeval.Views.ViewContainers;
 
 namespace Pixeval.Views.Work;
 
@@ -26,22 +24,14 @@ public partial class NovelItem : WorkItem
 
     private void TagButton_OnClicked(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Control { DataContext: Tag tag })
-            return;
-        if (TopLevel.GetTopLevel(this)?.ViewContainer is not { } viewContainer)
-            return;
-        App.AppViewModel.HistoryPersistHelper.RememberPixivTagTranslation(tag.Name, tag.TranslatedName);
-        App.AppViewModel.HistoryPersistHelper.AddSearchHistory(tag.Name);
-        viewContainer.NavigateTo(new WorkSearchResultPage(tag.Name, SimpleWorkType.Novel));
+        if (sender is Control { DataContext: Tag tag } && DataContext is NovelItemViewModel vm)
+            TopLevel.GetTopLevel(this)?.ViewContainer?.SearchWorkTag(vm.Entry, tag);
     }
 
     private void AuthorButton_OnClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Control { DataContext: NovelItemViewModel vm })
-            return;
-        if (TopLevel.GetTopLevel(this)?.ViewContainer is not { } viewContainer)
-            return;
-        viewContainer.CreateUserPage(vm.Entry.User.Id);
+        if (DataContext is NovelItemViewModel vm)
+            TopLevel.GetTopLevel(this)?.ViewContainer?.SearchWorkAuthor(vm.Entry, vm.Entry.User);
     }
 
     private void InputElement_OnPointerEntered(object? sender, PointerEventArgs e)

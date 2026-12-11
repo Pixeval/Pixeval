@@ -21,7 +21,7 @@ public sealed class WorkListBox : ListBox
     {
         var needsContainer = base.NeedsContainerOverride(item, index, out recycleKey);
         if (needsContainer)
-            recycleKey = this.FindDataTemplate(item);
+            recycleKey = this.FindDataTemplate(item, ItemTemplate);
         return needsContainer;
     }
 
@@ -36,13 +36,16 @@ public sealed class WorkListBox : ListBox
         var card = container.GetValue(ItemProperty);
         if (card is null)
         {
-            card = this.FindDataTemplate(item)?.Build(item) as WorkItem
+            card = this.FindDataTemplate(item, ItemTemplate)?.Build(item) as WorkItem
                 ?? throw new InvalidOperationException("Work list templates must create a WorkItem.");
             container.SetValue(ItemProperty, card);
         }
 
         card.DataContext = item;
-        ((ListBoxItem) container).Content = card;
+        var listItem = (ListBoxItem) container;
+        listItem.Content = card;
+        // The container presents the card we already built with ItemTemplate.
+        listItem.ContentTemplate = null;
         base.PrepareContainerForItemOverride(container, item, index);
     }
 

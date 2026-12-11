@@ -119,6 +119,7 @@ public class SettingsPageViewModel : ViewModelBase
                     .Int(t => t.IllustrationGridItemSize, 50, 1000, 10)
                     .Int(t => t.IllustrationGridLineSize, 50, 1000, 10)
                     .Int(t => t.IllustrationMasonryColumnWidth, 50, 1000, 10))
+                .Enum(t => t.EHentaiLayoutType, ehentai.Add)
                 .Enum(t => t.BrowseMode)
                 .Enum(t => t.BrowseDirection)
                 .MultiValues(t => t.AutoPlay, entries => entries

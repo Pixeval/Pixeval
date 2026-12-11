@@ -67,12 +67,12 @@ public sealed class EHentaiSearchCompletionTest
                 await opened.Task.WaitAsync(TimeSpan.FromSeconds(5));
                 Assert.IsNotNull(list);
                 CollectionAssert.AreEqual(
-                    translated ? new[] { "示例一", "示例二" } : new[] { "artist:sample one", "artist:sample two" },
+                    translated ? new[] { "示例一", "示例二" } : new[] { "a:sample one", "a:sample two" },
                     list.Items.Cast<SearchCompletionItem>().Select(item => item.Title).ToArray());
                 if (translated)
                 {
                     CollectionAssert.AreEqual(
-                        new[] { "artist:sample one", "artist:sample two" },
+                        new[] { "a:sample one", "a:sample two" },
                         list.Items.Cast<SearchCompletionItem>().Select(item => item.Subtitle).ToArray());
                 }
                 if (click)
@@ -103,7 +103,7 @@ public sealed class EHentaiSearchCompletionTest
                     Press(PhysicalKey.Enter);
                 }
                 Dispatcher.UIThread.RunJobs();
-                var expected = prefix + (click ? "artist:\"sample two$\" " : "artist:\"sample one$\" ");
+                var expected = prefix + (click ? "a:\"sample two$\" " : "a:\"sample one$\" ");
                 Assert.AreEqual(expected, textBox.Text);
                 Assert.AreEqual(expected, model.SearchText);
                 Assert.AreEqual(expected.Length, textBox.CaretIndex);

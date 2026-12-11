@@ -29,7 +29,7 @@ public sealed class GalleryTagInputTests
         Assert.AreEqual(keyword, input.Keyword);
 
         var tag = new GallerySearchTag("language", "japanese");
-        Assert.AreEqual(prefix + "language:\"japanese$\" ", input.Complete(tag));
+        Assert.AreEqual(prefix + "l:\"japanese$\" ", input.Complete(tag));
     }
 
     [TestMethod]
@@ -37,6 +37,19 @@ public sealed class GalleryTagInputTests
     {
         var input = GalleryTagInput.ParseTerms("prefix exam")[^1];
         Assert.AreEqual("prefix tag:\"example$\" ", input.Complete(new GallerySearchTag("", "example")));
+    }
+
+    [TestMethod]
+    [DataRow("female", "f")]
+    [DataRow("f", "f")]
+    [DataRow("cosplayer", "cos")]
+    [DataRow("location", "loc")]
+    [DataRow("mixed", "x")]
+    [DataRow("series", "p")]
+    [DataRow("temp", "temp")]
+    public void GeneratedSearchUsesTheShortestNamespaceAndAnExactTag(string category, string expected)
+    {
+        Assert.AreEqual($"{expected}:\"two words$\"", GalleryTagInput.ToSearchTerm(new(category, "two words")));
     }
 
     [TestMethod]
@@ -81,6 +94,6 @@ public sealed class GalleryTagInputTests
         var inputs = GalleryTagInput.ParseTerms("artbook -a:van go");
         Assert.AreSequenceEqual(["van go", "go"], inputs.Select(input => input.Keyword));
         Assert.AreEqual("artist", inputs[0].Namespace);
-        Assert.AreEqual("artbook -artist:\"van gogh$\" ", inputs[0].Complete(new("artist", "van gogh")));
+        Assert.AreEqual("artbook -a:\"van gogh$\" ", inputs[0].Complete(new("artist", "van gogh")));
     }
 }

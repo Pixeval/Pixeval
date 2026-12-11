@@ -6,10 +6,7 @@
     xmlns:converters="using:Pixeval.Views.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:fluent="using:FluentIcons.Avalonia"
-    xmlns:markup="using:FluentIcons.Avalonia.Markup"
-    xmlns:markup1="using:Pixeval.Views.Markup"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:pixeval="using:Pixeval"
     xmlns:utilities="using:Pixeval.Utilities"
     xmlns:viewModels="using:Pixeval.ViewModels"
     xmlns:work="using:Pixeval.Views.Work"
@@ -22,77 +19,7 @@
     mc:Ignorable="d"
     d:DesignHeight="250"
     d:DesignWidth="300">
-    <ContentControl ClipToBounds="True">
-        <ContentControl.ContextMenu>
-            <ContextMenu Opening="WorkMenu_OnOpening">
-                <MenuItem
-                    Command="{Binding BookmarkCommand}"
-                    CommandParameter="{Binding $self, Mode=OneTime}"
-                    ContextRequested="AddToBookmark_OnRightClick"
-                    Header="{I18N {x:Static pixeval:EntryItemResources.AddToBookmark}}"
-                    Icon="{markup1:SymbolIconEx Heart,
-                                                IconVariant={Binding IsBookmarkedDisplay,
-                                                                     Converter={x:Static converters:PixevalConverters.StateToIconVariant}}}"
-                    IsVisible="{Binding IsBookmarkSupported}" />
-                <MenuItem
-                    Command="{Binding AddToWatchLaterCommand}"
-                    CommandParameter="{Binding $self, Mode=OneTime}"
-                    Header="{I18N {x:Static pixeval:EntryItemResources.AddToWatchLater}}"
-                    Icon="{markup1:SymbolIconEx Clock,
-                                                IconVariant={Binding IsInWatchLater,
-                                                                     Converter={x:Static converters:PixevalConverters.BoolToIconVariant}}}" />
-                <MenuItem
-                    Click="OpenUserInfoPage_OnClicked"
-                    Header="{I18N {x:Static pixeval:EntryItemResources.OpenUserInfoPage}}"
-                    Icon="{markup:SymbolIcon Person}" />
-                <MenuItem
-                    Command="{Binding FollowAuthorCommand}"
-                    CommandParameter="{Binding #WorkItemRoot, Mode=OneTime}"
-                    Header="{I18N {x:Static pixeval:EntryItemResources.FollowAuthor}}"
-                    Icon="{markup1:SymbolIconEx PersonAdd,
-                                                IconVariant={Binding IsAuthorFollowed,
-                                                                     Converter={x:Static converters:PixevalConverters.BoolToIconVariant}}}"
-                    IsVisible="{Binding CanBlockAuthor}" />
-                <MenuItem
-                    Click="BlockAuthor_OnClicked"
-                    Header="{I18N {x:Static pixeval:BlockedContentResources.BlockAuthor}}"
-                    Icon="{markup:SymbolIcon PersonProhibited}"
-                    IsVisible="{Binding CanBlockAuthor}" />
-                <MenuItem
-                    Click="OpenSeriesPage_OnClicked"
-                    Header="{I18N {x:Static pixeval:EntryItemResources.OpenSeries}}"
-                    Icon="{markup:SymbolIcon SquareMultiple}"
-                    IsVisible="{Binding HasSeries}" />
-                <Separator />
-                <MenuItem
-                    Command="{Binding CopyCommand}"
-                    CommandParameter="{Binding #ThumbnailImage, Mode=OneTime}"
-                    Header="{I18N {x:Static pixeval:EntryItemResources.Copy}}"
-                    Icon="{markup:SymbolIcon Copy}"
-                    IsEnabled="{Binding #ThumbnailImage.(controls:Source.Loaded)}" />
-                <MenuItem
-                    Command="{Binding SaveCommand}"
-                    CommandParameter="{Binding $self, Mode=OneTime}"
-                    Header="{I18N {x:Static pixeval:EntryItemResources.Save}}"
-                    Icon="{markup:SymbolIcon Save}" />
-                <Separator />
-                <MenuItem
-                    Click="{x:Static utilities:AvaloniaHelper.LaunchUriTagInWebBrowser}"
-                    Header="{I18N {x:Static pixeval:EntryItemResources.OpenInWebBrowser}}"
-                    Icon="{markup:SymbolIcon GlobeArrowUp}"
-                    Tag="{Binding WebsiteUri}" />
-                <MenuItem
-                    Click="{x:Static utilities:AvaloniaHelper.CopyTagToClipboard}"
-                    Header="{I18N {x:Static pixeval:EntryItemResources.GenerateWebLink}}"
-                    Icon="{markup:SymbolIcon LinkMultiple}"
-                    Tag="{Binding WebsiteUri}" />
-                <MenuItem
-                    Click="{x:Static utilities:AvaloniaHelper.CopyTagToClipboard}"
-                    Header="{I18N {x:Static pixeval:EntryItemResources.GenerateLink}}"
-                    Icon="{markup:SymbolIcon Link}"
-                    Tag="{Binding AppUri}" />
-            </ContextMenu>
-        </ContentControl.ContextMenu>
+    <ContentControl x:Name="MenuTarget" ClipToBounds="True">
         <!--  Size the whole card by the artwork ratio so overlays cannot enlarge it.  -->
         <controls:ConstrainedBox
             x:Name="ThumbnailBounds"

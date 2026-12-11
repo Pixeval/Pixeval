@@ -85,10 +85,11 @@ internal sealed partial record GalleryTagInput(string Prefix, string? Namespace,
         var name => (name, null)
     };
 
-    public string Complete(GallerySearchTag tag)
-    {
-        if (tag.Namespace.Length is 0)
-            tag = tag with { Namespace = "tag" };
-        return Prefix + tag.ToSearchTerm() + " ";
-    }
+    public static string GetSearchNamespace(string value) =>
+        value.Length is 0 ? "tag" : GetNamespace(value).Abbreviation ?? value;
+
+    public static string ToSearchTerm(GallerySearchTag tag) =>
+        (tag with { Namespace = GetSearchNamespace(tag.Namespace) }).ToSearchTerm();
+
+    public string Complete(GallerySearchTag tag) => Prefix + ToSearchTerm(tag) + " ";
 }

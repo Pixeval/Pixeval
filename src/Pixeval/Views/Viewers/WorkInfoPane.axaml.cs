@@ -12,15 +12,13 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using Emaki;
-using Mako.Global.Enum;
-using Mako.Model;
 using Microsoft.Extensions.DependencyInjection;
 using Misaki;
 using Pixeval.AppManagement;
 using Pixeval.Models.Blocking;
 using Pixeval.Models.Galleries;
 using Pixeval.Utilities;
-using Pixeval.Views.Search;
+using Pixeval.Views.ViewContainers;
 
 namespace Pixeval.Views.Viewers;
 
@@ -65,7 +63,7 @@ public class WorkInfoPane : TemplatedControl
         set => SetValue(ArtworkInfoProperty, value);
     }
 
-    public IAsyncRelayCommand<IUser?> OpenAuthorCommand { get; }
+    public IRelayCommand<IUser?> OpenAuthorCommand { get; }
 
     public IRelayCommand<ITag?> OpenTagCommand { get; }
 
@@ -75,7 +73,7 @@ public class WorkInfoPane : TemplatedControl
 
     public WorkInfoPane()
     {
-        OpenAuthorCommand = new AsyncRelayCommand<IUser?>(OpenAuthorAsync);
+        OpenAuthorCommand = new RelayCommand<IUser?>(OpenAuthor);
         OpenTagCommand = new RelayCommand<ITag?>(OpenTag);
         BlockTagCommand = new RelayCommand<ITag?>(BlockTag);
         BlockUserCommand = new RelayCommand<IUser?>(BlockUser);
@@ -131,39 +129,16 @@ public class WorkInfoPane : TemplatedControl
             TagGroups = tags;
     }
 
-    private async Task OpenAuthorAsync(IUser? user)
+    private void OpenAuthor(IUser? user)
     {
-        if (TopLevel.GetTopLevel(this) is not { Launcher: { } launcher, ViewContainer: { } viewContainer }
-            || user is null)
-            return;
-
-        if (user is UserInfo info)
-            viewContainer.CreateUserPage(info.Id);
-        else
-            await launcher.LaunchUriAsync(user.WebsiteUri);
+        if (ArtworkInfo is { } entry && user is not null)
+            TopLevel.GetTopLevel(this)?.ViewContainer?.SearchWorkAuthor(entry, user);
     }
 
     private void OpenTag(ITag? tag)
     {
-        if (tag is null || TopLevel.GetTopLevel(this)?.ViewContainer is not { } viewContainer)
-            return;
-
-        if (ArtworkInfo is Gallery)
-        {
-            var searchTag = new GallerySearchTag(string.IsNullOrEmpty(tag.Category.Name) ? "tag" : tag.Category.Name, tag.Name);
-            var query = searchTag.ToSearchTerm();
-            App.AppViewModel.HistoryPersistHelper.AddSearchHistory(query, IPlatformInfo.EHentai);
-            viewContainer.NavigateTo(new WorkSearchResultPage(new GallerySearchOptions { Keyword = query }));
-            return;
-        }
-
-        if (ArtworkInfo is not IWorkEntry entry)
-            return;
-
-        var type = entry is Illustration ? SimpleWorkType.Illustration : SimpleWorkType.Novel;
-        App.AppViewModel.HistoryPersistHelper.RememberPixivTagTranslation(tag.Name, tag.TranslatedName);
-        App.AppViewModel.HistoryPersistHelper.AddSearchHistory(tag.Name);
-        viewContainer.NavigateTo(new WorkSearchResultPage(tag.Name, type));
+        if (ArtworkInfo is { } entry && tag is not null)
+            TopLevel.GetTopLevel(this)?.ViewContainer?.SearchWorkTag(entry, tag);
     }
 
     private void BlockTag(ITag? tag)

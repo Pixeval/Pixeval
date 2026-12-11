@@ -12,6 +12,7 @@ using Avalonia.Rendering.Composition;
 using Avalonia.VisualTree;
 using Mako.Global.Enum;
 using Mako.Model;
+using Pixeval.Controls;
 using Pixeval.Utilities;
 using Pixeval.ViewModels;
 using Pixeval.Views.Entry;
@@ -21,6 +22,20 @@ namespace Pixeval.Views.Work;
 
 public class WorkItem : EntryItem, IWorkAnimatable
 {
+    protected void AttachIllustrationMenu(Control target, Image thumbnail)
+    {
+        var menu = new IllustrationItemMenu();
+        menu.Opening += WorkMenu_OnOpening;
+        menu.BookmarkItem.ContextRequested += AddToBookmark_OnRightClick;
+        menu.OpenUserItem.Click += OpenUserInfoPage_OnClicked;
+        menu.BlockAuthorItem.Click += BlockAuthor_OnClicked;
+        menu.SeriesItem.Click += OpenSeriesPage_OnClicked;
+        menu.FollowAuthorItem.CommandParameter = this;
+        menu.CopyThumbnailItem.CommandParameter = thumbnail;
+        menu.CopyThumbnailItem[!IsEnabledProperty] = thumbnail[!Source.LoadedProperty];
+        target.ContextMenu = menu;
+    }
+
     internal virtual void Recycle()
     {
         foreach (var descendant in this.GetLogicalDescendants())
@@ -50,17 +65,17 @@ public class WorkItem : EntryItem, IWorkAnimatable
             work.FollowAuthorCommand.NotifyCanExecuteChanged();
     }
 
-    protected void AddToBookmark_OnRightClick(object sender, ContextRequestedEventArgs e)
+    protected void AddToBookmark_OnRightClick(object? sender, ContextRequestedEventArgs e)
     {
         RequestAddToBookmark?.Invoke(this, (IWorkViewModel) DataContext!);
     }
 
-    protected void OpenUserInfoPage_OnClicked(object sender, RoutedEventArgs e)
+    protected void OpenUserInfoPage_OnClicked(object? sender, RoutedEventArgs e)
     {
         RequestOpenUserInfoPage?.Invoke(this, (IWorkViewModel) DataContext!);
     }
 
-    protected void BlockAuthor_OnClicked(object sender, RoutedEventArgs e)
+    protected void BlockAuthor_OnClicked(object? sender, RoutedEventArgs e)
     {
         RequestBlockAuthor?.Invoke(this, (IWorkViewModel) DataContext!);
     }
