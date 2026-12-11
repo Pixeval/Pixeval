@@ -5,7 +5,6 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Themes.Fluent2;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Pixeval.Controls;
@@ -31,9 +30,8 @@ public sealed class MarkdownScrollChainingTest
             try
             {
                 window.Show();
-                window.UpdateLayout();
-                Dispatcher.UIThread.RunJobs();
-                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                using var frame = window.CaptureRenderedFrame();
+                Assert.IsNotNull(frame);
                 var viewers = markdown.GetVisualDescendants().OfType<ScrollViewer>().ToArray();
                 var code = viewers.Single(view => view.Classes.Contains("CodeBlock"));
                 var document = viewers.First();
@@ -42,15 +40,14 @@ public sealed class MarkdownScrollChainingTest
                     viewer.IsScrollInertiaEnabled = false;
                 Assert.IsTrue(code.Extent.Width <= code.Viewport.Width);
                 Assert.IsTrue(document.Extent.Height > document.Viewport.Height);
-                var point = code.TranslatePoint(new(20, 10), window)!.Value;
+                var content = Assert.IsInstanceOfType<Control>(code.Content);
+                var point = content.TranslatePoint(new Rect(content.Bounds.Size).Center, window)!.Value;
                 Assert.IsInstanceOfType<ScrollViewerPresenter>(code.Presenter);
                 Assert.IsTrue(code.IsScrollChainingEnabled);
                 var hit = (Visual) window.InputHitTest(point)!;
                 Assert.Contains(code, hit.GetVisualAncestors().ToArray());
 
                 window.MouseWheel(point, new Vector(0, -1));
-                Dispatcher.UIThread.RunJobs();
-                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
 
                 Assert.IsTrue(document.Offset.Y > 0, $"Code={code.Offset}, Document={document.Offset}");
             }

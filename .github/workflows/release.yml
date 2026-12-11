@@ -178,7 +178,7 @@ jobs:
             printf 'No previous Velopack package was found; skipping delta generation for %s.\n' "$RUNTIME"
           fi
 
-          if ! dotnet tool install --tool-path "$vpk_directory" vpk --version 1.2.0; then
+          if ! dotnet tool install --tool-path "$vpk_directory" vpk --version 1.2.161; then
             printf 'Velopack CLI installation failed.\n' >&2
             exit 1
           fi
@@ -327,7 +327,7 @@ jobs:
             printf 'No previous Velopack package was found; skipping delta generation for %s.\n' "$RUNTIME"
           fi
 
-          if ! dotnet tool install --tool-path "$vpk_directory" vpk --version 1.2.0; then
+          if ! dotnet tool install --tool-path "$vpk_directory" vpk --version 1.2.161; then
             printf 'Velopack CLI installation failed.\n' >&2
             exit 1
           fi
@@ -591,7 +591,7 @@ jobs:
           RUNTIME: ${{ matrix.runtime }}
         run: |
           $vpkDirectory = Join-Path $env:RUNNER_TEMP "vpk"
-          dotnet tool install --tool-path $vpkDirectory vpk --version 1.2.0
+          dotnet tool install --tool-path $vpkDirectory vpk --version 1.2.161
           if ($LASTEXITCODE -ne 0) {
             throw "Velopack CLI installation failed with exit code $LASTEXITCODE."
           }

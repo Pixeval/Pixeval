@@ -200,7 +200,7 @@ jobs:
           path: artifacts/windows-bundle
 
       - name: Install Microsoft Store CLI
-        uses: microsoft/microsoft-store-apppublisher@v1.3
+        uses: microsoft/microsoft-store-apppublisher@v1.4
 
       - name: Configure Microsoft Store credentials
         shell: pwsh

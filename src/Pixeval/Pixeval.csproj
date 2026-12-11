@@ -43,16 +43,16 @@
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 		<PackageReference Include="FluentIcons.Avalonia" Version="$(FluentIconsVersion)" />
 		<PackageReference Include="Markdown.Avalonia" Version="12.0.2" />
-		<PackageReference Include="SharpYaml" Version="3.17.0" />
+		<PackageReference Include="SharpYaml" Version="3.18.0" />
 		<PackageReference Include="Shirasagi0012.SmoothScroll.Avalonia" Version="12.0.0.1" />
 		<PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
-		<PackageReference Include="Svg.Controls.Skia.Avalonia" Version="12.0.0.17" />
+		<PackageReference Include="Svg.Controls.Skia.Avalonia" Version="12.2.0.1" />
 		<PackageReference Include="TabView.Avalonia" Version="2.0.1" />
 		<PackageReference Include="Velopack" Version="1.2.161" />
         
-        <PackageReference Include="SkiaSharp" Version="4.156.1" />
-		<PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.156.1" />
-		<PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" Version="4.156.1" />
+        <PackageReference Include="SkiaSharp" Version="4.159.0" />
+		<PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0" />
+		<PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" Version="4.159.0" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -1,10 +1,10 @@
 {
   "sdk": {
-    "version": "11.0.100",
+    "version": "11.0.101",
     "rollForward": "latestPatch"
   },
   "msbuild-sdks": {
-    "PublishWithSatoriGC": "11.0.0-satori.42242472725.2"
+    "PublishWithSatoriGC": "11.0.2-satori.48733477142.1"
   },
   "test": {
     "runner": "Microsoft.Testing.Platform"
