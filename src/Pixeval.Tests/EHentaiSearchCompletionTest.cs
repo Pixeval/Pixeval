@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -22,14 +23,27 @@ namespace Pixeval.Tests;
 [DoNotParallelize]
 public sealed class EHentaiSearchCompletionTest
 {
+    private readonly DirectoryInfo _tagCache = Directory.CreateTempSubdirectory();
+
+    [TestCleanup]
+    public void Cleanup() => _tagCache.Delete(true);
+
     [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public Task AcceptingAnOfficialSuggestionCompletesTheActiveTermWithoutSearching(bool click) =>
+    [DataRow(false, "artbook -", false)]
+    [DataRow(true, "artbook -", false)]
+    [DataRow(false, "", true)]
+    [DataRow(true, "artbook -", true)]
+    public Task AcceptingASuggestionShowsItsLabelAndSearchesForTheOriginalTag(bool click, string prefix, bool translated) =>
         EHentaiNavigationTest.WithApplicationAsync(async () =>
         {
-            const string input = "artbook -artist:sam";
-            App.AppViewModel.AppSettings.SearchSettings.EnableEHentaiTagTranslation = false;
+            var input = prefix + "artist:sam";
+            if (translated)
+            {
+                var release = EHentaiTagServiceTest.CreateRelease(
+                    """[{"namespace":"artist","data":{"sample one":{"name":"示例一"},"sample two":{"name":"示例二"}}}]""");
+                await File.WriteAllBytesAsync(Path.Combine(_tagCache.FullName, "db.text.json.gz"), release);
+            }
+            App.AppViewModel.AppSettings.SearchSettings.EnableEHentaiTagTranslation = translated;
             var model = new SearchPageViewModel { SelectedTarget = SearchTarget.EHentai };
             var page = new SearchPage { DataContext = model };
             var box = page.SearchAutoCompleteBox;
@@ -53,8 +67,14 @@ public sealed class EHentaiSearchCompletionTest
                 await opened.Task.WaitAsync(TimeSpan.FromSeconds(5));
                 Assert.IsNotNull(list);
                 CollectionAssert.AreEqual(
-                    new[] { "artist:sample one", "artist:sample two" },
-                    list.Items.Cast<SearchCompletionItem>().Select(item => item.Text).ToArray());
+                    translated ? new[] { "示例一", "示例二" } : new[] { "artist:sample one", "artist:sample two" },
+                    list.Items.Cast<SearchCompletionItem>().Select(item => item.Title).ToArray());
+                if (translated)
+                {
+                    CollectionAssert.AreEqual(
+                        new[] { "artist:sample one", "artist:sample two" },
+                        list.Items.Cast<SearchCompletionItem>().Select(item => item.Subtitle).ToArray());
+                }
                 if (click)
                 {
                     await Dispatcher.Yield();
@@ -83,7 +103,7 @@ public sealed class EHentaiSearchCompletionTest
                     Press(PhysicalKey.Enter);
                 }
                 Dispatcher.UIThread.RunJobs();
-                var expected = click ? "artbook -artist:\"sample two$\" " : "artbook -artist:\"sample one$\" ";
+                var expected = prefix + (click ? "artist:\"sample two$\" " : "artist:\"sample one$\" ");
                 Assert.AreEqual(expected, textBox.Text);
                 Assert.AreEqual(expected, model.SearchText);
                 Assert.AreEqual(expected.Length, textBox.CaretIndex);
@@ -104,7 +124,7 @@ public sealed class EHentaiSearchCompletionTest
             {
                 window.Close();
             }
-        }, handler: new SuggestionHandler());
+        }, handler: new SuggestionHandler(), tagCacheDirectory: _tagCache.FullName);
 
     private sealed class SuggestionHandler : HttpMessageHandler
     {

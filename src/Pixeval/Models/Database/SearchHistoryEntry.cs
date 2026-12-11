@@ -21,8 +21,6 @@ public class SearchHistoryEntry : HistoryEntry
     [Indexed(PlatformValueIndex, 1, Unique = true)]
     public string Value { get; init; } = "";
 
-    public string? TranslatedName { get; init; }
-
     public DateTime Time { get; init; }
 
     internal (string Platform, string Value) Key => (Platform, Value);

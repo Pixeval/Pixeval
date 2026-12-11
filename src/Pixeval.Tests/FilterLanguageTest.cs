@@ -98,20 +98,21 @@ public sealed class FilterLanguageTest
     }
 
     [TestMethod]
-    public void TagValueCompletionProviderShouldOverrideSyntaxExample()
+    [DataRow("#to")]
+    [DataRow("#东")]
+    public void TagValueCompletionProviderShouldOverrideSyntaxExample(string query)
     {
         var result = _Language.Analyze(
-            "#to",
-            3,
+            query,
+            query.Length,
             static context => context.Match.Syntax.Key == "Tag"
-                ? new FilterCompletionDefinition[] { new("tag:touhou", "touhou", "touhou", "东方") }
+                ? new FilterCompletionDefinition[] { new("tag:touhou", "东方", "touhou", "touhou") }
                 : []);
 
-        Assert.Contains(t => t.DisplayText == "touhou", result.Completions);
         Assert.DoesNotContain(t => t.DisplayText == "#tag", result.Completions);
-        var completion = result.Completions.Single(t => t.DisplayText == "touhou");
+        var completion = result.Completions.Single(t => t.DisplayText == "东方");
         Assert.AreEqual("touhou", completion.InsertText);
-        Assert.AreEqual(FilterTextSpan.FromBounds(1, 3), completion.ReplacementSpan);
+        Assert.AreEqual(FilterTextSpan.FromBounds(1, query.Length), completion.ReplacementSpan);
     }
 
     [TestMethod]

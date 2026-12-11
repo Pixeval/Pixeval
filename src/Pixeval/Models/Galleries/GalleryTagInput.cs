@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Emaki;
+using Emaki.TagTranslation;
 
 namespace Pixeval.Models.Galleries;
 
@@ -14,6 +15,26 @@ internal sealed partial record GalleryTagInput(string Prefix, string? Namespace,
 
     [GeneratedRegex("""(?:[^\s"]+|"[^"]*"?)+""")]
     private static partial Regex Terms { get; }
+
+    public static string FormatForDisplay(string query, TagDatabase? database) => Terms.Replace(query, term =>
+    {
+        var token = term.Value;
+        var qualified = token.TrimStart('-', '~');
+        var colon = qualified.IndexOf(':');
+        if (colon < 1)
+            return token;
+
+        var (ns, abbreviation) = GetNamespace(qualified[..colon]);
+        if (abbreviation is null)
+            return token;
+
+        var value = qualified[(colon + 1)..];
+        var name = value.TrimStart('"').TrimEnd('"', '$');
+        if (name.Length > 0 && database?.Find(ns, name) is { } tag)
+            value = tag.TranslatedName;
+        var modifier = token[..(token.Length - qualified.Length)];
+        return modifier + abbreviation + ":" + value;
+    });
 
     public static IReadOnlyList<GalleryTagInput> ParseTerms(string query)
     {
@@ -32,7 +53,7 @@ internal sealed partial record GalleryTagInput(string Prefix, string? Namespace,
 
             var start = term.Index + term.Length - value.Length;
             var colon = value.StartsWith('"') ? -1 : value.IndexOf(':');
-            var ns = colon > 0 ? ExpandNamespace(value[..colon]) : null;
+            var ns = colon > 0 ? GetNamespace(value[..colon]).Name : null;
             var keyword = (ns is null ? value : value[(colon + 1)..]).Trim('"');
             if (keyword.Length is 0 || keyword.EndsWith('$'))
                 break;
@@ -46,21 +67,22 @@ internal sealed partial record GalleryTagInput(string Prefix, string? Namespace,
         return inputs;
     }
 
-    private static string ExpandNamespace(string value) => value.ToLowerInvariant() switch
+    private static (string Name, string? Abbreviation) GetNamespace(string value) => value.ToLowerInvariant() switch
     {
-        "a" => "artist",
-        "c" or "char" => "character",
-        "cos" => "cosplayer",
-        "f" => "female",
-        "g" or "circle" => "group",
-        "l" or "lang" => "language",
-        "loc" => "location",
-        "m" => "male",
-        "x" => "mixed",
-        "o" => "other",
-        "p" or "series" => "parody",
-        "r" => "reclass",
-        var name => name
+        "artist" or "a" => ("artist", "a"),
+        "character" or "c" or "char" => ("character", "c"),
+        "cosplayer" or "cos" => ("cosplayer", "cos"),
+        "female" or "f" => ("female", "f"),
+        "group" or "g" or "circle" => ("group", "g"),
+        "language" or "l" or "lang" => ("language", "l"),
+        "location" or "loc" => ("location", "loc"),
+        "male" or "m" => ("male", "m"),
+        "mixed" or "x" => ("mixed", "x"),
+        "other" or "o" => ("other", "o"),
+        "parody" or "p" or "series" => ("parody", "p"),
+        "reclass" or "r" => ("reclass", "r"),
+        "temp" => ("temp", "temp"),
+        var name => (name, null)
     };
 
     public string Complete(GallerySearchTag tag)

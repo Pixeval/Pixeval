@@ -1,6 +1,7 @@
 // Copyright (c) Pixeval.
 // Licensed under the GPL-3.0 License.
 
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net;
@@ -58,6 +59,9 @@ public static partial class PixevalConverters
     public static readonly FuncValueConverter<double, AspectRatio> ToAspectRatio = new(value => value);
 
     public static readonly EitherConverter EitherConverter = EitherConverter.Instance;
+
+    public static readonly FuncMultiValueConverter<object, string?> SearchTagName = new(
+        (IReadOnlyList<object?> values) => values is [string query, Func<string, string> resolve] ? resolve(query) : null);
 
     public static readonly FuncValueConverter<ISettingsEntry, Control?> SettingsEntryConverter = new(value => value is null ? null : SettingsEntryHelper.GetControl(value));
 

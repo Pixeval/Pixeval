@@ -83,7 +83,7 @@ public sealed class EHentaiNavigationTest
                 Assert.AreEqual(ratingIndex, optionsPage.RatingBox.SelectedIndex);
 
                 var options = form.BuildOptions(new GallerySearchTag("language", "japanese").ToSearchTerm());
-                var page = new WorkSearchResultPage(options, "日语");
+                var page = new WorkSearchResultPage(options);
                 using var view = page.WorkContainer.WorkView;
                 var model = Assert.IsInstanceOfType<IllustrationViewViewModel>(view.DataContext);
                 Assert.IsFalse(page.SimpleWorkTypeComboBox.IsVisible);
@@ -119,6 +119,7 @@ public sealed class EHentaiNavigationTest
                 var submit = Assert.IsInstanceOfType<Button>(page.SearchAutoCompleteBox.InnerRightContent);
                 submit.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Assert.AreEqual(1, host.Searches);
+                Assert.AreEqual(I18NManager.GetResource(MainPageResources.SearchResultFormatted, "E-Hentai"), host.LastSearchHeader);
                 Assert.IsEmpty(model.SearchTags);
 
                 page.SearchAutoCompleteBox.Text = "artbook";
@@ -233,7 +234,8 @@ public sealed class EHentaiNavigationTest
     internal static async Task WithApplicationAsync(
         Func<Task> verify,
         string? expectedRating = null,
-        HttpMessageHandler? handler = null)
+        HttpMessageHandler? handler = null,
+        string? tagCacheDirectory = null)
     {
         await using var session = HeadlessUnitTestSession.StartNew(typeof(IllustrationItemLayoutTest.IllustrationTestApplication));
         _ = await session.Dispatch<bool>(async () =>
@@ -248,7 +250,7 @@ public sealed class EHentaiNavigationTest
                 .AddSingleton(database)
                 .AddSingleton(logger)
                 .AddSingleton(_ => new ExtensionService(logger, settings, loadInstalledHosts: false))
-                .AddSingleton(new EHentaiTagService(new TagDatabaseStore(http, Path.GetTempPath()), client, settings.SearchSettings, logger))
+                .AddSingleton(new EHentaiTagService(new TagDatabaseStore(http, tagCacheDirectory ?? Path.GetTempPath()), client, settings.SearchSettings, logger))
                 .AddKeyedSingleton<IDownloadHttpClientService>(IPlatformInfo.Pixiv, client)
                 .AddSingleton<DownloadHistoryPersistentManager>()
                 .AddSingleton<SubscriptionDownloadHistoryPersistentManager>()
@@ -284,8 +286,11 @@ public sealed class EHentaiNavigationTest
 
         public int Searches { get; private set; }
 
+        public string? LastSearchHeader { get; private set; }
+
         public override void NavigateTo(Page page, bool removeCurrentPage = false)
         {
+            LastSearchHeader = page.Header as string;
             Assert.IsInstanceOfType<WorkSearchResultPage>(page).WorkContainer.WorkView.Dispose();
             ++Searches;
         }

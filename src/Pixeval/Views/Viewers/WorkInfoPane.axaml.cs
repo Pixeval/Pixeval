@@ -151,10 +151,9 @@ public class WorkInfoPane : TemplatedControl
         if (ArtworkInfo is Gallery)
         {
             var searchTag = new GallerySearchTag(string.IsNullOrEmpty(tag.Category.Name) ? "tag" : tag.Category.Name, tag.Name);
-            var options = new GallerySearchOptions { Tags = [searchTag] };
-            var title = string.IsNullOrEmpty(tag.TranslatedName) ? tag.Name : tag.TranslatedName;
-            App.AppViewModel.HistoryPersistHelper.AddSearchHistory(searchTag.ToSearchTerm(), tag.TranslatedName, IPlatformInfo.EHentai);
-            viewContainer.NavigateTo(new WorkSearchResultPage(options, title));
+            var query = searchTag.ToSearchTerm();
+            App.AppViewModel.HistoryPersistHelper.AddSearchHistory(query, IPlatformInfo.EHentai);
+            viewContainer.NavigateTo(new WorkSearchResultPage(new GallerySearchOptions { Keyword = query }));
             return;
         }
 
@@ -162,7 +161,8 @@ public class WorkInfoPane : TemplatedControl
             return;
 
         var type = entry is Illustration ? SimpleWorkType.Illustration : SimpleWorkType.Novel;
-        App.AppViewModel.HistoryPersistHelper.AddSearchHistory(tag.Name, tag.TranslatedName);
+        App.AppViewModel.HistoryPersistHelper.RememberPixivTagTranslation(tag.Name, tag.TranslatedName);
+        App.AppViewModel.HistoryPersistHelper.AddSearchHistory(tag.Name);
         viewContainer.NavigateTo(new WorkSearchResultPage(tag.Name, type));
     }
 

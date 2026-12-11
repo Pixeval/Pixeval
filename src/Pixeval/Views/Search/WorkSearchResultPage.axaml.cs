@@ -3,13 +3,16 @@
 
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Emaki;
+using Emaki.TagTranslation;
 using Mako.Engine.Implements;
 using Mako.Global.Enum;
 using Mako.Model;
 using Microsoft.Extensions.DependencyInjection;
 using Pixeval.Controls;
 using Pixeval.I18N;
+using Pixeval.Models.Galleries;
 using Pixeval.ViewModels;
 
 namespace Pixeval.Views.Search;
@@ -38,12 +41,10 @@ public partial class WorkSearchResultPage : IconContentPage
     {
     }
 
-    public WorkSearchResultPage(GallerySearchOptions options, string? title)
+    public WorkSearchResultPage(GallerySearchOptions options)
     {
         InitializeComponent();
-        Header = I18NManager.GetResource(
-            MainPageResources.SearchResultFormatted,
-            string.IsNullOrWhiteSpace(title) ? "E-Hentai" : $"E-Hentai · {title}");
+        _ = SetGallerySearchHeaderAsync(options.Keyword);
         var client = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiClient>();
         WorkContainer.ResetEngine(client.SearchAsync(options));
     }
@@ -56,7 +57,7 @@ public partial class WorkSearchResultPage : IconContentPage
         IWorkViewViewModel? viewModel = null)
     {
         InitializeComponent();
-        Header = I18NManager.GetResource(MainPageResources.SearchResultFormatted, searchText);
+        SetSearchHeader(App.AppViewModel.HistoryPersistHelper.GetPixivTagDisplayName(searchText));
         SimpleWorkTypeComboBox.SelectedValue = preferredType;
         _illustrationArguments = illustrationSearchArguments;
         _novelArguments = novelSearchArguments;
@@ -70,6 +71,26 @@ public partial class WorkSearchResultPage : IconContentPage
             WorkContainer.SetViewModel(viewModel);
         else
             ChangeSource();
+    }
+
+    private void SetSearchHeader(string text) => Header = string.IsNullOrWhiteSpace(text)
+        ? I18NManager.GetResource(MainPageResources.Tab.Search)
+        : I18NManager.GetResource(MainPageResources.SearchResultFormatted, text);
+
+    private async Task SetGallerySearchHeaderAsync(string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            SetSearchHeader("E-Hentai");
+            return;
+        }
+
+        var loading = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiTagService>().PrepareDatabaseAsync();
+        if (!loading.IsCompletedSuccessfully)
+            SetHeader(null);
+        SetHeader(await loading);
+
+        void SetHeader(TagDatabase? database) => SetSearchHeader($"E-Hentai · {GalleryTagInput.FormatForDisplay(query, database)}");
     }
 
     private void WorkTypeComboBox_OnSelectionChanged(SymbolComboBox sender, EventArgs e)

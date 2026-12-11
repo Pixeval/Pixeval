@@ -214,12 +214,12 @@ public sealed class ArtworkHistoryPersistentManagerTest
         var first = manager.Upsert(new()
         {
             Value = "query",
-            TranslatedName = "old"
+            Time = DateTime.UnixEpoch
         });
         var entry = new SearchHistoryEntry
         {
             Value = "query",
-            TranslatedName = "new"
+            Time = DateTime.UnixEpoch.AddDays(1)
         };
 
         var result = manager.Upsert(entry);
@@ -228,7 +228,7 @@ public sealed class ArtworkHistoryPersistentManagerTest
         Assert.AreNotEqual(first.HistoryEntryId, result.HistoryEntryId);
         Assert.AreNotEqual(0, result.HistoryEntryId);
         Assert.AreEqual(1, manager.Count);
-        Assert.AreEqual("new", manager.GetByValue("query")?.TranslatedName);
+        Assert.AreEqual(entry.Time, manager.GetByValue("query")?.Time);
     }
 
     [TestMethod]
@@ -260,18 +260,18 @@ public sealed class ArtworkHistoryPersistentManagerTest
         manager.AddOrUpdate(new()
         {
             Value = "same",
-            TranslatedName = "old"
+            Time = DateTime.UnixEpoch
         });
         manager.AddOrUpdate(new()
         {
             Value = "same",
-            TranslatedName = "new"
+            Time = DateTime.UnixEpoch.AddDays(1)
         });
 
         await using var enumerator = manager.StreamEntriesAsync().GetAsyncEnumerator();
 
         Assert.IsTrue(await enumerator.MoveNextAsync());
-        Assert.AreEqual("new", enumerator.Current.TranslatedName);
+        Assert.AreEqual(DateTime.UnixEpoch.AddDays(1), enumerator.Current.Time);
         Assert.IsFalse(await enumerator.MoveNextAsync());
         Assert.AreEqual(1, manager.Count);
     }

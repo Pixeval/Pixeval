@@ -30,7 +30,8 @@ public partial class NovelItem : WorkItem
             return;
         if (TopLevel.GetTopLevel(this)?.ViewContainer is not { } viewContainer)
             return;
-        App.AppViewModel.HistoryPersistHelper.AddSearchHistory(tag.Name, tag.TranslatedName);
+        App.AppViewModel.HistoryPersistHelper.RememberPixivTagTranslation(tag.Name, tag.TranslatedName);
+        App.AppViewModel.HistoryPersistHelper.AddSearchHistory(tag.Name);
         viewContainer.NavigateTo(new WorkSearchResultPage(tag.Name, SimpleWorkType.Novel));
     }
 

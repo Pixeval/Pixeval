@@ -176,7 +176,7 @@ public sealed class EHentaiTagServiceTest
         return new EHentaiTagService(new TagDatabaseStore(releaseHttp, _cache.FullName), client, settings, logger);
     }
 
-    private static byte[] CreateRelease(string data = """[{"namespace":"language","data":{"japanese":{"name":"日语"}}}]""")
+    internal static byte[] CreateRelease(string data = """[{"namespace":"language","data":{"japanese":{"name":"日语"}}}]""")
     {
         using var bytes = new MemoryStream();
         using (var gzip = new GZipStream(bytes, CompressionLevel.Fastest, true))

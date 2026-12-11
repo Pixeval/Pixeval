@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
@@ -23,6 +24,7 @@ public sealed class HistoryPersistHelper : IDisposable
     private readonly DownloadHistoryPersistentManager _downloadHistoryPersistentManager;
     private readonly SubscriptionDownloadHistoryPersistentManager _subscriptionDownloadHistoryPersistentManager;
     private readonly SearchHistoryPersistentManager _searchHistoryPersistentManager;
+    private readonly Dictionary<string, string> _pixivTagTranslations = [];
     private readonly WatchLaterPersistentManager _watchLaterPersistentManager;
     private readonly CancellationTokenSource _downloadRestoreCancellationTokenSource = new();
     private readonly HashSet<DownloadTaskKey> _removedDownloadHistoryKeys = [];
@@ -88,18 +90,100 @@ public sealed class HistoryPersistHelper : IDisposable
 
     public IArtworkHistorySource WatchLaterSource { get; }
 
-    public void AddSearchHistory(
-        string text,
-        string? translatedName = null,
-        string platform = IPlatformInfo.Pixiv)
+    public event Action? PixivTagTranslationsChanged;
+
+    public string GetPixivTagDisplayName(string query)
     {
-        if (string.IsNullOrWhiteSpace(text))
+        if (_pixivTagTranslations.Count is 0)
+            return query;
+
+        var translations = _pixivTagTranslations.GetAlternateLookup<ReadOnlySpan<char>>();
+        var longestName = _pixivTagTranslations.Keys.Max(name => name.Length);
+        var display = new StringBuilder(query.Length);
+        for (var index = 0; index < query.Length;)
+        {
+            if (query[index] is '"')
+            {
+                var close = query.IndexOf('"', index + 1);
+                if (close < 0)
+                {
+                    display.Append(query.AsSpan(index));
+                    break;
+                }
+
+                var content = query.AsSpan(index + 1, close - index - 1);
+                var name = content.TrimEnd('$');
+                if (translations.TryGetValue(name, out var translation))
+                {
+                    display.Append(translation);
+                    index = SkipExactSuffix(query, close + 1);
+                }
+                else
+                {
+                    display.Append(query.AsSpan(index, close - index + 1));
+                    index = close + 1;
+                }
+                continue;
+            }
+
+            if (IsBoundary(query[index]) || query[index] is '-' or '~' or '+')
+            {
+                display.Append(query[index++]);
+                continue;
+            }
+
+            var start = index;
+            while (index < query.Length && !IsBoundary(query[index]))
+                ++index;
+
+            var word = query.AsSpan(start, index - start);
+            if (word is "AND" or "OR" or "NOT")
+            {
+                display.Append(word);
+                continue;
+            }
+
+            // A Pixiv tag can contain spaces. Prefer the longest complete name at this position.
+            string? translatedName = null;
+            for (var end = start + Math.Min(query.Length - start, longestName); end >= index; --end)
+            {
+                if ((end == query.Length || IsBoundary(query[end]))
+                    && translations.TryGetValue(query.AsSpan(start, end - start), out translatedName))
+                {
+                    index = SkipExactSuffix(query, end);
+                    break;
+                }
+            }
+            display.Append(translatedName is null ? word : translatedName.AsSpan());
+        }
+        return display.ToString();
+
+        static int SkipExactSuffix(string query, int end) =>
+            end < query.Length && query[end] is '$' && (end + 1 == query.Length || IsBoundary(query[end + 1]))
+                ? end + 1
+                : end;
+
+        static bool IsBoundary(char character) => char.IsWhiteSpace(character) || character is '"' or '$' or '(' or ')' or '|';
+    }
+
+    public void RememberPixivTagTranslation(string name, string? translation)
+    {
+        if (string.IsNullOrWhiteSpace(translation) || name == translation || _pixivTagTranslations.GetValueOrDefault(name) == translation)
+            return;
+
+        _pixivTagTranslations[name] = translation;
+        PixivTagTranslationsChanged?.Invoke();
+    }
+
+    public void AddSearchHistory(string text, string platform = IPlatformInfo.Pixiv)
+    {
+        if (string.IsNullOrWhiteSpace(text)
+            || (platform is IPlatformInfo.Pixiv && App.AppViewModel.AppSettings.BrowsingExperienceSettings.PinnedTags.Contains(text)))
             return;
         var searchHistoryEntry = new SearchHistoryEntry
         {
             Platform = platform,
             Value = text,
-            TranslatedName = translatedName,
             Time = DateTime.UtcNow
         };
         _searchHistoryPersistentManager.AddOrUpdate(searchHistoryEntry);

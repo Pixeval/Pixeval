@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Pixeval.Controls"
+    xmlns:converters="using:Pixeval.Views.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:database="using:Pixeval.Models.Database"
     xmlns:enum="using:Mako.Global.Enum"
@@ -22,14 +23,24 @@
     d:DesignHeight="450"
     d:DesignWidth="800">
     <views:IconContentPage.Resources>
+        <DataTemplate x:DataType="x:String" x:Key="SearchTagTextTemplate">
+            <TextBlock VerticalAlignment="Bottom">
+                <TextBlock.Text>
+                    <MultiBinding Converter="{x:Static converters:PixevalConverters.SearchTagName}">
+                        <Binding />
+                        <Binding Path="$parent[search:SearchPage].((viewModels:SearchPageViewModel)DataContext).ResolveTagName" />
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
+        </DataTemplate>
         <DataTemplate x:DataType="search:SearchCompletionItem" x:Key="SearchCompletionTemplate">
             <StackPanel Margin="12,6" Spacing="1">
-                <TextBlock FontWeight="SemiBold" Text="{Binding Text}" />
+                <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
                 <TextBlock
                     FontSize="11"
                     Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                    IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                    Text="{Binding Description}"
+                    IsVisible="{Binding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    Text="{Binding Subtitle}"
                     TextTrimming="CharacterEllipsis" />
             </StackPanel>
         </DataTemplate>
@@ -83,12 +94,16 @@
                             <WrapPanel ItemSpacing="5" LineSpacing="5" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
-                    <ItemsControl.DataTemplates>
+                    <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type x:String}">
-                            <Button Click="PinnedTagButton_OnClick">
+                            <Button
+                                VerticalAlignment="Stretch"
+                                VerticalContentAlignment="Bottom"
+                                Click="PinnedTagButton_OnClick"
+                                ToolTip.Tip="{Binding}">
                                 <Button.Content>
                                     <StackPanel Orientation="Horizontal" Spacing="5">
-                                        <TextBlock Text="{Binding}" />
+                                        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource SearchTagTextTemplate}" />
                                         <fluent:SymbolIcon Symbol="Pin" />
                                     </StackPanel>
                                 </Button.Content>
@@ -106,17 +121,16 @@
                                 </Button.ContextMenu>
                             </Button>
                         </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                    <ItemsControl.DataTemplates>
                         <DataTemplate DataType="{x:Type database:SearchHistoryEntry}">
-                            <Button Click="SearchHistoryButton_OnClick">
-                                <Button.Content>
-                                    <StackPanel Orientation="Horizontal" Spacing="5">
-                                        <TextBlock Text="{Binding Value}" />
-                                        <TextBlock
-                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                            IsVisible="{Binding TranslatedName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                            Text="{Binding TranslatedName}" />
-                                    </StackPanel>
-                                </Button.Content>
+                            <Button
+                                VerticalAlignment="Stretch"
+                                VerticalContentAlignment="Bottom"
+                                Click="SearchHistoryButton_OnClick"
+                                Content="{Binding Value}"
+                                ContentTemplate="{StaticResource SearchTagTextTemplate}"
+                                ToolTip.Tip="{Binding Value}">
                                 <Button.ContextMenu>
                                     <ContextMenu>
                                         <MenuItem
@@ -176,16 +190,12 @@
                                     <DockPanel VerticalSpacing="5">
                                         <TextBlock
                                             HorizontalAlignment="Center"
+                                            controls:TranslatableTextBlockBehavior.IsEnabled="True"
+                                            controls:TranslatableTextBlockBehavior.PretranslatedText="{Binding TranslatedName}"
+                                            controls:TranslatableTextBlockBehavior.TextType="WorkTag"
                                             DockPanel.Dock="Top"
                                             MaxLines="2"
                                             Text="{Binding Tag}"
-                                            TextWrapping="WrapWithOverflow" />
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            DockPanel.Dock="Top"
-                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                            MaxLines="2"
-                                            Text="{Binding TranslatedName}"
                                             TextWrapping="WrapWithOverflow" />
                                         <Border ClipToBounds="True" CornerRadius="{StaticResource ControlCornerRadius}">
                                             <Image controls:Source.Cache="{Binding Illustration.ThumbnailUrls.Medium}" Stretch="UniformToFill" />

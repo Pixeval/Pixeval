@@ -1,6 +1,8 @@
 using System;
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Misaki;
+using Pixeval.Models.Database;
 using Pixeval.Models.Database.Managers;
 using SQLite;
 
@@ -9,6 +11,21 @@ namespace Pixeval.Tests;
 [TestClass]
 public sealed class SearchHistoryMigrationTest
 {
+    [TestMethod]
+    public void FreshTableStoresOnlyTheRawQueryAndHistoryMetadata()
+    {
+        using var db = new SQLiteConnection(":memory:");
+        _ = new SearchHistoryPersistentManager(db);
+        string[] columns =
+        [
+            nameof(SearchHistoryEntry.HistoryEntryId),
+            nameof(SearchHistoryEntry.Platform),
+            nameof(SearchHistoryEntry.Value),
+            nameof(SearchHistoryEntry.Time)
+        ];
+        Assert.AreSequenceEqual(columns, db.GetTableInfo(nameof(SearchHistoryEntry)).Select(column => column.Name), SequenceOrder.InAnyOrder);
+    }
+
     [TestMethod]
     public void UpgradePreservesPixivHistoryAndAllowsTheSameQueryOnEHentai()
     {
@@ -33,7 +50,7 @@ public sealed class SearchHistoryMigrationTest
         {
             Platform = IPlatformInfo.EHentai,
             Value = "cat",
-            TranslatedName = "old"
+            Time = time
         });
 
         var reopened = new SearchHistoryPersistentManager(db);
@@ -41,7 +58,7 @@ public sealed class SearchHistoryMigrationTest
         {
             Platform = IPlatformInfo.EHentai,
             Value = "cat",
-            TranslatedName = "new"
+            Time = time.AddDays(1)
         });
 
         Assert.AreEqual(2, reopened.Count);
@@ -51,7 +68,7 @@ public sealed class SearchHistoryMigrationTest
             Value = "cat"
         }));
         Assert.AreEqual(ehEntry.HistoryEntryId, reopened.GetByValue("cat", IPlatformInfo.EHentai)?.HistoryEntryId);
-        Assert.AreEqual("new", reopened.GetByValue("cat", IPlatformInfo.EHentai)?.TranslatedName);
+        Assert.AreEqual(time.AddDays(1), reopened.GetByValue("cat", IPlatformInfo.EHentai)?.Time);
         Assert.IsTrue(reopened.TryDeleteByValue("cat", IPlatformInfo.EHentai));
         Assert.IsFalse(reopened.TryDeleteByValue("cat", IPlatformInfo.EHentai));
         var pixivEntry = reopened.GetByValue("cat");
@@ -59,6 +76,5 @@ public sealed class SearchHistoryMigrationTest
         Assert.AreEqual(IPlatformInfo.Pixiv, pixivEntry.Platform);
         Assert.AreEqual(42, pixivEntry.HistoryEntryId);
         Assert.AreEqual(time, pixivEntry.Time);
-        Assert.AreEqual("猫", pixivEntry.TranslatedName);
     }
 }

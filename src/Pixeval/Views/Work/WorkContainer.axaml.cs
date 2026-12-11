@@ -251,7 +251,12 @@ public partial class WorkContainer : UserControl
             }
         }
 
-        _tagValueCompletions = [.. tags.OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase).Select(pair => new FilterCompletionDefinition($"tag:{pair.Key}", pair.Key, pair.Key, pair.Value))];
+        _tagValueCompletions =
+        [
+            .. tags.OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(pair => new FilterCompletionDefinition(
+                    $"tag:{pair.Key}", pair.Value ?? pair.Key, pair.Key, pair.Value is null ? null : pair.Key))
+        ];
         _authorValueCompletions = [.. authors.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase).Select(a => new FilterCompletionDefinition($"author:{a.Name}", a.Name, a.Name, a is UserInfo user ? user.Account : null))];
         _filterCompletionSource = source;
         _filterCompletionSourceCount = source.Count;

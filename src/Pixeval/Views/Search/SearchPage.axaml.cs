@@ -54,6 +54,8 @@ public partial class SearchPage : IconContentPage
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
+        App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiTagService>().TranslationChanged += OnTagTranslationChanged;
+        App.AppViewModel.HistoryPersistHelper.PixivTagTranslationsChanged += OnTagTranslationChanged;
         if (DataContext is SearchPageViewModel viewModel)
             viewModel.PropertyChanged += OnSearchTargetChanged;
         RefreshSearchTarget();
@@ -61,6 +63,8 @@ public partial class SearchPage : IconContentPage
 
     protected override void OnUnloaded(RoutedEventArgs e)
     {
+        App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiTagService>().TranslationChanged -= OnTagTranslationChanged;
+        App.AppViewModel.HistoryPersistHelper.PixivTagTranslationsChanged -= OnTagTranslationChanged;
         if (DataContext is SearchPageViewModel viewModel)
             viewModel.PropertyChanged -= OnSearchTargetChanged;
         ResetSearchCompletions();
@@ -119,6 +123,7 @@ public partial class SearchPage : IconContentPage
         if (DataContext is not SearchPageViewModel viewModel)
             return;
 
+        App.AppViewModel.HistoryPersistHelper.RememberPixivTagTranslation(tag.Tag, tag.TranslatedName);
         viewContainer.NavigateTo(new WorkSearchResultPage(tag.Tag, viewModel.SelectedTrendingTagsType));
     }
 
@@ -222,10 +227,17 @@ public partial class SearchPage : IconContentPage
             RefreshSearchTarget();
     }
 
+    private void OnTagTranslationChanged() => Dispatcher.UIThread.Post(RefreshTagNames);
+
+    private void RefreshTagNames()
+    {
+        if (DataContext is SearchPageViewModel viewModel)
+            _ = viewModel.RefreshTagNamesAsync();
+    }
+
     private void RefreshSearchTarget()
     {
-        if (DataContext is SearchPageViewModel { SelectedTarget: SearchTarget.EHentai })
-            _ = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiTagService>().PrepareDatabaseAsync();
+        RefreshTagNames();
         ResetSearchCompletions();
         UpdateSearchCompletions(SearchAutoCompleteBox.Text);
     }
@@ -318,23 +330,22 @@ public partial class SearchPage : IconContentPage
             {
                 var service = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiTagService>();
                 var candidates = await service.SuggestAsync(source, token).ConfigureAwait(false);
-                tags = candidates.Select(match => new SearchCompletionItem(
-                    SearchCompletionKind.Tag,
+                tags = candidates.Select(match => SearchCompletionItem.ForTag(
                     match.Tag.Namespace.Length is 0 ? match.Tag.Name : $"{match.Tag.Namespace}:{match.Tag.Name}",
-                    match.Tag.TranslatedName == match.Tag.Name ? null : match.Tag.TranslatedName)
-                {
-                    CompletedQuery = match.Input.Complete(new GallerySearchTag(match.Tag.Namespace, match.Tag.Name))
-                });
+                    match.Tag.TranslatedName == match.Tag.Name ? null : match.Tag.TranslatedName,
+                    match.Input.Complete(new GallerySearchTag(match.Tag.Namespace, match.Tag.Name))));
             }
             else
             {
+                var start = source.LastIndexOf(' ') + 1;
+                var prefix = source[..start];
                 var candidates = await App.AppViewModel.MakoClient
-                    .GetAutoCompletionForKeyword(GetLastKeyword(source), true, token)
+                    .GetAutoCompletionForKeyword(source[start..], true, token)
                     .ConfigureAwait(false);
-                tags = candidates.Select(tag => new SearchCompletionItem(
-                    SearchCompletionKind.Tag,
+                tags = candidates.Select(tag => SearchCompletionItem.ForTag(
                     tag.Name,
-                    tag.TranslatedName));
+                    tag.TranslatedName,
+                    prefix + tag.Name + " "));
             }
             token.ThrowIfCancellationRequested();
             var suggestions = immediateSuggestions.Concat(tags).ToArray();
@@ -391,7 +402,7 @@ public partial class SearchPage : IconContentPage
         if (DataContext is SearchPageViewModel viewModel)
             viewModel.SearchText = entry.Value;
 
-        ExecuteSearch(entry.Value, false, entry.TranslatedName);
+        ExecuteSearch(entry.Value, false);
     }
 
     private void PinnedTagButton_OnClick(object? sender, RoutedEventArgs e)
@@ -405,7 +416,7 @@ public partial class SearchPage : IconContentPage
         ExecuteSearch(tag, false);
     }
 
-    private void ExecuteSearch(string? searchText, bool advanced, string? translatedName = null)
+    private void ExecuteSearch(string? searchText, bool advanced)
     {
         if (TopLevel.GetTopLevel(this)?.ViewContainer is not { } viewContainer)
             return;
@@ -432,8 +443,8 @@ public partial class SearchPage : IconContentPage
 
                 var options = viewModel.EHentaiForm.BuildOptions(searchText);
                 if (options.Keyword is { } keyword)
-                    App.AppViewModel.HistoryPersistHelper.AddSearchHistory(keyword, translatedName, IPlatformInfo.EHentai);
-                viewContainer.NavigateTo(new WorkSearchResultPage(options, searchText));
+                    App.AppViewModel.HistoryPersistHelper.AddSearchHistory(keyword, platform: IPlatformInfo.EHentai);
+                viewContainer.NavigateTo(new WorkSearchResultPage(options));
                 return;
             }
 
@@ -448,6 +459,7 @@ public partial class SearchPage : IconContentPage
             if (!advanced)
             {
                 var workType = viewModel.SelectedTarget is SearchTarget.Novel ? SimpleWorkType.Novel : SimpleWorkType.Illustration;
+                App.AppViewModel.HistoryPersistHelper.AddSearchHistory(searchText);
                 viewContainer.NavigateTo(new WorkSearchResultPage(searchText, workType));
                 return;
             }
@@ -505,8 +517,10 @@ public partial class SearchPage : IconContentPage
                 OpenUserSearchPage();
                 return true;
 
-            case SearchCompletionKind.Tag:
-                SetCompletedText(completion.CompletedQuery ?? ApplyKeywordCompletion(SearchAutoCompleteBox.Text ?? "", completion.Text));
+            case SearchCompletionKind.Tag when completion.CompletedQuery is { } query:
+                if (DataContext is SearchPageViewModel { IsPixiv: true })
+                    App.AppViewModel.HistoryPersistHelper.RememberPixivTagTranslation(completion.Text, completion.TranslatedName);
+                SetCompletedText(query);
                 return true;
 
             default:
@@ -566,16 +580,4 @@ public partial class SearchPage : IconContentPage
 
     private TextBox? GetSearchTextBox()
         => _searchTextBox ??= SearchAutoCompleteBox.GetVisualDescendants().OfType<TextBox>().FirstOrDefault();
-
-    private static string GetLastKeyword(string text)
-    {
-        var lastSpaceIndex = text.LastIndexOf(' ');
-        return lastSpaceIndex < 0 ? text : text[(lastSpaceIndex + 1)..];
-    }
-
-    private static string ApplyKeywordCompletion(string text, string keyword)
-    {
-        var lastSpaceIndex = text.LastIndexOf(' ');
-        return string.Concat(text.AsSpan(0, lastSpaceIndex + 1), keyword, " ");
-    }
 }

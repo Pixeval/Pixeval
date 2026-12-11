@@ -1,15 +1,18 @@
 // Copyright (c) Pixeval.
 // Licensed under the GPL-3.0 License.
 
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Mako;
 using Mako.Global.Enum;
 using Mako.Model;
+using Microsoft.Extensions.DependencyInjection;
 using Misaki;
 using Pixeval.Collections;
 using Pixeval.Models.Database;
+using Pixeval.Models.Galleries;
 using Pixeval.Models.Options;
 using Pixeval.ViewModels.Search;
 
@@ -24,6 +27,8 @@ public partial class SearchPageViewModel : ViewModelBase
     private readonly CompositeObservableCollection<object> _pixivSearchTags;
 
     private readonly AdvancedObservableCollection<SearchHistoryEntry> _ehentaiSearchHistory;
+
+    private int _tagTranslationVersion;
 
     internal SearchPageViewModel()
     {
@@ -65,6 +70,28 @@ public partial class SearchPageViewModel : ViewModelBase
     public bool IsPixiv => SelectedTarget is SearchTarget.Illustration or SearchTarget.Novel;
 
     public bool IsImageSearch => SelectedTarget is SearchTarget.SauceNao;
+
+    [ObservableProperty]
+    public partial Func<string, string> ResolveTagName { get; private set; } = static query => query;
+
+    internal async Task RefreshTagNamesAsync()
+    {
+        var version = ++_tagTranslationVersion;
+        if (SelectedTarget is SearchTarget.EHentai)
+        {
+            var loading = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiTagService>().PrepareDatabaseAsync();
+            if (!loading.IsCompletedSuccessfully)
+                ResolveTagName = static query => GalleryTagInput.FormatForDisplay(query, null);
+            var database = await loading;
+            if (version == _tagTranslationVersion)
+                ResolveTagName = query => GalleryTagInput.FormatForDisplay(query, database);
+        }
+        else
+        {
+            var history = App.AppViewModel.HistoryPersistHelper;
+            ResolveTagName = query => history.GetPixivTagDisplayName(query);
+        }
+    }
 
     [ObservableProperty]
     public partial string SearchText { get; set; } = "";

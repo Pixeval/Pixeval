@@ -5,5 +5,4 @@ namespace Pixeval.Mcp.Dtos;
 
 public sealed record PixevalSearchHistoryDto(
     string Value,
-    string? TranslatedName,
     string Platform);

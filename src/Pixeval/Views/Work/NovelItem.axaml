@@ -214,8 +214,11 @@
                                 Click="TagButton_OnClicked"
                                 CornerRadius="{StaticResource ControlCornerRadius}">
                                 <TextBlock
+                                    controls:TranslatableTextBlockBehavior.IsEnabled="True"
+                                    controls:TranslatableTextBlockBehavior.PretranslatedText="{Binding TranslatedName}"
+                                    controls:TranslatableTextBlockBehavior.TextType="WorkTag"
                                     Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                    Text="{Binding ToolTip, Mode=OneTime}"
+                                    Text="{Binding Name}"
                                     TextWrapping="NoWrap"
                                     Theme="{StaticResource CaptionTextBlockStyle}" />
                             </Button>

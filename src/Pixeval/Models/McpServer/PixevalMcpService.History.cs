@@ -87,8 +87,7 @@ public sealed partial class PixevalMcpService
                 skip - sourceSkip,
                 count,
                 hasFilter,
-                entry => ContainsKeyword(entry.Value, keyword)
-                         || ContainsKeyword(entry.TranslatedName, keyword),
+                entry => ContainsKeyword(entry.Value, keyword),
                 token)
             .ConfigureAwait(false);
         var items = entries
@@ -96,7 +95,7 @@ public sealed partial class PixevalMcpService
                 entry.HistoryEntryId,
                 type,
                 entry.Time,
-                new PixevalSearchHistoryDto(entry.Value, entry.TranslatedName, entry.Platform),
+                new PixevalSearchHistoryDto(entry.Value, entry.Platform),
                 null,
                 null,
                 null))
