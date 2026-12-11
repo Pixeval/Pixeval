@@ -39,7 +39,7 @@ public class SettingsPageViewModel : ViewModelBase
 
     public AppSettings AppSettings => App.AppViewModel.AppSettings;
 
-    public IEnumerable<ISettingsGroup> Groups => LocalGroups.Concat(ExtensionGroups);
+    public IEnumerable<ISettingsGroup> Groups => LocalGroups.Concat(ExtensionGroups).Concat(SiteGroups);
 
     public IReadOnlyList<ISettingsGroup> LocalGroups { get; }
 
@@ -54,7 +54,7 @@ public class SettingsPageViewModel : ViewModelBase
 
         var pixiv = ImageSettingsGroup.FromBitmap("Pixiv", new Uri("avares://Pixeval/Assets/Platforms/pixiv.png"));
         var ehentai = ImageSettingsGroup.FromBitmap("E-Hentai", new Uri("avares://Pixeval/Assets/Platforms/ehentai.png"));
-        var sauceNao = ImageSettingsGroup.FromPath("SauceNAO", SvgResources.SauceNAO);
+        var sauceNao = ImageSettingsGroup.FromBitmap("SauceNAO", new Uri("avares://Pixeval/Assets/Platforms/saucenao.png"));
         var gitHub = ImageSettingsGroup.FromPath("GitHub", SvgResources.GitHub);
         SiteGroups = [pixiv, ehentai, sauceNao, gitHub];
 

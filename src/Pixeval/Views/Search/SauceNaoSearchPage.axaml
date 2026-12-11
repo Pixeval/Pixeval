@@ -13,10 +13,10 @@
     d:DesignHeight="450"
     d:DesignWidth="800">
     <ContentPage.Icon>
-        <PathIcon
+        <Image
             Width="16"
             Height="16"
-            Data="{markup:SvgPath {x:Static pixeval:SvgResources.SauceNAO}}" />
+            Source="avares://Pixeval/Assets/Platforms/saucenao.png" />
     </ContentPage.Icon>
     <ContentPage.Header>
         <TextBlock

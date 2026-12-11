@@ -70,13 +70,14 @@ public sealed class NestedSettingsTest
             try
             {
                 window.Show();
-                page.GroupingTabs.SelectedIndex = 1;
                 window.UpdateLayout();
                 var cards = page.GetVisualDescendants().OfType<SettingsCard>()
-                    .Where(card => card.DataContext is ImageSettingsGroup)
+                    .Where(card => card.DataContext is ISettingsGroup)
                     .ToArray();
-                Assert.HasCount(model.SiteGroups.Count, cards);
-                foreach (var card in cards)
+                CollectionAssert.AreEqual(
+                    model.LocalGroups.Concat(model.ExtensionGroups).Concat(model.SiteGroups).ToArray(),
+                    cards.Select(card => (ISettingsGroup) card.DataContext!).ToArray());
+                foreach (var card in cards.TakeLast(model.SiteGroups.Count))
                 {
                     var group = Assert.IsInstanceOfType<ImageSettingsGroup>(card.DataContext);
                     Assert.AreEqual(group.Header, card.Header);

@@ -1624,8 +1624,6 @@ namespace Pixeval
         public const string DownloadMacroInvalidInfoBarInputCannotBeBlank = "SettingsMainView.DownloadMacroInvalidInfoBarInputCannotBeBlank";
         public const string DownloadMacroInvalidInfoBarMacroInvalidFormatted = "SettingsMainView.DownloadMacroInvalidInfoBarMacroInvalidFormatted";
         public const string ExportSettingsSuccess = "SettingsMainView.ExportSettingsSuccess";
-        public const string GroupByFunction = "SettingsMainView.GroupByFunction";
-        public const string GroupBySite = "SettingsMainView.GroupBySite";
         public const string ImportSettingsSuccess = "SettingsMainView.ImportSettingsSuccess";
         public const string IsInsider = "SettingsMainView.IsInsider";
         public const string IsUpToDate = "SettingsMainView.IsUpToDate";

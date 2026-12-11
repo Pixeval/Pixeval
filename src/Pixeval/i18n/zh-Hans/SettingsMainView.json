@@ -1,6 +1,4 @@
 {
-  "GroupByFunction": "按功能",
-  "GroupBySite": "按站点",
   "CheckingForUpdate": "正在检查更新",
   "UpdateDownloadProgressFormatted": "正在下载更新：{0}%",
   "UpdateDownloadReadyFormatted": "已更新完毕 {0}，请重启软件",

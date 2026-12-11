@@ -262,11 +262,7 @@
                 HeaderIcon="{markup:SymbolIcon LocationRipple,
                                                IconVariant=Color}"
                 IsClickEnabled="True" />
-            <TabStrip x:Name="GroupingTabs" SelectedIndex="0">
-                <TabStripItem Content="{I18N {x:Static pixeval:SettingsMainViewResources.GroupByFunction}}" Tag="{Binding Groups}" />
-                <TabStripItem Content="{I18N {x:Static pixeval:SettingsMainViewResources.GroupBySite}}" Tag="{Binding SiteGroups}" />
-            </TabStrip>
-            <ItemsControl ItemsSource="{Binding #GroupingTabs.((TabStripItem)SelectedItem)?.Tag}">
+            <ItemsControl ItemsSource="{Binding Groups}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Spacing="{StaticResource SettingStackPanelSpacing}" />
