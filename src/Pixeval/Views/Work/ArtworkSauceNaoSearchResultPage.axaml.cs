@@ -13,7 +13,7 @@ using Pixeval.Views.Viewers;
 
 namespace Pixeval.Views.Work;
 
-public partial class ArtworkSauceNaoSearchResultPage : ContentPage
+internal partial class ArtworkSauceNaoSearchResultPage : ContentPage
 {
     public ArtworkSauceNaoSearchResultPage(string apiKey, ReadOnlyMemory<byte> file)
     {

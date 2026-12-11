@@ -11,7 +11,7 @@ using Pixeval.Utilities;
 
 namespace Pixeval.Views;
 
-public abstract partial class HistoryPage : IconContentPage, IDisposable
+internal abstract partial class HistoryPage : IconContentPage, IDisposable
 {
     private bool _isDisposed;
     private bool _isSourceInitialized;
@@ -72,7 +72,7 @@ public abstract partial class HistoryPage : IconContentPage, IDisposable
     protected abstract IArtworkHistorySource Source { get; }
 }
 
-public class BrowsingHistoryPage : HistoryPage
+internal class BrowsingHistoryPage : HistoryPage
 {
     public BrowsingHistoryPage() => InitializeSource();
 
@@ -81,7 +81,7 @@ public class BrowsingHistoryPage : HistoryPage
         App.AppViewModel.HistoryPersistHelper.BrowseHistorySource;
 }
 
-public class WatchLaterPage : HistoryPage
+internal class WatchLaterPage : HistoryPage
 {
     public WatchLaterPage() => InitializeSource();
 

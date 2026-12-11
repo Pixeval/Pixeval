@@ -19,7 +19,7 @@ using Pixeval.Views.Work;
 
 namespace Pixeval.Views.Capability;
 
-public abstract partial class WorkTypeWorksPage : IconContentPage
+internal abstract partial class WorkTypeWorksPage : IconContentPage
 {
     protected WorkTypeWorksPage() => InitializeComponent();
 
@@ -89,7 +89,7 @@ public abstract partial class WorkTypeWorksPage : IconContentPage
     protected virtual Task RemoveSubscriptionAsync() => Task.CompletedTask;
 }
 
-public class WorkRecommendedPage : WorkTypeWorksPage
+internal class WorkRecommendedPage : WorkTypeWorksPage
 {
     public WorkRecommendedPage() : this(PixevalSettings.WorkType)
     {
@@ -106,7 +106,7 @@ public class WorkRecommendedPage : WorkTypeWorksPage
     }
 }
 
-public class WorkNewPage : WorkTypeWorksPage
+internal class WorkNewPage : WorkTypeWorksPage
 {
     public WorkNewPage() : this(PixevalSettings.WorkType)
     {
@@ -123,7 +123,7 @@ public class WorkNewPage : WorkTypeWorksPage
     }
 }
 
-public class WorkPostsPage : WorkTypeWorksPage
+internal class WorkPostsPage : WorkTypeWorksPage
 {
     private readonly UserBasicInfo _user;
 

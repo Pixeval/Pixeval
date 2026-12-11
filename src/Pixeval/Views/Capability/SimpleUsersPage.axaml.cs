@@ -12,7 +12,7 @@ using Pixeval.ViewModels;
 
 namespace Pixeval.Views.Capability;
 
-public abstract partial class SimpleUsersPage : IconContentPage
+internal abstract partial class SimpleUsersPage : IconContentPage
 {
     protected SimpleUsersPage() => InitializeComponent();
 
@@ -40,7 +40,7 @@ public abstract partial class SimpleUsersPage : IconContentPage
     protected abstract IFetchEngine<User> GetFetchEngine(MakoClient makoClient);
 }
 
-public class UserRecommendedPage : SimpleUsersPage
+internal class UserRecommendedPage : SimpleUsersPage
 {
     public UserRecommendedPage() : this(null)
     {
@@ -57,7 +57,7 @@ public class UserRecommendedPage : SimpleUsersPage
     }
 }
 
-public class UserSearchResultPage : SimpleUsersPage
+internal class UserSearchResultPage : SimpleUsersPage
 {
     private readonly string? _searchText;
 
@@ -81,7 +81,7 @@ public class UserSearchResultPage : SimpleUsersPage
     }
 }
 
-public class UserFollowerPage : SimpleUsersPage
+internal class UserFollowerPage : SimpleUsersPage
 {
     public UserFollowerPage() : this(null)
     {
@@ -99,7 +99,7 @@ public class UserFollowerPage : SimpleUsersPage
     }
 }
 
-public class UserMyPixivPage : SimpleUsersPage
+internal class UserMyPixivPage : SimpleUsersPage
 {
     private readonly long _userId;
 
@@ -120,7 +120,7 @@ public class UserMyPixivPage : SimpleUsersPage
     }
 }
 
-public class RelatedUsersPage : SimpleUsersPage
+internal class RelatedUsersPage : SimpleUsersPage
 {
     private readonly long _userId;
 
