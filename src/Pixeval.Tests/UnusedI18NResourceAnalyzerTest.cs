@@ -116,27 +116,10 @@ public sealed class UnusedI18NResourceAnalyzerTest
         Assert.HasCount(1, diagnostics);
         var diagnostic = diagnostics[0];
         Assert.AreEqual(UnusedI18NResourceAnalyzer.DiagnosticId, diagnostic.Id);
+        Assert.Contains("Test.Parent.Unused", diagnostic.GetMessage());
         Assert.AreEqual(@"C:\Project\i18n\zh-Hans\Test.json", diagnostic.Location.GetLineSpan().Path);
         Assert.AreEqual(2, diagnostic.Location.GetLineSpan().StartLinePosition.Line);
         Assert.AreEqual(5, diagnostic.Location.GetLineSpan().StartLinePosition.Character);
-    }
-
-    [TestMethod]
-    public async Task ParentObjectDoesNotReportDiagnostic()
-    {
-        var diagnostics = await GetAnalyzerDiagnosticsAsync(
-            "",
-            [Json("zh-Hans",
-                """
-                {
-                  "Parent": {
-                    "Unused": "unused"
-                  }
-                }
-                """)]);
-
-        Assert.HasCount(1, diagnostics);
-        Assert.AreEqual("Test.Parent.Unused", diagnostics[0].GetMessage().Split('\'')[1]);
     }
 
     [TestMethod]
@@ -163,7 +146,6 @@ public sealed class UnusedI18NResourceAnalyzerTest
                     """)
             ]);
 
-        Assert.HasCount(2, diagnostics);
         Assert.AreSequenceEqual(
             (string[]) [@"C:\Project\i18n\zh-Hans\Test.json", @"C:\Project\i18n\en-US\Test.json"], diagnostics.Select(diagnostic => diagnostic.Location.GetLineSpan().Path).ToArray(), Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
     }

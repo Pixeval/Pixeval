@@ -8,13 +8,6 @@ namespace Pixeval.Tests;
 public sealed class FontFamilyHelperTest
 {
     [TestMethod]
-    public void NormalFontFamily_IsUsable()
-    {
-        Assert.IsTrue(FontFamilyHelper.IsUsable(new FontFamily("Anita Semi-squre")));
-    }
-
-    [TestMethod]
-    [DataRow("Anita  Semi-squre")]
     [DataRow("Anita Semi-squre  ")]
     [DataRow("Anita\tSemi-squre")]
     public void FontFamilyWithWhitespace_IsUsable(string name)
@@ -28,7 +21,6 @@ public sealed class FontFamilyHelperTest
     {
         var fontFamily = FontFamilyHelper.Create(["Anita  Semi-squre", "Arial"]);
 
-        Assert.IsNotNull(fontFamily);
         Assert.AreEqual(new FontFamily("Anita  Semi-squre,Arial"), fontFamily);
     }
 

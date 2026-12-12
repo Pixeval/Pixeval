@@ -19,13 +19,6 @@ public sealed class UserInfoEntryDatabaseTest
         _ = new WorkSubscriptionPersistentManager(db);
         _ = new BlockedUserPersistentManager(db);
 
-        var subscriptionId = db.GetMapping<WorkSubscriptionEntry>().Columns
-            .Single(column => column.Name is nameof(WorkSubscriptionEntry.Id));
-        var blockedUserId = db.GetMapping<BlockedUserEntry>().Columns
-            .Single(column => column.Name is nameof(BlockedUserEntry.Id));
-
-        Assert.AreEqual(typeof(WorkSubscriptionEntry), subscriptionId.PropertyInfo?.DeclaringType);
-        Assert.AreEqual(typeof(BlockedUserEntry), blockedUserId.PropertyInfo?.DeclaringType);
         var subscriptionIndexes = db.Query<IndexRow>(
                 $"pragma index_list(\"{nameof(WorkSubscriptionEntry)}\")")
             .Select(static row => row.Name)

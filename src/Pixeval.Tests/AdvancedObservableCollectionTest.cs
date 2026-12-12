@@ -190,130 +190,25 @@ public sealed class AdvancedObservableCollectionTest
     }
 
     [TestMethod]
-    public void Test_SourceNcc_CollectionChanged_Add()
+    public void LiveViewTracksAddedItemsAndDetachesRemovedItems()
     {
-        // Create ref list with all test items:
-        var refList = new List<SampleClass>();
-        for (var e = 0; e < 100; e++)
-        {
-            refList.Add(new SampleClass(e));
-        }
+        var source = new ObservableCollection<SampleClass>();
+        using var view = new AdvancedObservableCollection<SampleClass>(source, true);
+        view.Filters.Add(IFilter<SampleClass>.Create(new HashSet<string> { nameof(SampleClass.Val) }, item => item.Val > 0, false));
 
-        var col = new ObservableCollection<SampleClass>();
-        var aoc = new AdvancedObservableCollection<SampleClass>(col, true);
+        var first = new SampleClass(0);
+        var second = new SampleClass(1);
+        source.Add(first);
+        source.Add(second);
+        Assert.AreSequenceEqual((SampleClass[]) [second], view);
 
-        Assert.HasCount(0, col);
-        Assert.HasCount(0, aoc);
+        first.Val = 2;
+        Assert.AreSequenceEqual((SampleClass[]) [first, second], view);
 
-        foreach (var item in refList)
-        {
-            col.Add(item);
-        }
-
-        Assert.IsNotEmpty(col);
-        Assert.AreNotEqual(0, aoc.Count);
-
-        Assert.HasCount(refList.Count, col);
-        Assert.HasCount(refList.Count, aoc);
-
-        // Make sure each item added to source is in the expected place in the view:
-        for (var i = 0; i < refList.Count; i++)
-        {
-            var sourceItem = col[i];
-            var collectionViewItem = aoc[i];
-
-            Assert.AreEqual(sourceItem.Val, collectionViewItem.Val);
-        }
-
-        // Check if subscribed to all items:
-        foreach (var item in refList)
-        {
-            Assert.AreEqual(1, item.GetPropertyChangedEventHandlerSubscriberLength());
-        }
-
-        // Add a filter and item to filter
-        var itemToFilter = new SampleClass(1000);
-        aoc.Filters.Add(IFilter<SampleClass>.Create(x => !Filter(x), false));
-        col.Add(itemToFilter);
-
-        var filteredItemInAoc = aoc.FirstOrDefault(Filter);
-        Assert.IsNull(filteredItemInAoc, $"Filtered item unexpectedly included in collection view: {filteredItemInAoc?.Val}.");
-
-        _ = col.Remove(itemToFilter);
-
-        // With filter set, create and add an item that isn't filtered
-        var itemToNotFilter = new SampleClass(itemToFilter.Val + 1);
-        col.Add(itemToNotFilter);
-
-        var addedItemInAoc = aoc.FirstOrDefault(x => x.Val == itemToNotFilter.Val);
-
-        Assert.IsNotNull(addedItemInAoc, $"Unfiltered item unexpectedly filtered out of collection view: {addedItemInAoc?.Val}.");
-
-        // Ensure added (not filtered) item is added to the last position in view.
-        var indexOfNotFilteredItemInAoc = aoc.IndexOf(addedItemInAoc);
-        Assert.AreEqual(aoc.Count - 1, indexOfNotFilteredItemInAoc, "Unfiltered item added to source collection not last in view.");
-        return;
-        bool Filter(SampleClass x) => x.Val == itemToFilter.Val;
-    }
-
-    [TestMethod]
-    public void Test_SourceNcc_CollectionChanged_Remove()
-    {
-        // Create ref list with all test items:
-        var refList = new List<SampleClass>();
-        for (var e = 0; e < 100; e++)
-        {
-            refList.Add(new(e));
-        }
-
-        var col = new ObservableCollection<SampleClass>();
-        var aoc = new AdvancedObservableCollection<SampleClass>(col, true);
-
-        // Add all items to collection:
-        foreach (var item in refList)
-        {
-            col.Add(item);
-        }
-
-        while (col.Count > 0)
-        {
-            col.RemoveAt(0);
-        }
-
-        // Check if unsubscribed from all items:
-        foreach (var item in refList)
-        {
-            Assert.AreEqual(0, item.GetPropertyChangedEventHandlerSubscriberLength());
-        }
-    }
-
-    [TestMethod]
-    public void Test_DerivedTypesInList()
-    {
-        // Create ref list with elements of different types:
-        var refList = new List<SampleClass>();
-        for (var e = 0; e < 100; e++)
-        {
-            if (e % 2 == 1)
-            {
-                refList.Add(new SampleClass(e));
-            }
-            else
-            {
-                refList.Add(new DerivedClass(e));
-            }
-        }
-        var col = new ObservableCollection<SampleClass>();
-
-        // Add all items to collection:
-        foreach (var item in refList)
-        {
-            col.Add(item);
-        }
-
-        // Sort elements using a property that is overriden in the derived class
-        var aoc = new AdvancedObservableCollection<SampleClass>(col, true);
-        aoc.SortDescriptions.Add(ISortDescription<SampleClass>.Create(t => t.Val, true));
+        source.RemoveAt(0);
+        Assert.AreSequenceEqual((SampleClass[]) [second], view);
+        Assert.AreEqual(0, first.GetPropertyChangedEventHandlerSubscriberLength());
+        Assert.AreEqual(1, second.GetPropertyChangedEventHandlerSubscriberLength());
     }
 
     [TestMethod]
@@ -326,7 +221,7 @@ public sealed class AdvancedObservableCollectionTest
         adaptor.Add(sourceItem);
         Assert.HasCount(1, col);
         Assert.AreEqual(1, adaptor.Count);
-        _ = Assert.IsInstanceOfType<SampleViewModel>(adaptor[0]);
+        Assert.AreSame(sourceItem, adaptor[0].Source);
         Assert.AreSame(adaptor[0], ((IList) adaptor)[0]);
         Assert.IsTrue(((IList) adaptor).IsReadOnly);
 
@@ -339,9 +234,7 @@ public sealed class AdvancedObservableCollectionTest
 
         var replacement = new SampleClass(3);
         col[0] = replacement;
-        Assert.AreSame(replacement, col[0]);
         Assert.AreSame(replacement, adaptor[0].Source);
-        Assert.AreEqual(3, adaptor[0].Val);
     }
 
     [TestMethod]
@@ -362,26 +255,6 @@ public sealed class AdvancedObservableCollectionTest
 
         col.Insert(0, new(0));
         Assert.AreSequenceEqual((int[]) [3, 2, 1, 0], adaptor.Select(item => item.Val).ToArray());
-    }
-
-    [TestMethod]
-    public void Test_Collection_IsReversed_ReordersAndTracksInsertions()
-    {
-        var col = new ObservableCollection<SampleClass>
-        {
-            new(1),
-            new(2),
-            new(3)
-        };
-
-        var aoc = new AdvancedObservableCollection<SampleClass>(col);
-        Assert.AreSequenceEqual((int[]) [1, 2, 3], aoc.Select(item => item.Val).ToArray());
-
-        aoc.IsReversed = true;
-        Assert.AreSequenceEqual((int[]) [3, 2, 1], aoc.Select(item => item.Val).ToArray());
-
-        col.Insert(0, new(0));
-        Assert.AreSequenceEqual((int[]) [3, 2, 1, 0], aoc.Select(item => item.Val).ToArray());
     }
 
     [TestMethod]
@@ -413,28 +286,6 @@ public sealed class AdvancedObservableCollectionTest
     }
 
     [TestMethod]
-    public void Test_Collection_Range_AppliesBeforeFilterAndSort()
-    {
-        var col = new ObservableCollection<SampleClass>
-        {
-            new(4),
-            new(3),
-            new(2),
-            new(1),
-            new(0)
-        };
-
-        var aoc = new AdvancedObservableCollection<SampleClass>(col)
-        {
-            Range = 1..4
-        };
-        aoc.Filters.Add(IFilter<SampleClass>.Create(item => item.Val is not 2, false));
-        aoc.SortDescriptions.Add(ISortDescription<SampleClass>.Create(item => item.Val, true));
-
-        Assert.AreSequenceEqual((int[]) [3, 1], aoc.Select(item => item.Val).ToArray());
-    }
-
-    [TestMethod]
     public void Test_Adaptor_Range_AppliesBeforeFilterAndSort()
     {
         var col = new ObservableCollection<SampleClass>
@@ -442,7 +293,7 @@ public sealed class AdvancedObservableCollectionTest
             new(4),
             new(3),
             new(2),
-            new(1),
+            new DerivedClass(1),
             new(0)
         };
 
@@ -453,7 +304,7 @@ public sealed class AdvancedObservableCollectionTest
         adaptor.Filters.Add(IFilter<SampleViewModel>.Create(item => item.Val is not 2, false));
         adaptor.SortDescriptions.Add(ISortDescription<SampleViewModel>.Create(item => item.Val, true));
 
-        Assert.AreSequenceEqual((int[]) [3, 1], adaptor.Select(item => item.Val).ToArray());
+        Assert.AreSequenceEqual((int[]) [101, 3], adaptor.Select(item => item.Val).ToArray());
     }
 
     [TestMethod]

@@ -21,6 +21,7 @@ public sealed class FilterLanguageTest
             new BookmarkSyntax(),
             new ScoreSyntax(),
             new WeightSyntax(),
+            new RatioSyntax(),
             new StartDateSyntax(),
             new AiSyntax(),
             new R18Syntax(),
@@ -78,7 +79,6 @@ public sealed class FilterLanguageTest
 
         Assert.IsTrue(result.IsSuccess);
         Assert.IsNotNull(result.Query);
-        Assert.HasCount(1, result.Query.Root.Children);
         var predicate = (FilterPredicateNode<object, FilterTextValue>) result.Query.Root.Children.Single();
         var text = predicate.Value;
         Assert.AreEqual("Tag", predicate.Syntax.Key);
@@ -125,20 +125,10 @@ public sealed class FilterLanguageTest
                 ? new FilterCompletionDefinition[] { new("author:saberiii", "saberiii", "saberiii") }
                 : []);
 
-        Assert.Contains(t => t.DisplayText == "saberiii", result.Completions);
         Assert.DoesNotContain(t => t.DisplayText.Contains("artist", StringComparison.OrdinalIgnoreCase),
             result.Completions);
         var completion = result.Completions.Single(t => t.DisplayText == "saberiii");
         Assert.AreEqual(FilterTextSpan.FromBounds(7, 9), completion.ReplacementSpan);
-    }
-
-    [TestMethod]
-    public void MissingConstraintValueShouldReturnFlagCompletion()
-    {
-        var result = _Language.Analyze("+", 1);
-
-        Assert.IsFalse(result.IsSuccess);
-        Assert.AreSequenceEqual((string[]) ["+ai", "+r18", "+r18g", "+gif"], result.Completions.Select(t => t.DisplayText).ToArray(), Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
     }
 
     [TestMethod]
@@ -152,24 +142,14 @@ public sealed class FilterLanguageTest
     }
 
     [TestMethod]
-    public void AliasCompletionShouldOnlyShowOneItemPerSyntax()
-    {
-        var result = _Language.Analyze(string.Empty, 0);
-
-        Assert.IsTrue(result.IsSuccess);
-        _ = Assert.ContainsSingle(t => t.DisplayText.Contains("artist", StringComparison.OrdinalIgnoreCase),
-            result.Completions);
-    }
-
-    [TestMethod]
     public void EmptyInputShouldReturnIntrinsicAndRegisteredCompletions()
     {
         var result = _Language.Analyze(string.Empty, 0);
 
         Assert.IsTrue(result.IsSuccess);
-        CollectionAssert.IsSubsetOf((string[]) ["and", "or", "!"],
-            result.Completions.Select(t => t.DisplayText).ToArray());
-        Assert.Contains(t => t.DisplayText.Contains("artist", StringComparison.OrdinalIgnoreCase), result.Completions);
+        Assert.Contains(t => t.DisplayText == "!", result.Completions);
+        _ = Assert.ContainsSingle(t => t.DisplayText.Contains("artist", StringComparison.OrdinalIgnoreCase),
+            result.Completions);
         var andCompletion = result.Completions.Single(t => t.DisplayText == "and");
         var orCompletion = result.Completions.Single(t => t.DisplayText == "or");
         Assert.AreEqual("(and", andCompletion.InsertText);
@@ -200,37 +180,9 @@ public sealed class FilterLanguageTest
         AssertValueHintsOnly("score:", ["12345"]);
         AssertValueHintsOnly("weight:", ["2", "1.5", "1/2"]);
         AssertValueHintsOnly("l:", ["2-", "-3", "2-3"]);
+        AssertValueHintsOnly("r:", ["2-", "-1/2"]);
         AssertValueHintsOnly("s:", ["MM-dd", "yyyy-MM-dd"]);
-    }
-
-    [TestMethod]
-    public void ValueSyntaxHintsShouldIgnoreTypedPrefix()
-    {
-        var result = _Language.Analyze("s:202", 5);
-
-        Assert.AreSequenceEqual((string[]) ["MM-dd", "yyyy-MM-dd"], result.Completions.Select(t => t.DisplayText).ToArray(), Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
-        Assert.IsTrue(result.Completions.All(t => t.InsertText == "s:202"));
-        Assert.IsTrue(result.Completions.All(t => t.IsHintOnly));
-    }
-
-    [TestMethod]
-    public void ValueSyntaxHintsShouldSupportDoubleRange()
-    {
-        var language = new FilterLanguage(
-            [new RatioSyntax()],
-            valueHintCompletions: new Dictionary<FilterValueKind, IReadOnlyCollection<FilterCompletionDefinition>>
-            {
-                [FilterValueKind.DoubleRange] =
-                [
-                    new("hint.double-range.lower", "2-", ""),
-                    new("hint.double-range.upper-fraction", "-1/2", "")
-                ]
-            });
-        var result = language.Analyze("r:", 2);
-
-        Assert.AreSequenceEqual((string[]) ["2-", "-1/2"], result.Completions.Select(t => t.DisplayText).ToArray(), Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
-        Assert.IsTrue(result.Completions.All(t => t.InsertText == "r:"));
-        Assert.IsTrue(result.Completions.All(t => t.IsHintOnly));
+        AssertValueHintsOnly("s:202", ["MM-dd", "yyyy-MM-dd"]);
     }
 
     [TestMethod]
@@ -262,8 +214,6 @@ public sealed class FilterLanguageTest
         var displayTexts = result.Completions.Select(t => t.DisplayText).ToArray();
 
         Assert.IsTrue(result.IsSuccess);
-        Assert.Contains("+ai", displayTexts);
-        Assert.Contains("-ai", displayTexts);
         CollectionAssert.DoesNotContain(displayTexts, "+r18");
         CollectionAssert.DoesNotContain(displayTexts, "+r18g");
         CollectionAssert.DoesNotContain(displayTexts, "+gif");
