@@ -29,6 +29,7 @@ public class ArtworkDownloadTaskGroup : DownloadTaskGroup
     public IPagedArtwork Entry => (IPagedArtwork) DatabaseEntry.Entry;
 
     internal IllustrationDownloadFormatToken ImageFormat { get; }
+
     internal UgoiraDownloadFormatToken AnimationFormat { get; }
 
     public ArtworkDownloadTaskGroup(DownloadHistoryEntryBase entry) : base(entry)
@@ -49,8 +50,7 @@ public class ArtworkDownloadTaskGroup : DownloadTaskGroup
             else if (Entry.ImageType is not ImageType.ImageSet)
                 _selectedPage = 0;
         }
-        _extensions = RestoreExtensions();
-        CreatePages();
+        _extensions = CreatePages(restore: true);
     }
 
     public ArtworkDownloadTaskGroup(
@@ -65,70 +65,57 @@ public class ArtworkDownloadTaskGroup : DownloadTaskGroup
         AnimationFormat = IoHelper.GetAvailableUgoiraDownloadFormatToken();
         DatabaseEntry.FormatToken = ImageFormat.Value;
         DatabaseEntry.AnimationFormatToken = AnimationFormat.Value;
-        _extensions = new string?[entry.PageCount];
-        CreatePages();
+        _extensions = CreatePages(restore: false);
     }
 
-    private void CreatePages()
+    private string?[] CreatePages(bool restore)
     {
+        var saved = DatabaseEntry.PageExtensions;
+        var legacy = restore && saved is null && DatabaseEntry.AnimationFormatToken is null;
         if (_selectedPage is { } selected)
         {
-            AddToTasksSet(new ArtworkPageDownloadTask(this, selected, _extensions[selected]));
-            return;
+            var extension = legacy ? GetLegacyExtension(selected) : saved;
+            AddToTasksSet(new ArtworkPageDownloadTask(this, selected, extension));
+            return [];
         }
 
-        for (var index = 0; index < Entry.PageCount; ++index)
-            AddToTasksSet(new ArtworkPageDownloadTask(this, index, _extensions[index]));
+        string?[]? extensions = saved?.Split('\n');
+        if (extensions?.Length != Entry.PageCount)
+            extensions = new string?[Entry.PageCount];
+
+        for (var index = 0; index < extensions.Length; ++index)
+        {
+            if (legacy)
+                extensions[index] = GetLegacyExtension(index);
+            AddToTasksSet(new ArtworkPageDownloadTask(this, index, extensions[index]));
+        }
+        return extensions;
     }
 
-    private string?[] RestoreExtensions()
+    private string? GetLegacyExtension(int index)
     {
-        var extensions = new string?[Entry.PageCount];
-        if (DatabaseEntry.PageExtensions is { } saved)
-        {
-            if (_selectedPage is { } index)
-                extensions[index] = saved;
-            else if (saved.Split('\n') is { } pages && pages.Length == extensions.Length)
-                return pages;
-            return extensions;
-        }
-
         // Early history entries contain only the provider's artwork and a tokenized destination.
-        if (DatabaseEntry.AnimationFormatToken is not null)
-            return extensions;
         if (Entry is Illustration { IsPicGif: true } animation)
         {
-            var encoded = DatabaseEntry.FormatToken is { } format
-                ? new UgoiraDownloadFormatToken(format).ExtensionFormatExtension
-                : null;
-            if (encoded is not null)
-                extensions[0] = encoded;
-            else if (animation.OriginalSingleUrl is { } url && animation.UgoiraMetadata is { } metadata)
-            {
-                var frames = metadata.GetUgoiraOriginalUrlsAndMsDelays(url);
-                var extensionsByFrame = frames.Select(frame => Path.GetExtension(frame.Item1.AbsolutePath));
-                extensions[0] = FramesPrefix + string.Join('|', extensionsByFrame);
-            }
-            else
-                extensions[0] = FramesPrefix;
-        }
-        else if (Entry is Illustration illustration)
-        {
-            for (var i = 0; i < extensions.Length; ++i)
-            {
-                if (_selectedPage is { } selected && selected != i)
-                    continue;
+            if (DatabaseEntry.FormatToken is { } format
+                && new UgoiraDownloadFormatToken(format).ExtensionFormatExtension is { } encoded)
+                return encoded;
+            if (animation.OriginalSingleUrl is not { } original || animation.UgoiraMetadata is not { } metadata)
+                return FramesPrefix;
 
-                var url = i == illustration.SetIndex || illustration.PageCount is 1
-                    ? illustration.OriginalSingleUrl
-                    : illustration.MetaPages.ElementAtOrDefault(i)?.OriginalUrl;
-                if (Uri.TryCreate(url, UriKind.Absolute, out var uri))
-                    extensions[i] = Path.GetExtension(uri.AbsolutePath);
-            }
+            var frames = metadata.GetUgoiraOriginalUrlsAndMsDelays(original);
+            return FramesPrefix + string.Join('|', frames.Select(frame => Path.GetExtension(frame.Item1.AbsolutePath)));
         }
-        else if (Entry is Post post && Uri.TryCreate(post.OriginalUrl, UriKind.Absolute, out var uri))
-            extensions[0] = Path.GetExtension(uri.AbsolutePath);
-        return extensions;
+
+        var url = Entry switch
+        {
+            Illustration illustration when index == illustration.SetIndex || illustration.PageCount is 1
+                => illustration.OriginalSingleUrl,
+            Illustration illustration => illustration.MetaPages.ElementAtOrDefault(index)?.OriginalUrl,
+            Post post => post.OriginalUrl,
+            _ => null
+        };
+        return Uri.TryCreate(url, UriKind.Absolute, out var uri) ? Path.GetExtension(uri.AbsolutePath) : null;
     }
 
     internal string GetPagePath(int index, string? extension)
@@ -144,11 +131,10 @@ public class ArtworkDownloadTaskGroup : DownloadTaskGroup
 
     internal void SaveExtension(int index, string extension)
     {
-        lock (_extensions)
-        {
-            _extensions[index] = extension;
-            DatabaseEntry.PageExtensions = _selectedPage.HasValue ? extension : string.Join('\n', _extensions);
-        }
+        if (_selectedPage.HasValue)
+            DatabaseEntry.PageExtensions = extension;
+        else
+            DatabaseEntry.UpdatePageExtension(_extensions, index, extension);
     }
 
     public override ValueTask InitializeTaskGroupAsync()

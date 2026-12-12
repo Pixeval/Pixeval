@@ -29,7 +29,7 @@ public sealed class HistoryPersistHelper : IDisposable
     private readonly CancellationTokenSource _downloadRestoreCancellationTokenSource = new();
     private readonly HashSet<DownloadTaskKey> _removedDownloadHistoryKeys = [];
     private readonly HashSet<int> _removedWorkSubscriptionIds = [];
-    private readonly HashSet<(string Platform, string Value)> _removedSearchHistoryKeys = [];
+    private HashSet<(string Platform, string Value)>? _editedSearchHistoryKeys = [];
     private readonly CancellationTokenSource _searchRestoreCancellationTokenSource = new();
     private readonly FileLogger _logger;
     private bool _isDownloadHistoryRestoreCompleted;
@@ -38,8 +38,8 @@ public sealed class HistoryPersistHelper : IDisposable
     private bool _isRemovingSubscriptionDownloads;
     private bool _isRestoringDownloadHistory;
     private bool _isRestoringSearchHistory;
-    private bool _isSearchHistoryRestoreCompleted;
     private bool _isUpdatingSearchHistory;
+    private int _longestPixivTagLength;
 
     public HistoryPersistHelper(
         [FromKeyedServices(IPlatformInfo.Pixiv)]
@@ -98,7 +98,6 @@ public sealed class HistoryPersistHelper : IDisposable
             return query;
 
         var translations = _pixivTagTranslations.GetAlternateLookup<ReadOnlySpan<char>>();
-        var longestName = _pixivTagTranslations.Keys.Max(name => name.Length);
         var display = new StringBuilder(query.Length);
         for (var index = 0; index < query.Length;)
         {
@@ -145,7 +144,7 @@ public sealed class HistoryPersistHelper : IDisposable
 
             // A Pixiv tag can contain spaces. Prefer the longest complete name at this position.
             string? translatedName = null;
-            for (var end = start + Math.Min(query.Length - start, longestName); end >= index; --end)
+            for (var end = start + Math.Min(query.Length - start, _longestPixivTagLength); end >= index; --end)
             {
                 if ((end == query.Length || IsBoundary(query[end]))
                     && translations.TryGetValue(query.AsSpan(start, end - start), out translatedName))
@@ -172,6 +171,7 @@ public sealed class HistoryPersistHelper : IDisposable
             return;
 
         _pixivTagTranslations[name] = translation;
+        _longestPixivTagLength = Math.Max(_longestPixivTagLength, name.Length);
         PixivTagTranslationsChanged?.Invoke();
     }
 
@@ -187,12 +187,18 @@ public sealed class HistoryPersistHelper : IDisposable
             Time = DateTime.UtcNow
         };
         _searchHistoryPersistentManager.AddOrUpdate(searchHistoryEntry);
-        _ = _removedSearchHistoryKeys.Remove(searchHistoryEntry.Key);
+        _ = _editedSearchHistoryKeys?.Add(searchHistoryEntry.Key);
         _isUpdatingSearchHistory = true;
         try
         {
-            if (SearchHistoryEntries.FirstOrDefault(entry => entry.Key == searchHistoryEntry.Key) is { } existing)
-                SearchHistoryEntries.Remove(existing);
+            for (var index = 0; index < SearchHistoryEntries.Count; ++index)
+            {
+                if (SearchHistoryEntries[index].Key != searchHistoryEntry.Key)
+                    continue;
+
+                SearchHistoryEntries.RemoveAt(index);
+                break;
+            }
             SearchHistoryEntries.Insert(0, searchHistoryEntry);
         }
         finally
@@ -354,8 +360,7 @@ public sealed class HistoryPersistHelper : IDisposable
                     {
                         if (args.NewItems?.OfType<SearchHistoryEntry>().Any(item => item.Key == oldItem.Key) is true)
                             continue;
-                        if (!_isSearchHistoryRestoreCompleted)
-                            _ = _removedSearchHistoryKeys.Add(oldItem.Key);
+                        _ = _editedSearchHistoryKeys?.Add(oldItem.Key);
                         _ = _searchHistoryPersistentManager.TryDeleteByValue(oldItem.Value, oldItem.Platform);
                     }
 
@@ -363,7 +368,7 @@ public sealed class HistoryPersistHelper : IDisposable
                     foreach (var newItem in newItems.OfType<SearchHistoryEntry>())
                     {
                         _searchHistoryPersistentManager.AddOrUpdate(newItem);
-                        _ = _removedSearchHistoryKeys.Remove(newItem.Key);
+                        _ = _editedSearchHistoryKeys?.Add(newItem.Key);
                     }
 
                 break;
@@ -489,21 +494,21 @@ public sealed class HistoryPersistHelper : IDisposable
     {
         try
         {
-            await foreach (var entry in _searchHistoryPersistentManager
-                               .StreamEntriesAsync(token: token)
+            await foreach (var page in _searchHistoryPersistentManager
+                               .StreamPagesAsync(token: token)
                                .ConfigureAwait(false))
             {
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
-                    token.ThrowIfCancellationRequested();
-                    if (_removedSearchHistoryKeys.Contains(entry.Key)
-                        || SearchHistoryEntries.Any(item => item.Key == entry.Key))
-                        return;
-
                     _isRestoringSearchHistory = true;
                     try
                     {
-                        SearchHistoryEntries.Add(entry);
+                        foreach (var entry in page)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            if (_editedSearchHistoryKeys?.Contains(entry.Key) is not true)
+                                SearchHistoryEntries.Add(entry);
+                        }
                     }
                     finally
                     {
@@ -516,8 +521,7 @@ public sealed class HistoryPersistHelper : IDisposable
         {
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
-                _isSearchHistoryRestoreCompleted = true;
-                _removedSearchHistoryKeys.Clear();
+                _editedSearchHistoryKeys = null;
             });
         }
     }

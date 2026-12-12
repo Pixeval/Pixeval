@@ -2,6 +2,7 @@
 // Licensed under the GPL-3.0 License.
 
 using System;
+using System.Threading;
 using Misaki;
 using Pixeval.Download;
 using SQLite;
@@ -10,6 +11,9 @@ namespace Pixeval.Models.Database;
 
 public abstract class DownloadHistoryEntryBase : ArtworkHistoryEntry
 {
+    private readonly Lock _pageExtensionsLock = new();
+    private string?[]? _pendingPageExtensions;
+
     protected DownloadHistoryEntryBase(string destination, IArtworkInfo entry) : base(entry)
     {
         Destination = destination;
@@ -50,7 +54,38 @@ public abstract class DownloadHistoryEntryBase : ArtworkHistoryEntry
     /// <summary>
     /// 保存到磁盘的文件扩展名，按页序换行分隔。帧目录另外保存其中每帧的扩展名。
     /// </summary>
-    public string? PageExtensions { get; set; }
+    public string? PageExtensions
+    {
+        get
+        {
+            lock (_pageExtensionsLock)
+            {
+                if (_pendingPageExtensions is { } pages)
+                {
+                    field = string.Join('\n', pages);
+                    _pendingPageExtensions = null;
+                }
+                return field;
+            }
+        }
+        set
+        {
+            lock (_pageExtensionsLock)
+            {
+                field = value;
+                _pendingPageExtensions = null;
+            }
+        }
+    }
+
+    internal void UpdatePageExtension(string?[] pages, int index, string extension)
+    {
+        lock (_pageExtensionsLock)
+        {
+            pages[index] = extension;
+            _pendingPageExtensions = pages;
+        }
+    }
 
     public string? ErrorMessage { get; set; }
 

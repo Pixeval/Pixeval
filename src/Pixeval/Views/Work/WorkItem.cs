@@ -7,7 +7,6 @@ using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.LogicalTree;
 using Avalonia.Rendering.Composition;
 using Avalonia.VisualTree;
 using Mako.Global.Enum;
@@ -22,6 +21,8 @@ namespace Pixeval.Views.Work;
 
 public class WorkItem : EntryItem, IWorkAnimatable
 {
+    private ContextMenu? _workMenu;
+
     protected void AttachIllustrationMenu(Control target, Image thumbnail)
     {
         var menu = new IllustrationItemMenu();
@@ -38,9 +39,8 @@ public class WorkItem : EntryItem, IWorkAnimatable
 
     internal virtual void Recycle()
     {
-        foreach (var descendant in this.GetLogicalDescendants())
-            if (descendant is Control { ContextMenu: { } menu })
-                menu.Close();
+        _workMenu?.Close();
+        _workMenu = null;
 
         if (ElementComposition.GetElementVisual(this) is { } visual)
         {
@@ -61,7 +61,11 @@ public class WorkItem : EntryItem, IWorkAnimatable
     {
         // Let the same context request bubble to the list's selection menu.
         e.Cancel = this.FindAncestorOfType<WorkListBox>()?.HasMultipleSelection is true;
-        if (!e.Cancel && DataContext is IWorkViewModel work)
+        if (e.Cancel)
+            return;
+
+        _workMenu = sender as ContextMenu;
+        if (DataContext is IWorkViewModel work)
             work.FollowAuthorCommand.NotifyCanExecuteChanged();
     }
 

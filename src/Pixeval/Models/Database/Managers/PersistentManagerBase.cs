@@ -99,25 +99,37 @@ public abstract class PersistentManagerBase<[DynamicallyAccessedMembers(Dynamica
         int skip,
         [EnumeratorCancellation] CancellationToken token = default)
     {
+        await foreach (var page in StreamPagesAsync(predicate, skip, token).ConfigureAwait(false))
+        {
+            foreach (var model in page)
+            {
+                token.ThrowIfCancellationRequested();
+                yield return model;
+            }
+        }
+    }
+
+    internal async IAsyncEnumerable<IReadOnlyList<TModel>> StreamPagesAsync(
+        Expression<Func<TEntry, bool>>? predicate = null,
+        int skip = 0,
+        [EnumeratorCancellation] CancellationToken token = default)
+    {
         ArgumentOutOfRangeException.ThrowIfNegative(skip);
         int? beforeHistoryEntryId = null;
-        while (true)
+        do
         {
             token.ThrowIfCancellationRequested();
             var page = await Task.Run(
                     () => LoadPage(beforeHistoryEntryId, predicate, skip),
                     token)
                 .ConfigureAwait(false);
-            if (!page.HasRows)
+            if (page.Models.Count is 0)
                 yield break;
 
             beforeHistoryEntryId = page.NextHistoryEntryId;
-            foreach (var model in page.Models)
-            {
-                token.ThrowIfCancellationRequested();
-                yield return model;
-            }
-        }
+            token.ThrowIfCancellationRequested();
+            yield return page.Models;
+        } while (beforeHistoryEntryId.HasValue);
     }
 
     private EntryPage LoadPage(
@@ -137,14 +149,11 @@ public abstract class PersistentManagerBase<[DynamicallyAccessedMembers(Dynamica
             if (beforeHistoryEntryId is null && initialSkip > 0)
                 query = query.Skip(initialSkip);
             var entries = query.Take(StreamPageSize).ToArray();
-            return entries.Length is 0
-                ? new([], null, false)
-                : new([.. entries.Select(ToModel)], entries[^1].HistoryEntryId, true);
+            return new([.. entries.Select(ToModel)], entries.Length is StreamPageSize ? entries[^1].HistoryEntryId : null);
         });
     }
 
     private readonly record struct EntryPage(
         IReadOnlyList<TModel> Models,
-        int? NextHistoryEntryId,
-        bool HasRows);
+        int? NextHistoryEntryId);
 }

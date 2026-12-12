@@ -258,26 +258,29 @@ public partial class SearchPage : IconContentPage
             return;
 
         _searchCompletionSource = source;
-        ++_searchCompletionUpdateVersion;
-        _searchCompletionCancellationTokenSource?.Cancel();
-        _searchCompletionCancellationTokenSource?.Dispose();
-        _searchCompletionCancellationTokenSource = null;
+        CancelPendingSearchCompletions();
         _isUpdatingSearchCompletions = true;
         try
         {
             var normalized = source.Trim();
-            if (viewModel.IsImageSearch || normalized.Length is 0 || GalleryId.TryParse(normalized, out _))
+            if (viewModel.IsImageSearch || normalized.Length is 0 || TryGetGalleryId(normalized, out _))
             {
                 SetSearchCompletionItems([]);
                 return;
             }
 
-            _searchCompletionCancellationTokenSource = new();
-
-            var version = _searchCompletionUpdateVersion;
             var immediateSuggestions = viewModel.IsPixiv ? CreateImmediateSearchCompletions(normalized) : [];
             SetSearchCompletionItems(immediateSuggestions);
-            _ = LoadTagCompletionsAsync(source, viewModel.SelectedTarget, immediateSuggestions, version, _searchCompletionCancellationTokenSource.Token);
+            if (char.IsWhiteSpace(source[^1]))
+                return;
+
+            _searchCompletionCancellationTokenSource = new();
+            _ = LoadTagCompletionsAsync(
+                source,
+                viewModel.SelectedTarget,
+                immediateSuggestions,
+                _searchCompletionUpdateVersion,
+                _searchCompletionCancellationTokenSource.Token);
         }
         finally
         {
@@ -285,7 +288,7 @@ public partial class SearchPage : IconContentPage
         }
     }
 
-    private IReadOnlyList<SearchCompletionItem> CreateImmediateSearchCompletions(string normalized)
+    private static IReadOnlyList<SearchCompletionItem> CreateImmediateSearchCompletions(string normalized)
     {
         var suggestions = new List<SearchCompletionItem>();
         if (normalized.All(char.IsDigit))
@@ -321,9 +324,6 @@ public partial class SearchPage : IconContentPage
     {
         try
         {
-            if (char.IsWhiteSpace(source[^1]))
-                return;
-
             await Task.Delay(_SearchTagCompletionDelay, token).ConfigureAwait(false);
             IEnumerable<SearchCompletionItem> tags;
             if (target is SearchTarget.EHentai)
@@ -381,13 +381,18 @@ public partial class SearchPage : IconContentPage
             SearchAutoCompleteBox.IsDropDownOpen = false;
     }
 
-    private void ResetSearchCompletions()
+    private void CancelPendingSearchCompletions()
     {
         ++_searchCompletionUpdateVersion;
-        _searchCompletionSource = null;
         _searchCompletionCancellationTokenSource?.Cancel();
         _searchCompletionCancellationTokenSource?.Dispose();
         _searchCompletionCancellationTokenSource = null;
+    }
+
+    private void ResetSearchCompletions()
+    {
+        CancelPendingSearchCompletions();
+        _searchCompletionSource = null;
         SetSearchCompletionItems([]);
     }
 
@@ -425,10 +430,8 @@ public partial class SearchPage : IconContentPage
 
         try
         {
-            if (searchText is not null && GalleryId.TryParse(searchText, out _))
+            if (TryGetGalleryId(searchText, out var id))
             {
-                var client = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiClient>();
-                var id = GalleryId.Parse(searchText, client.Configuration.Site);
                 viewContainer.CreateIllustrationPage(id.WebsiteUri.AbsoluteUri, IPlatformInfo.EHentai);
                 return;
             }
@@ -577,6 +580,16 @@ public partial class SearchPage : IconContentPage
 
     private bool TryGetSearchId(out long id)
         => long.TryParse(SearchAutoCompleteBox.Text?.Trim(), out id);
+
+    private static bool TryGetGalleryId(string? text, out GalleryId id)
+    {
+        id = default;
+        if (text?.Contains('/') is not true)
+            return false;
+
+        var client = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiClient>();
+        return GalleryId.TryParse(text, out id, client.Configuration.Site);
+    }
 
     private TextBox? GetSearchTextBox()
         => _searchTextBox ??= SearchAutoCompleteBox.GetVisualDescendants().OfType<TextBox>().FirstOrDefault();

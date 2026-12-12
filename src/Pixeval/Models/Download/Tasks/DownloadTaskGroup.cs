@@ -22,6 +22,9 @@ namespace Pixeval.Models.Download.Tasks;
 public abstract partial class DownloadTaskGroup(DownloadHistoryEntryBase entry) : ViewModelBase, IDownloadTaskGroup
 {
     private readonly SemaphoreSlim _afterAllDownloadLock = new(1, 1);
+    private readonly Lock _statisticsLock = new();
+    private readonly Dictionary<DownloadState, int> _stateCounts = [];
+    private double _totalProgress;
 
     public DownloadHistoryEntryBase DatabaseEntry { get; } = entry;
 
@@ -44,23 +47,22 @@ public abstract partial class DownloadTaskGroup(DownloadHistoryEntryBase entry) 
         if (!IsCreateFromEntry)
             return;
         IsCreateFromEntry = false;
-        PropertyChanged += (sender, e) =>
+        PropertyChanged += (_, e) =>
         {
-            var g = (DownloadTaskGroup) sender!;
             if (e.PropertyName is not nameof(CurrentState))
                 return;
             // 子任务状态变化时，不一定需要任务组状态变化，也会进入此分支
             OnPropertyChanged(nameof(ActiveCount));
             OnPropertyChanged(nameof(CompletedCount));
             OnPropertyChanged(nameof(ErrorCount));
-            if (g.CurrentState is DownloadState.Running or DownloadState.Pending
-                || (g.TasksSet.Count is not 0 && g is { IsAllCompleted: true, IsAfterAllDownloadCompleted: false }))
+            var state = CurrentState;
+            if (state is DownloadState.Running or DownloadState.Pending
+                || (Count is not 0 && IsAllCompleted && !IsAfterAllDownloadCompleted))
                 return;
-            g.DatabaseEntry.State = g.CurrentState;
-            g.DatabaseEntry.ErrorMessage = g.DatabaseEntry.State is DownloadState.Error
-                ? g.ErrorMessage
-                : null;
-            App.AppViewModel.HistoryPersistHelper.UpdateDownloadHistory(g.DatabaseEntry);
+
+            DatabaseEntry.State = state;
+            DatabaseEntry.ErrorMessage = state is DownloadState.Error ? ErrorMessage : null;
+            App.AppViewModel.HistoryPersistHelper.UpdateDownloadHistory(DatabaseEntry);
         };
         // 外部包裹了Task.Run
         AfterItemDownloadAsync += (_, _) => AllTasksDownloadedAsync();
@@ -225,7 +227,8 @@ public abstract partial class DownloadTaskGroup(DownloadHistoryEntryBase entry) 
     [NotifyPropertyChangedFor(nameof(CurrentState))]
     public partial bool IsPending { get; set; }
 
-    [ObservableProperty] public partial bool IsProcessing { get; set; }
+    [ObservableProperty]
+    public partial bool IsProcessing { get; set; }
 
     public DownloadState CurrentState
     {
@@ -237,45 +240,24 @@ public abstract partial class DownloadTaskGroup(DownloadHistoryEntryBase entry) 
                 return DownloadState.Error;
             if (TasksSet.Count is 0)
                 return IsPending ? DownloadState.Pending : DatabaseEntry.State;
-            var isError = false;
-            var isRunning = false;
-            var isPaused = false;
-            var isCancelled = false;
-            var isQueued = false;
-            var isPending = false;
-            foreach (var task in TasksSet)
-            {
-                switch (task.CurrentState)
-                {
-                    case DownloadState.Queued:
-                        isQueued = true;
-                        break;
-                    case DownloadState.Running:
-                        isRunning = true;
-                        break;
-                    case DownloadState.Paused:
-                        isPaused = true;
-                        break;
-                    case DownloadState.Cancelled:
-                        isCancelled = true;
-                        break;
-                    case DownloadState.Error:
-                        isError = true;
-                        break;
-                    case DownloadState.Pending:
-                        isPending = true;
-                        break;
-                }
-            }
 
             // Keep the controls for unfinished downloads available after a child fails.
-            return isRunning ? DownloadState.Running :
-                isQueued ? DownloadState.Queued :
-                isPending || IsPending ? DownloadState.Pending :
-                isPaused ? DownloadState.Paused :
-                isCancelled ? DownloadState.Cancelled :
-                isError ? DownloadState.Error :
-                DownloadState.Completed;
+            lock (_statisticsLock)
+            {
+                if (_stateCounts.GetValueOrDefault(DownloadState.Running) > 0)
+                    return DownloadState.Running;
+                if (_stateCounts.GetValueOrDefault(DownloadState.Queued) > 0)
+                    return DownloadState.Queued;
+                if (IsPending || _stateCounts.GetValueOrDefault(DownloadState.Pending) > 0)
+                    return DownloadState.Pending;
+                if (_stateCounts.GetValueOrDefault(DownloadState.Paused) > 0)
+                    return DownloadState.Paused;
+                if (_stateCounts.GetValueOrDefault(DownloadState.Cancelled) > 0)
+                    return DownloadState.Cancelled;
+                return _stateCounts.GetValueOrDefault(DownloadState.Error) > 0
+                    ? DownloadState.Error
+                    : DownloadState.Completed;
+            }
         }
     }
 
@@ -295,20 +277,45 @@ public abstract partial class DownloadTaskGroup(DownloadHistoryEntryBase entry) 
 
     protected void AddToTasksSet(ImageDownloadTask task)
     {
-        _tasksSet.Add(task);
+        var state = task.CurrentState;
+        var progress = task.ProgressPercentage;
+        lock (_statisticsLock)
+        {
+            _tasksSet.Add(task);
+            _stateCounts[state] = _stateCounts.GetValueOrDefault(state) + 1;
+            _totalProgress += progress;
+        }
+
         task.AfterDownloadAsync += (x, t) => AfterItemDownloadAsync?.Invoke(x, t) ?? Task.CompletedTask;
         task.DownloadStartedAsync += x => ItemDownloadStartedAsync?.Invoke(x) ?? Task.CompletedTask;
         task.DownloadStoppedAsync += x => ItemDownloadStoppedAsync?.Invoke(x) ?? Task.CompletedTask;
         task.DownloadErrorAsync += x => ItemDownloadErrorAsync?.Invoke(x) ?? Task.CompletedTask;
         task.PropertyChanged += (_, e) =>
         {
-            OnPropertyChanged(e.PropertyName switch
+            switch (e.PropertyName)
             {
-                nameof(ImageDownloadTask.ProgressPercentage) => nameof(ProgressPercentage),
-                nameof(ImageDownloadTask.CurrentState) => nameof(CurrentState),
-                nameof(ImageDownloadTask.ErrorMessage) => nameof(ErrorMessage),
-                _ => ""
-            });
+                case nameof(ImageDownloadTask.ProgressPercentage):
+                    lock (_statisticsLock)
+                    {
+                        var current = task.ProgressPercentage;
+                        _totalProgress += current - progress;
+                        progress = current;
+                    }
+                    OnPropertyChanged(nameof(ProgressPercentage));
+                    break;
+                case nameof(ImageDownloadTask.CurrentState):
+                    lock (_statisticsLock)
+                    {
+                        --_stateCounts[state];
+                        state = task.CurrentState;
+                        _stateCounts[state] = _stateCounts.GetValueOrDefault(state) + 1;
+                    }
+                    OnPropertyChanged(nameof(CurrentState));
+                    break;
+                case nameof(ImageDownloadTask.ErrorMessage):
+                    OnPropertyChanged(nameof(ErrorMessage));
+                    break;
+            }
         };
     }
 
@@ -346,26 +353,46 @@ public abstract partial class DownloadTaskGroup(DownloadHistoryEntryBase entry) 
         void OnDownloadWrite(DownloadTaskGroup o) => writer.TryWrite(o.GetToken());
     }
 
-    public string? ErrorMessage => _errorMessage ?? TasksSet.FirstOrDefault(t => t.ErrorMessage is not null)?.ErrorMessage ?? DatabaseEntry.ErrorMessage;
+    public string? ErrorMessage => _errorMessage
+        ?? TasksSet.FirstOrDefault(task => task.ErrorMessage is not null)?.ErrorMessage
+        ?? DatabaseEntry.ErrorMessage;
 
-    public bool IsAllCompleted => !TasksSet.Any(t => t.CurrentState is not DownloadState.Completed);
+    public bool IsAllCompleted => CompletedCount == Count;
 
-    public bool IsAnyError => TasksSet.Any(t => t.CurrentState is DownloadState.Error);
+    public bool IsAnyError => CountInState(DownloadState.Error) > 0;
 
-    public int ActiveCount => TasksSet.Count(t => t.CurrentState is DownloadState.Queued or DownloadState.Running or DownloadState.Pending or DownloadState.Paused or DownloadState.Cancelled);
+    public int ActiveCount
+    {
+        get
+        {
+            lock (_statisticsLock)
+                return Count
+                    - _stateCounts.GetValueOrDefault(DownloadState.Completed)
+                    - _stateCounts.GetValueOrDefault(DownloadState.Error);
+        }
+    }
 
-    public int CompletedCount => TasksSet.Count(t => t.CurrentState is DownloadState.Completed);
+    public int CompletedCount => CountInState(DownloadState.Completed);
 
-    public int ErrorCount => _errorMessage is not null ? 1 : TasksSet.Count(t => t.CurrentState is DownloadState.Error);
+    public int ErrorCount => _errorMessage is not null ? 1 : CountInState(DownloadState.Error);
 
-    public double ProgressPercentage =>
-        IsCreateFromEntry
-            ? DatabaseEntry.State is DownloadState.Queued
-                ? 0
-                : 100
-            : TasksSet.Count is 0
-                ? 100
-                : TasksSet.Average(t => t.ProgressPercentage);
+    private int CountInState(DownloadState state)
+    {
+        lock (_statisticsLock)
+            return _stateCounts.GetValueOrDefault(state);
+    }
+
+    public double ProgressPercentage
+    {
+        get
+        {
+            if (IsCreateFromEntry)
+                return DatabaseEntry.State is DownloadState.Queued ? 0 : 100;
+
+            lock (_statisticsLock)
+                return _stateCounts.GetValueOrDefault(DownloadState.Completed) == Count ? 100 : _totalProgress / Count;
+        }
+    }
 
     public IEnumerator<ISingleDownloadTaskBase> GetEnumerator() => TasksSet.GetEnumerator();
 

@@ -93,7 +93,7 @@ public class AdvancedObservableCollection<T>
     /// <inheritdoc />
     public void Add(T item) => Source.Add(item);
 
-    /// <inheritdoc cref="ICollection{T}.Clear"/> />
+    /// <inheritdoc cref="ICollection{T}.Clear"/>
     public void Clear() => Source.Clear();
 
     /// <inheritdoc />
@@ -105,7 +105,7 @@ public class AdvancedObservableCollection<T>
     /// <inheritdoc />
     public bool Remove(T item) => Source.Remove(item);
 
-    /// <inheritdoc cref="ICollection{T}.Count"/> />
+    /// <inheritdoc cref="ICollection{T}.Count"/>
     public int Count => _view.Count;
 
     /// <inheritdoc />
@@ -121,7 +121,7 @@ public class AdvancedObservableCollection<T>
         Source.Insert(sourceIndex, item);
     }
 
-    /// <inheritdoc cref="IList{T}.RemoveAt"/> />
+    /// <inheritdoc cref="IList{T}.RemoveAt"/>
     public void RemoveAt(int index) => Source.Remove(_view[index]);
 
     /// <inheritdoc cref="List{T}.this[int]"/>
@@ -214,41 +214,42 @@ public class AdvancedObservableCollection<T>
             return;
         }
 
+        var filterChanged = Filters.Count is not 0
+            && Filters.Any(filter => filter.ObservedProperties.Contains(e.PropertyName));
+        var sortChanged = SortDescriptions.Count is not 0
+            && SortDescriptions.Any(sort => sort.ObservedProperties.Contains(e.PropertyName));
+        if (!filterChanged && !sortChanged)
+            return;
+
         for (var sourceIndex = 0; sourceIndex < Source.Count; ++sourceIndex)
         {
             var item = Source[sourceIndex];
             if (!ReferenceEquals(item, sender))
                 continue;
 
-            var shouldReevaluateFilter = Filters.Count is not 0
-                && Filters.Any(filter => filter.ObservedProperties.Contains(e.PropertyName!));
-
-            if (shouldReevaluateFilter)
+            var viewIndex = _view.IndexOf(item);
+            if (!MatchesFilter(item))
             {
-                var filterResult = MatchesFilter(item);
-                var viewIndex = _view.IndexOf(item);
-                if (viewIndex is not -1 && !filterResult)
+                if (filterChanged && viewIndex >= 0)
                     RemoveFromView(viewIndex, item);
-                else if (viewIndex is -1 && filterResult && IsSourceIndexInRange(sourceIndex))
-                    _ = HandleItemAdded(sourceIndex, item);
+                continue;
             }
 
-            if (MatchesFilter(item)
-                && SortDescriptions.Count is not 0
-                && SortDescriptions.Any(sd => sd.ObservedProperties.Contains(e.PropertyName!)))
+            if (viewIndex < 0)
             {
-                var oldIndex = _view.IndexOf(item);
+                if (filterChanged && IsSourceIndexInRange(sourceIndex))
+                    InsertVisibleItem(sourceIndex, item);
+                continue;
+            }
 
-                if (oldIndex < 0)
-                    continue;
-
-                _view.RemoveAt(oldIndex);
+            if (sortChanged)
+            {
+                _view.RemoveAt(viewIndex);
                 var targetIndex = GetSortedInsertIndex(item);
-
                 _view.Insert(targetIndex, item);
 
-                if (targetIndex != oldIndex)
-                    OnCollectionChanged(new(NotifyCollectionChangedAction.Move, item, targetIndex, oldIndex));
+                if (targetIndex != viewIndex)
+                    OnCollectionChanged(new(NotifyCollectionChangedAction.Move, item, targetIndex, viewIndex));
             }
         }
     }
@@ -326,7 +327,7 @@ public class AdvancedObservableCollection<T>
                 continue;
             }
 
-            _ = HandleItemAdded(index, item);
+            InsertVisibleItem(index, item);
         }
 
         FilterChanged?.Invoke(this, EventArgs.Empty);
@@ -396,8 +397,7 @@ public class AdvancedObservableCollection<T>
     private void ResetView(List<T> orderedView)
     {
         _view.Clear();
-        foreach (var item in orderedView)
-            _view.Add(item);
+        _view.AddRange(orderedView);
 
         OnCollectionChanged(EventArgsCache.ResetCollectionChanged);
         OnPropertyChanged(EventArgsCache.CountPropertyChanged);
@@ -444,7 +444,10 @@ public class AdvancedObservableCollection<T>
                 }
 
                 if (e.NewItems is [T item])
-                    _ = HandleItemAdded(e.NewStartingIndex, item);
+                {
+                    if (IsSourceIndexInRange(e.NewStartingIndex) && MatchesFilter(item))
+                        InsertVisibleItem(e.NewStartingIndex, item);
+                }
                 else
                     HandleSourceChanged();
 
@@ -508,11 +511,8 @@ public class AdvancedObservableCollection<T>
         }
     }
 
-    private bool HandleItemAdded(int sourceIndex, T newItem)
+    private void InsertVisibleItem(int sourceIndex, T newItem)
     {
-        if (!IsSourceIndexInRange(sourceIndex) || !MatchesFilter(newItem))
-            return false;
-
         var newViewIndex = SortDescriptions.Count is not 0
             ? GetSortedInsertIndex(newItem)
             : GetSequentialInsertIndex(sourceIndex);
@@ -522,7 +522,6 @@ public class AdvancedObservableCollection<T>
         var e = new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, newItem, newViewIndex);
         OnPropertyChanged(EventArgsCache.CountPropertyChanged);
         OnCollectionChanged(e);
-        return true;
     }
 
     private int GetSortedInsertIndex(T item)
@@ -535,32 +534,19 @@ public class AdvancedObservableCollection<T>
 
     private int GetSequentialInsertIndex(int sourceIndex)
     {
-        if (!IsReversed)
+        var (start, end) = GetSourceRangeBounds();
+        if (sourceIndex == end - 1)
+            return IsReversed ? 0 : _view.Count;
+
+        var visibleBefore = sourceIndex - start;
+        if (Filters.Count is not 0)
         {
-            var (start, end) = GetSourceRangeBounds();
-            for (int i = start, j = 0; i < end; ++i)
-            {
-                if (i == sourceIndex)
-                    return j;
-
-                if (MatchesFilter(Source[i]))
-                    ++j;
-            }
-
-            return _view.Count;
+            for (var index = start; index < sourceIndex; ++index)
+                if (!MatchesFilter(Source[index]))
+                    --visibleBefore;
         }
 
-        var (rangeStart, rangeEnd) = GetSourceRangeBounds();
-        for (int i = rangeEnd - 1, j = 0; i >= rangeStart; --i)
-        {
-            if (i == sourceIndex)
-                return j;
-
-            if (MatchesFilter(Source[i]))
-                ++j;
-        }
-
-        return _view.Count;
+        return IsReversed ? _view.Count - visibleBefore : visibleBefore;
     }
 
     private void HandleItemRemoved(int oldStartingIndex, T oldItem)
@@ -595,7 +581,7 @@ public class AdvancedObservableCollection<T>
         if (oldViewIndex < 0)
         {
             if (IsSourceIndexInRange(sourceIndex) && MatchesFilter(newItem))
-                _ = HandleItemAdded(sourceIndex, newItem);
+                InsertVisibleItem(sourceIndex, newItem);
 
             return;
         }

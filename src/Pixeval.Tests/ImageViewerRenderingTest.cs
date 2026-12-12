@@ -30,6 +30,7 @@ using Pixeval.AppManagement;
 using Pixeval.AppManagement.Settings;
 using Pixeval.I18N;
 using Pixeval.Utilities;
+using Pixeval.Utilities.IO.Caching;
 using Pixeval.Models.Extensions;
 using Pixeval.ViewModels.Viewers;
 using Pixeval.Views.Viewers;
@@ -117,6 +118,39 @@ public sealed class ImageViewerRenderingTest
         }
     }
 
+    [TestMethod]
+    public async Task CancellingFrameDownloadStopsBeforeTheNextFrame()
+    {
+        using var handler = new GalleryFixtureHandler();
+        await EHentaiNavigationTest.WithApplicationAsync(async () =>
+        {
+            App.AppViewModel.AppSettings.ApplicationSettings.UseFileCache = false;
+            using var cancellation = new CancellationTokenSource();
+            Stream? borrowed = null;
+            _ = await Assert.ThrowsAsync<OperationCanceledException>(() => CacheHelper.GetFrameSequenceAsync(
+                IPlatformInfo.Pixiv,
+                CreateFrameSequence(DesignHelper.DesignIllustration),
+                onDataAvailable: (stream, token) =>
+                {
+                    borrowed = stream;
+                    cancellation.Cancel();
+                    token.ThrowIfCancellationRequested();
+                    return Task.CompletedTask;
+                },
+                token: cancellation.Token));
+
+            Assert.AreEqual(1, handler.RequestCount);
+            Assert.IsNotNull(borrowed);
+            Assert.IsFalse(borrowed.CanRead);
+        }, handler: handler);
+    }
+
+    private static FrameSequenceSource CreateFrameSequence(IPagedArtwork artwork) => new(artwork,
+    [
+        (new Uri("https://example.org/frame-1"), 120),
+        (new Uri("https://example.org/frame-2"), 250)
+    ]);
+
     private sealed class MixedGalleryService(IGetArtworkService images) : IGetArtworkService
     {
         public string Platform => images.Platform;
@@ -132,12 +166,7 @@ public sealed class ImageViewerRenderingTest
             if (pageIndex is not 3)
                 return images.GetPageAsync(artwork, pageIndex, token);
 
-            var sequence = new FrameSequenceSource(artwork,
-            [
-                (new Uri("https://example.org/frame-1"), 120),
-                (new Uri("https://example.org/frame-2"), 250)
-            ]);
-            return ValueTask.FromResult(new ArtworkPage(sequence));
+            return ValueTask.FromResult(new ArtworkPage(CreateFrameSequence(artwork)));
         }
     }
 
@@ -152,8 +181,11 @@ public sealed class ImageViewerRenderingTest
 
     private sealed class GalleryFixtureHandler : HttpMessageHandler
     {
+        public int RequestCount { get; private set; }
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            ++RequestCount;
             var file = request.RequestUri!.AbsolutePath switch
             {
                 "/still.gif" or "/frame-1" or "/frame-2" => "progressive.jpg",

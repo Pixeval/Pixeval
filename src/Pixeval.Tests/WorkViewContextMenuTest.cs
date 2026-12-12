@@ -203,7 +203,9 @@ public sealed class WorkViewContextMenuTest
                     menuItem => Equals(menuItem.Header, I18NManager.GetResource(EntryItemResources.FollowAuthor)));
                 Assert.IsTrue(followedAuthorItem.IsEffectivelyEnabled);
                 Assert.AreEqual(IconVariant.Color, ((SymbolIcon) followedAuthorItem.Icon!).IconVariant);
-                followedAuthorMenu.Close();
+                var cardToRecycle = (WorkItem) ((ListBoxItem) list.ContainerFromIndex(2)!).Content!;
+                cardToRecycle.Recycle();
+                Assert.IsFalse(followedAuthorMenu.IsOpen);
 
                 CollectionAssert.AreEqual(new[]
                 {

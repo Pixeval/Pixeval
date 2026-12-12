@@ -39,7 +39,7 @@ public static partial class IoHelper
     {
         try
         {
-            if (0 > startPosition)
+            if (startPosition < 0)
                 return new ArgumentOutOfRangeException(nameof(startPosition), "Too small");
 
             using var request = new HttpRequestMessage(HttpMethod.Get, uri);
@@ -47,9 +47,10 @@ public static partial class IoHelper
             if (startPosition is not 0)
                 request.Headers.Range = new(startPosition, null);
 
-            using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
+            using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token)
+                .ConfigureAwait(false);
 
-            var responseLength = null as long?;
+            long? responseLength = null;
             switch (response.StatusCode)
             {
                 case HttpStatusCode.OK:
@@ -71,13 +72,12 @@ public static partial class IoHelper
             _ = response.EnsureSuccessStatusCode();
             onHeaders?.Invoke(response.Content.Headers);
 
-            await using var contentStream = await response.Content.ReadAsStreamAsync(token);
+            await using var contentStream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
             using var readCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
 
             var buffer = ArrayPool<byte>.Shared.Rent(bufferSize);
             try
             {
-                var totalRead = destination.Position;
                 var lastReported = Stopwatch.GetTimestamp();
                 while (true)
                 {
@@ -101,7 +101,6 @@ public static partial class IoHelper
                         break;
 
                     await destination.WriteAsync(new(buffer, 0, bytesRead), token).ConfigureAwait(false);
-                    totalRead += bytesRead;
                     if (onDataAvailable is not null)
                     {
                         // The reader borrows the buffer exclusively; never copy the growing download.
@@ -115,15 +114,17 @@ public static partial class IoHelper
                             destination.Position = position;
                         }
                     }
-                    // reduce the frequency of the invocation of the callback, otherwise it will draw a severe performance impact
+
+                    if (progress is null || responseLength is not > 0)
+                        continue;
 
                     var now = Stopwatch.GetTimestamp();
-                    if (Stopwatch.GetElapsedTime(lastReported, now) >= TimeSpan.FromMilliseconds(500) && progress is not null && responseLength is > 0)
-                    {
-                        lastReported = now;
-                        var percentage = totalRead / (double) responseLength * 100;
-                        Dispatcher.UIThread.Post(() => progress.Report(percentage)); // percentage, 100 as base
-                    }
+                    if (Stopwatch.GetElapsedTime(lastReported, now) < TimeSpan.FromMilliseconds(500))
+                        continue;
+
+                    lastReported = now;
+                    var percentage = destination.Position * 100d / responseLength.Value;
+                    Dispatcher.UIThread.Post(() => progress.Report(percentage));
                 }
             }
             finally
@@ -176,7 +177,7 @@ public static partial class IoHelper
                 startPosition,
                 bufferSize,
                 onDataAvailable,
-                token: token);
+                token: token).ConfigureAwait(false);
             if (result is not null)
                 return Result<Stream>.AsFailure(result);
 
@@ -193,7 +194,7 @@ public static partial class IoHelper
             if (streamToDispose is not null)
                 try
                 {
-                    await streamToDispose.DisposeAsync();
+                    await streamToDispose.DisposeAsync().ConfigureAwait(false);
                 }
                 catch
                 {
@@ -212,7 +213,7 @@ public static partial class IoHelper
         {
             try
             {
-                return Result<Memory<byte>>.AsSuccess(await httpClient.GetByteArrayAsync(url));
+                return Result<Memory<byte>>.AsSuccess(await httpClient.GetByteArrayAsync(url).ConfigureAwait(false));
             }
             catch (Exception e)
             {
@@ -230,7 +231,7 @@ public static partial class IoHelper
             try
             {
                 return await httpClient.DownloadMemoryStreamAsync(
-                    new Uri(url), progress, startPosition, bufferSize, token: token);
+                    new Uri(url), progress, startPosition, bufferSize, token: token).ConfigureAwait(false);
             }
             catch (Exception e)
             {
@@ -272,9 +273,8 @@ public static partial class IoHelper
                 await using var source = (await DownloadMemoryStreamCoreAsync(
                     httpClient,
                     uri,
-                    progress,
-                    startPosition,
-                    bufferSize,
+                    startPosition: startPosition,
+                    bufferSize: bufferSize,
                     token: token)).UnwrapOrThrow();
                 await source.CopyToAsync(destination, token);
                 progress?.Report(100);

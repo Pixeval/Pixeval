@@ -55,11 +55,14 @@ internal sealed class EHentaiTagService(
             return tags;
 
         return tags.SelectMany(group => group)
-            .Select(tag => database.Find(tag.Category.Name, tag.Name) is { } translation
-                ? new DisplayTag(tag, translation.TranslatedName)
-                : tag)
+            .Select(tag => TranslateTag(tag, database))
             .ToLookup(tag => tag.Category);
     }
+
+    public static ITag TranslateTag(ITag tag, TagDatabase? database) =>
+        database?.Find(tag.Category.Name, tag.Name) is { } translation
+            ? new DisplayTag(tag, translation.TranslatedName)
+            : tag;
 
     public async Task<IReadOnlyList<(GalleryTagInput Input, TranslatedTag Tag)>> SuggestAsync(
         string source,

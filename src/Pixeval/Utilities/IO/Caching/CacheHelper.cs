@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using AnimatedControls.Avalonia;
@@ -91,21 +92,31 @@ public static class CacheHelper
         }
     }
 
-    public static async ValueTask<IAnimatedBitmap> GetSingleImageAsync(
+    public static ValueTask<IAnimatedBitmap> GetSingleImageAsync(
         string platform,
         Uri uri,
         IProgress<double>? progress = null,
         Func<Stream, CancellationToken, Task>? onDataAvailable = null,
-        CancellationToken token = default)
+        CancellationToken token = default) =>
+        LoadImageAsync(platform, uri.OriginalString, progress, onDataAvailable, token);
+
+    public static Task<IAnimatedBitmap> GetAnimatedBitmapAsync(
+        string platform,
+        string key,
+        IProgress<double>? progress = null,
+        CancellationToken token = default) =>
+        LoadImageAsync(platform, key, progress, null, token).AsTask();
+
+    private static async ValueTask<IAnimatedBitmap> LoadImageAsync(
+        string platform,
+        string key,
+        IProgress<double>? progress,
+        Func<Stream, CancellationToken, Task>? onDataAvailable,
+        CancellationToken token)
     {
         try
         {
-            var stream = await GetStreamAsync(
-                platform,
-                uri.OriginalString,
-                progress,
-                onDataAvailable,
-                token).ConfigureAwait(false);
+            var stream = await GetStreamAsync(platform, key, progress, onDataAvailable, token).ConfigureAwait(false);
             return stream is null ? AnimatedImageNotAvailable.Value : IAnimatedBitmap.Load(stream, true);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -115,7 +126,7 @@ public static class CacheHelper
         catch (Exception e)
         {
             App.AppViewModel.AppServiceProvider.GetRequiredService<FileLogger>()
-                .LogError(nameof(GetSingleImageAsync), e);
+                .LogError(nameof(LoadImageAsync), e);
         }
 
         return AnimatedImageNotAvailable.Value;
@@ -133,39 +144,21 @@ public static class CacheHelper
         var count = sequence.Frames.Count;
         var imageList = new List<BitmapOrStream>(count);
         var delayList = new List<int>(count);
-        var ratio = 1d / count;
-        var startProgress = 0d;
         IAnimatedBitmap? bitmap = null;
         try
         {
             foreach (var (uri, msDelay) in sequence.Frames)
             {
-                BitmapOrStream stream;
+                token.ThrowIfCancellationRequested();
                 try
                 {
-                    var key = uri.OriginalString;
-                    if (TryGetStream(key) is { } s)
-                        stream = s;
-                    else
-                    {
-                        var useFileCache = App.AppViewModel.AppSettings.ApplicationSettings.UseFileCache;
-                        var sp = startProgress;
-                        if (await client.DownloadMemoryStreamAsync(
-                                uri,
-                                progress?.Let(t => new Progress<double>(d => t.Report(sp + (ratio * d)))),
-                                token: token, onDataAvailable: onDataAvailable) is Result<Stream>.Success(var s2))
-                        {
-                            if (useFileCache)
-                            {
-                                _ = TryCacheStream(key, s2);
-                                s2.Position = 0;
-                            }
-
-                            stream = s2;
-                        }
-                        else
-                            stream = WrappedImageNotAvailable.Value;
-                    }
+                    var stream = TryGetStream(uri.OriginalString) ?? await DownloadAndCacheAsync(
+                        client,
+                        uri,
+                        progress is null ? null : new FrameProgress(progress, imageList.Count, count),
+                        onDataAvailable,
+                        token).ConfigureAwait(false);
+                    imageList.Add(stream is null ? WrappedImageNotAvailable.Value : stream);
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested)
                 {
@@ -175,14 +168,13 @@ public static class CacheHelper
                 {
                     App.AppViewModel.AppServiceProvider.GetRequiredService<FileLogger>()
                         .LogError(nameof(GetFrameSequenceAsync), e);
-                    stream = WrappedImageNotAvailable.Value;
+                    imageList.Add(WrappedImageNotAvailable.Value);
                 }
 
-                imageList.Add(stream);
                 delayList.Add(msDelay);
-                startProgress += 100 * ratio;
             }
 
+            token.ThrowIfCancellationRequested();
             bitmap = IAnimatedBitmap.Load(imageList, delayList, true);
             return bitmap;
         }
@@ -205,7 +197,7 @@ public static class CacheHelper
     {
         try
         {
-            return await GetStreamAsync(platform, key, progress, token: token);
+            return await GetStreamAsync(platform, key, progress, token: token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -218,31 +210,6 @@ public static class CacheHelper
         }
 
         return null;
-    }
-
-    public static async Task<IAnimatedBitmap> GetAnimatedBitmapAsync(
-        string platform,
-        string key,
-        IProgress<double>? progress = null,
-        CancellationToken token = default)
-    {
-        try
-        {
-            if (await GetImageStreamAsync(platform, key, progress, token) is { } stream)
-                return IAnimatedBitmap.Load(stream, true);
-            return AnimatedImageNotAvailable.Value;
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception e)
-        {
-            App.AppViewModel.AppServiceProvider.GetRequiredService<FileLogger>()
-                .LogError(nameof(GetAnimatedBitmapAsync), e);
-        }
-
-        return AnimatedImageNotAvailable.Value;
     }
 
     public static async ValueTask<Bitmap> GetBitmapAsync(
@@ -277,39 +244,54 @@ public static class CacheHelper
     /// 本方法会根据<see cref="ApplicationSettingsGroup.UseFileCache"/>判断是否使用文件缓存
     /// </summary>
     /// <returns><see langword="null"/>表示下载失败</returns>
-    private static async ValueTask<Stream?> GetStreamAsync(
+    private static ValueTask<Stream?> GetStreamAsync(
         string platform,
         string key,
         IProgress<double>? progress = null,
         Func<Stream, CancellationToken, Task>? onDataAvailable = null,
         CancellationToken token = default)
     {
+        token.ThrowIfCancellationRequested();
         if (TryGetStream(key) is { } stream)
-            return stream;
-        var useFileCache = App.AppViewModel.AppSettings.ApplicationSettings.UseFileCache;
+            return new(stream);
 
-        if (await App.AppViewModel.GetRequiredPlatformService<IDownloadHttpClientService>(platform)
-                .GetImageDownloadClient()
-                .DownloadMemoryStreamAsync(new Uri(key), progress, token: token, onDataAvailable: onDataAvailable) is Result<Stream>.Success(var s))
+        var client = App.AppViewModel.GetRequiredPlatformService<IDownloadHttpClientService>(platform)
+            .GetImageDownloadClient();
+        return DownloadAndCacheAsync(client, new Uri(key), progress, onDataAvailable, token);
+    }
+
+    private static async ValueTask<Stream?> DownloadAndCacheAsync(
+        HttpClient client,
+        Uri uri,
+        IProgress<double>? progress,
+        Func<Stream, CancellationToken, Task>? onDataAvailable,
+        CancellationToken token)
+    {
+        var result = await client.DownloadMemoryStreamAsync(
+            uri,
+            progress,
+            onDataAvailable: onDataAvailable,
+            token: token).ConfigureAwait(false);
+        if (result is not Result<Stream>.Success(var stream))
         {
-            if (useFileCache)
-            {
-                _ = TryCacheStream(key, s);
-                s.Position = 0;
-            }
-
-            return s;
+            token.ThrowIfCancellationRequested();
+            return null;
         }
 
-        token.ThrowIfCancellationRequested();
-        return null;
+        var settings = App.AppViewModel.AppSettings.ApplicationSettings;
+        if (settings.UseFileCache)
+        {
+            var sizeLimit = settings.FileCache.LimitFileCacheSize ? GetCacheSizeLimitInBytes() : (long?) null;
+            _ = _FileCache.TryCache(uri.OriginalString, stream, sizeLimit);
+            stream.Position = 0;
+        }
+
+        return stream;
     }
 
     /// <summary>
     /// 保证<see cref="Stream.Position"/>为0
     /// </summary>
-    /// <param name="key"></param>
-    /// <returns></returns>
     public static Stream? TryGetStream(string key)
     {
         try
@@ -327,18 +309,9 @@ public static class CacheHelper
         return null;
     }
 
-    /// <exception cref="InvalidOperationException"/>
-    internal static FileCacheWriteResult TryCacheStream(string key, Stream stream)
+    private sealed class FrameProgress(IProgress<double> progress, int completed, int count) : IProgress<double>
     {
-        if (!App.AppViewModel.AppSettings.ApplicationSettings.UseFileCache)
-            throw new InvalidOperationException(
-                $"Check {nameof(App.AppViewModel.AppSettings.ApplicationSettings.UseFileCache)} before {nameof(TryCacheStream)}");
-
-        var sizeLimitBytes = App.AppViewModel.AppSettings.ApplicationSettings.FileCache.LimitFileCacheSize
-            ? GetCacheSizeLimitInBytes()
-            : (long?) null;
-
-        return _FileCache.TryCache(key, stream, sizeLimitBytes);
+        public void Report(double value) => progress.Report((completed * 100d + value) / count);
     }
 }
 

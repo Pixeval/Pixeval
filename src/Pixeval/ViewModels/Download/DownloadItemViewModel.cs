@@ -158,10 +158,10 @@ public sealed class DownloadItemViewModel : ThumbnailEntryViewModel<IArtworkInfo
         if (e.PropertyName is nameof(IDownloadTaskBase.CurrentState)
             or nameof(IDownloadTaskBase.ProgressPercentage)
             or nameof(IDownloadTaskBase.ErrorMessage))
-        {
             OnPropertyChanged(nameof(ProgressMessage));
+
+        if (e.PropertyName is nameof(IDownloadTaskBase.CurrentState) or nameof(IDownloadTaskBase.ErrorMessage))
             OnPropertyChanged(nameof(ErrorMessage));
-        }
     }
 
     public void Dispose()

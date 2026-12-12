@@ -11,6 +11,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Emaki;
+using Emaki.TagTranslation;
 using Microsoft.Extensions.DependencyInjection;
 using Misaki;
 using Pixeval.Models.Galleries;
@@ -67,15 +68,16 @@ public partial class GalleryItem : WorkItem
             return;
         }
 
-        SetTagLinks(entry.Tags);
-        if (entry is not Gallery { TagNames.Count: > 0 })
-            return;
-        _tagService = App.AppViewModel?.AppServiceProvider?.GetService<EHentaiTagService>();
-        if (_tagService is not null)
+        if (entry is not Gallery { TagNames.Count: > 0 }
+            || App.AppViewModel?.AppServiceProvider?.GetService<EHentaiTagService>() is not { } service)
         {
-            _tagService.TranslationChanged += OnTranslationChanged;
-            _ = RefreshTranslationsAsync();
+            SetTagLinks(entry.Tags, null);
+            return;
         }
+
+        _tagService = service;
+        _tagService.TranslationChanged += OnTranslationChanged;
+        _ = RefreshTranslationsAsync();
     }
 
     private void OnTranslationChanged() => Dispatcher.UIThread.Post(() => _ = RefreshTranslationsAsync());
@@ -84,24 +86,32 @@ public partial class GalleryItem : WorkItem
     {
         if (_tagService is null || DataContext is not IllustrationItemViewModel { Entry: Gallery gallery })
             return;
+
         var version = ++_tagVersion;
-        var tags = await _tagService.GetTagsAsync(gallery);
-        if (version == _tagVersion)
-            SetTagLinks(tags);
+        var loading = _tagService.PrepareDatabaseAsync();
+        var showOriginal = !loading.IsCompletedSuccessfully;
+        if (showOriginal)
+            SetTagLinks(gallery.Tags, null);
+
+        var database = await loading;
+        if (version == _tagVersion && (!showOriginal || database is not null))
+            SetTagLinks(gallery.Tags, database);
     }
 
-    private void SetTagLinks(ILookup<ITagCategory, ITag> tags)
+    private void SetTagLinks(ILookup<ITagCategory, ITag> tags, TagDatabase? database)
     {
         LanguageLinks.ItemsSource = tags
             .Where(group => group.Key.Name is "language")
             .SelectMany(group => group)
             .DistinctBy(tag => tag.Name)
+            .Select(tag => EHentaiTagService.TranslateTag(tag, database))
             .ToArray();
         TagLinks.ItemsSource = tags
             .Where(group => group.Key.Name is not "artist" and not "language" and not "reclass")
             .SelectMany(group => group)
             .DistinctBy(tag => (tag.Category.Name, tag.Name))
             .Take(6)
+            .Select(tag => EHentaiTagService.TranslateTag(tag, database))
             .ToArray();
     }
 

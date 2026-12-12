@@ -59,8 +59,17 @@ public sealed class MixedPageDownloadTest
                 await task.StartAsync(unexpectedClient);
                 Assert.AreEqual(DownloadState.Completed, task.CurrentState, task.ErrorMessage);
                 Assert.AreSequenceEqual(Enumerable.Range(0, ++index), service.Requests);
+                Assert.AreEqual(index, group.CompletedCount);
+                Assert.AreEqual(group.Count - index, group.ActiveCount);
+                Assert.AreEqual(0, group.ErrorCount);
+                Assert.AreEqual(index * 100d / group.Count, group.ProgressPercentage, 0.001);
+                if (index is 1)
+                    Assert.AreEqual(".jpg\n\n\n", group.DatabaseEntry.PageExtensions);
             }
             Assert.AreEqual(4, index);
+            Assert.AreEqual(".jpg\n.gif\n.zip\nframes:.jpg|.webp", group.DatabaseEntry.PageExtensions);
+            using var restored = new ArtworkDownloadTaskGroup(group.DatabaseEntry);
+            Assert.AreSequenceEqual(group.Select(task => task.Destination), restored.Destinations);
             await AssertFixtureFileAsync(directory, "p0.jpg", "progressive.jpg");
             await AssertFixtureFileAsync(directory, "p1.gif", "frames.gif");
             await AssertFixtureFileAsync(directory, Path.Combine("p3", "0.jpg"), "progressive.jpg");
@@ -168,14 +177,21 @@ public sealed class MixedPageDownloadTest
             }
             await downloading;
             Assert.AreEqual(failure is "cancel" ? DownloadState.Cancelled : DownloadState.Error, task.CurrentState, task.ErrorMessage);
+            Assert.AreEqual(task.CurrentState, group.CurrentState);
+            Assert.AreEqual(failure is "cancel" ? 0 : 1, group.ErrorCount);
             Assert.AreSequenceEqual(previous, await File.ReadAllBytesAsync(destination));
             if (failure is "convert")
                 Assert.AreEqual(1, service.Formatter.Calls);
             task.Reset();
+            Assert.AreEqual(DownloadState.Queued, group.CurrentState);
+            Assert.AreEqual(0, group.ErrorCount);
+            Assert.AreEqual(0d, group.ProgressPercentage, 0.001);
             Assert.AreSequenceEqual(previous, await File.ReadAllBytesAsync(destination));
             service.Failure = null;
             await task.StartAsync(unexpectedClient);
             Assert.AreEqual(DownloadState.Completed, task.CurrentState, task.ErrorMessage);
+            Assert.AreEqual(1, group.CompletedCount);
+            Assert.AreEqual(100d, group.ProgressPercentage, 0.001);
             Assert.AreSequenceEqual(new[] { 0, 0 }, service.Requests);
             await AssertFixtureFileAsync(directory, Path.GetFileName(destination), "progressive.jpg");
             Assert.AreEqual("?token=2", service.Files.Downloads.Last().Query);

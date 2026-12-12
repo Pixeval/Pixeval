@@ -215,6 +215,29 @@ public sealed class EHentaiNavigationTest
         });
 
     [TestMethod]
+    public Task SearchHistoryRestoreKeepsEditsAcrossPages() =>
+        WithApplicationAsync(async () =>
+        {
+            var manager = App.AppViewModel.AppServiceProvider.GetRequiredService<SearchHistoryPersistentManager>();
+            for (var index = 0; index < 210; ++index)
+                manager.Insert(new SearchHistoryEntry { Value = index.ToString() });
+
+            var history = App.AppViewModel.HistoryPersistHelper;
+            history.AddSearchHistory("205");
+            history.AddSearchHistory("204");
+            history.SearchHistoryEntries.RemoveAt(0);
+            history.AddSearchHistory("205", IPlatformInfo.EHentai);
+            await history.RestoreTask;
+
+            var entries = history.SearchHistoryEntries;
+            Assert.HasCount(210, entries);
+            Assert.AreEqual((IPlatformInfo.EHentai, "205"), entries[0].Key);
+            Assert.AreEqual((IPlatformInfo.Pixiv, "205"), entries[1].Key);
+            var expected = Enumerable.Range(0, 210).Reverse().Where(index => index is not 204 and not 205);
+            Assert.AreSequenceEqual(expected.Select(index => index.ToString()), entries.Skip(2).Select(entry => entry.Value));
+        });
+
+    [TestMethod]
     public Task RestoredSearchHistoryKeepsTheSameKeywordOnBothPlatforms() =>
         WithApplicationAsync(async () =>
         {

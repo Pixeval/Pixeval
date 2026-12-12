@@ -107,9 +107,11 @@ public class WorkInfoPane : TemplatedControl
             _tagService = null;
         }
 
-        TagGroups = ArtworkInfo?.Tags;
-        if (!loaded || ArtworkInfo is not Gallery)
+        if (!loaded || ArtworkInfo is not Gallery { TagNames.Count: > 0 })
+        {
+            TagGroups = ArtworkInfo?.Tags;
             return;
+        }
 
         _tagService = App.AppViewModel.AppServiceProvider.GetRequiredService<EHentaiTagService>();
         _tagService.TranslationChanged += OnTranslationChanged;
@@ -124,7 +126,11 @@ public class WorkInfoPane : TemplatedControl
             return;
 
         var version = ++_tagVersion;
-        var tags = await _tagService.GetTagsAsync(gallery);
+        var loading = _tagService.GetTagsAsync(gallery);
+        if (!loading.IsCompletedSuccessfully)
+            TagGroups = gallery.Tags;
+
+        var tags = await loading;
         if (version == _tagVersion)
             TagGroups = tags;
     }

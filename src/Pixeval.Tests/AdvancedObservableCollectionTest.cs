@@ -148,6 +148,48 @@ public sealed class AdvancedObservableCollectionTest
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void AppendingToFilteredViewOnlyChecksNewItems(bool reversed)
+    {
+        var source = new ObservableCollection<SampleClass>();
+        using var view = new AdvancedObservableCollection<SampleClass>(source) { IsReversed = reversed };
+        var checks = 0;
+        view.Filters.Add(IFilter<SampleClass>.Create(item =>
+        {
+            ++checks;
+            return item.Val % 2 is 0;
+        }, false));
+
+        for (var index = 0; index < 100; ++index)
+            source.Add(new SampleClass(index));
+
+        Assert.AreEqual(source.Count, checks);
+        var expected = source.Where(item => item.Val % 2 is 0);
+        Assert.AreSequenceEqual(reversed ? expected.Reverse() : expected, view);
+
+        view.Filters.Clear();
+        Assert.AreSequenceEqual(reversed ? source.Reverse() : source, view);
+    }
+
+    [TestMethod]
+    public void LiveViewSkipsFiltersForUnobservedProperties()
+    {
+        var item = new SampleClass(1);
+        using var view = new AdvancedObservableCollection<SampleClass>([item], true);
+        var checks = 0;
+        view.Filters.Add(IFilter<SampleClass>.Create(_ =>
+        {
+            ++checks;
+            return true;
+        }, false));
+
+        checks = 0;
+        item.Val = 2;
+        Assert.AreEqual(0, checks);
+    }
+
+    [TestMethod]
     public void Test_SourceNcc_CollectionChanged_Add()
     {
         // Create ref list with all test items:
